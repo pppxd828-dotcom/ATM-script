@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATM 15吋純觸控操作介面互動原型｜廠商展示版</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b23'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='900' fill='%23b8e946'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Demo Control Bar (展示控制列) -->
+    <header class="demo-bar" id="demo-bar" aria-label="展示控制列"></header>
+
+    <!-- Main 2-Column Workspace: 15" 4:3 ATM Display + Message Spec Info Box -->
+    <main class="workspace" id="workspace">
+      <section class="atm-bezel-wrap" aria-label="15吋 ATM 模擬螢幕">
+        <div class="atm-bezel">
+          <div class="atm-bezel-meta">
+            <span class="atm-bezel-status">
+              <span class="atm-bezel-led"></span>
+              <span>15" PURE-TOUCH ATM SIMULATOR</span>
+            </span>
+            <span id="bezel-lang-readout">S01_IDLE · 繁體中文 · 1024×768 (4:3)</span>
+          </div>
+          <div class="atm-spec-ribbon" id="atm-spec-ribbon"></div>
+          <div class="atm-stage-frame" id="atm-stage-frame">
+            <div class="atm-stage" id="atm-stage">
+              <div class="atm-content" id="atm-screen-root"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Bottom interactive flowchart strip -->
+        <nav class="flow-strip" id="flow-strip" aria-label="流程進度導覽"></nav>
+      </section>
+
+      <!-- Right Vendor Message & Spec Box (訊息說明框) -->
+      <aside class="spec-panel" id="spec-panel" aria-label="訊息說明框"></aside>
+    </main>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/illustrations.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
