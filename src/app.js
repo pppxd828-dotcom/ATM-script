@@ -33,6 +33,13 @@
     receiptPreviewOpen: false,
     langPopoverOpen: false,
     contactModalOpen: false,
+    isQuickWithdraw: false,
+    wantsChangeNotes: false,
+    continueAfterCollect: false,
+    quickKeyPrefix: null,
+    collectPhase: "idle", // 'idle' | 'wait' | 'countdown' | 'silent_wait'
+    collectWaitSec: 10,
+    collectCountdownSec: 30,
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
     speaking: false,
@@ -40,6 +47,7 @@
 
   let tickTimer = null;
   let toastTimer = null;
+  let quickKeyTimer = null;
 
   /* ---------------- Utilities ---------------- */
   function t(obj) {
@@ -60,6 +68,12 @@
     const d = new Date();
     const pad = (x) => String(x).padStart(2, "0");
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function formatRocDate() {
+    const d = new Date();
+    const pad = (x) => String(x).padStart(2, "0");
+    return `${d.getFullYear() - 1911}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
   }
 
   function currentScreen() {
@@ -140,6 +154,10 @@
       clearTimeout(toastTimer);
       toastTimer = null;
     }
+    if (quickKeyTimer) {
+      clearTimeout(quickKeyTimer);
+      quickKeyTimer = null;
+    }
   }
 
   function goToScreen(screenId, opts = {}) {
@@ -155,21 +173,36 @@
     state.receiptPreviewOpen = false;
     state.langPopoverOpen = false;
     state.contactModalOpen = false;
+    state.quickKeyPrefix = null;
     state.timerPaused = false;
+    state.collectPhase = "idle";
 
     if (screenId === "S01_IDLE") {
       state.pinInput = "";
       state.pinErrorAttempts = 0;
       state.amountInput = "";
+      state.isQuickWithdraw = false;
+      state.wantsChangeNotes = false;
+      state.continueAfterCollect = false;
       state.transactionType = opts.keepTxn ? state.transactionType : "withdrawal";
     }
     if (screenId === "S03_PIN_ENTRY") {
       state.pinInput = "";
     }
+    if (screenId === "S05_MAIN_MENU") {
+      state.isQuickWithdraw = false;
+      state.wantsChangeNotes = false;
+      state.continueAfterCollect = false;
+    }
     if (screenId === "S05B_WITHDRAW_AMOUNT") {
       state.amountInput = "";
     }
-    if (screenId === "S08_RESULT" || screenId === "S05C_BALANCE_RESULT") {
+    if (screenId === "S08_RESULT") {
+      state.hideBalance = true; // 預設遮蔽可用餘額 **********
+      state.lastTxnTime = formatNow();
+      state.lastTxnSeq = "A" + String(Math.floor(100000 + Math.random() * 899999));
+    }
+    if (screenId === "S05C_BALANCE_RESULT") {
       state.lastTxnTime = formatNow();
       state.lastTxnSeq = "A" + String(Math.floor(100000 + Math.random() * 899999));
     }
@@ -178,6 +211,15 @@
     state.totalSec = scr.timeoutSec || 0;
     state.remainingSec = scr.timeoutSec || 0;
 
+    if (screenId === "S09_TAKE_CARD" || screenId === "S10_TAKE_CASH") {
+      state.collectPhase = "wait";
+      state.collectWaitSec = scr.waitDelaySec || 10;
+      state.collectCountdownSec = scr.retentionCountdownSec || 30;
+    } else if (screenId === "S11_TAKE_RECEIPT") {
+      state.collectPhase = "silent_wait";
+      state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
+    }
+
     renderAll();
     startTimerForCurrentScreen();
   }
@@ -185,6 +227,43 @@
   function startTimerForCurrentScreen() {
     clearTicker();
     const scr = currentScreen();
+
+    // S09 / S10: 靜默等待 10 秒 -> 畫面跳出橘字倒數 30 秒（不觸發操作逾時彈窗）
+    if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+      tickTimer = setInterval(() => {
+        if (state.timerPaused) return;
+        if (state.collectPhase === "wait") {
+          state.collectWaitSec = Math.max(0, state.collectWaitSec - 1);
+          if (state.collectWaitSec <= 0) {
+            state.collectPhase = "countdown";
+            renderAll();
+          } else {
+            updateLiveTimerUI();
+          }
+        } else if (state.collectPhase === "countdown") {
+          state.collectCountdownSec = Math.max(0, state.collectCountdownSec - 1);
+          updateLiveTimerUI();
+          if (state.collectCountdownSec <= 0) {
+            goToScreen("S01_IDLE");
+          }
+        }
+      }, 1000);
+      return;
+    }
+
+    // S11: 等待 10 秒不顯示倒數 -> 直接跳感謝使用（若連續交易則回金融卡首頁）
+    if (scr.id === "S11_TAKE_RECEIPT") {
+      tickTimer = setInterval(() => {
+        if (state.timerPaused) return;
+        state.collectWaitSec = Math.max(0, state.collectWaitSec - 1);
+        updateLiveTimerUI();
+        if (state.collectWaitSec <= 0) {
+          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+        }
+      }, 1000);
+      return;
+    }
+
     if (!scr.timeoutSec || scr.timeoutSec <= 0) return;
 
     tickTimer = setInterval(() => {
@@ -211,13 +290,9 @@
         state.remainingSec = Math.max(0, Number((state.remainingSec - 0.1).toFixed(1)));
         updateLiveTimerUI();
         if (state.remainingSec <= 0) {
-          const next =
-            scr.id === "S03_PIN_ENTRY" && state.enableFaceCheck
-              ? "S03B_FACE_CHECK"
-              : scr.autoTarget;
-          goToScreen(next);
+          goToScreen(scr.autoTarget);
         }
-      } else {
+      } else if (!scr.noSessionTimeout) {
         state.remainingSec = Math.max(0, state.remainingSec - 1);
         updateLiveTimerUI();
         if (state.remainingSec <= 0) {
@@ -228,6 +303,15 @@
   }
 
   function triggerTimeoutModal() {
+    const scr = currentScreen();
+    if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+      state.collectPhase = "countdown";
+      state.collectWaitSec = 0;
+      state.collectCountdownSec = scr.retentionCountdownSec || 30;
+      renderAll();
+      return;
+    }
+    if (scr.noSessionTimeout) return;
     state.timeoutWarningOpen = true;
     state.timeoutGraceSec = 10;
     renderAll();
@@ -235,6 +319,21 @@
 
   function resetCurrentTimer() {
     const scr = currentScreen();
+    if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+      state.collectPhase = "wait";
+      state.collectWaitSec = scr.waitDelaySec || 10;
+      state.collectCountdownSec = scr.retentionCountdownSec || 30;
+      state.timerPaused = false;
+      renderAll();
+      return;
+    }
+    if (scr.id === "S11_TAKE_RECEIPT") {
+      state.collectPhase = "silent_wait";
+      state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
+      state.timerPaused = false;
+      renderAll();
+      return;
+    }
     state.remainingSec = scr.timeoutSec || 0;
     state.totalSec = scr.timeoutSec || 0;
     state.timeoutWarningOpen = false;
@@ -281,9 +380,9 @@
     goToScreen(state.enableFaceCheck ? "S03B_FACE_CHECK" : "S04_VERIFYING");
   }
 
-  function attemptWithdraw(amt) {
+  function attemptWithdraw(amt, isQuick = false) {
     const n = Number(amt);
-    if (!n || n <= 0 || n % 1000 !== 0) {
+    if (!n || n < 100 || n % 100 !== 0) {
       setError("E-AMT-01");
       return;
     }
@@ -297,8 +396,22 @@
     }
     state.transactionType = "withdrawal";
     state.withdrawAmount = n;
-    state.balance -= n;
-    goToScreen("S06_PROCESSING");
+    state.isQuickWithdraw = !!isQuick;
+    state.continueAfterCollect = false;
+
+    if (isQuick) {
+      // 快速提款（71~77）直接快速提款發鈔，且不能連續交易
+      state.wantsChangeNotes = false;
+      state.balance -= n;
+      goToScreen("S06_PROCESSING");
+    } else if (n >= 1000) {
+      // 一般提款 >= 1,000 元進入「是否換鈔」畫面
+      goToScreen("S05D_CHANGE_NOTES");
+    } else {
+      state.wantsChangeNotes = false;
+      state.balance -= n;
+      goToScreen("S06_PROCESSING");
+    }
   }
 
   /* ---------------- Shared ATM Sub-components ---------------- */
@@ -533,7 +646,27 @@
       `;
     }
 
-    if (id === "S02_READING_CARD" || id === "S04_VERIFYING" || id === "S06_PROCESSING" || id === "S07_COUNTING_CASH") {
+    if (id === "S07_COUNTING_CASH") {
+      return `
+        <div class="ref-screen" data-action="skip-auto" style="cursor:pointer;">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center" style="justify-content:flex-start;padding-top:68px;gap:42px;">
+            <div>
+              <h1 style="margin:0;font-size:44px;font-weight:800;letter-spacing:0.06em;">${zhEn("發鈔中", "Processing")}</h1>
+              <p style="margin:6px 0 0;font-size:21px;font-weight:700;opacity:0.94;">${zhEn("Processing", "發鈔中")}</p>
+            </div>
+            <div style="margin-top:10px;">
+              ${ILL.mascot("dispense", 290)}
+            </div>
+            <div class="processing-progress-track" style="width:320px;margin-top:8px;">
+              <div class="processing-progress-fill" id="auto-progress-fill" style="width:${state.totalSec > 0 ? Math.max(0, Math.min(100, ((state.totalSec - state.remainingSec) / state.totalSec) * 100)) : 50}%;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S02_READING_CARD" || id === "S04_VERIFYING" || id === "S06_PROCESSING") {
       const copyMap = {
         S02_READING_CARD: {
           title: zhEn("卡片讀取中", "Reading Card"),
@@ -671,98 +804,198 @@
     }
 
     if (id === "S05_MAIN_MENU") {
-      const quickButtons = CFG.DEMO_DATA.quickAmounts
+      const d = CFG.DEMO_DATA;
+      const quickList = d.quickWithdrawOptions || [
+        { key: "71", subKey: "1", amount: 1000 },
+        { key: "73", subKey: "3", amount: 3000 },
+        { key: "75", subKey: "5", amount: 5000 },
+        { key: "76", subKey: "6", amount: 10000 },
+        { key: "77", subKey: "7", amount: 20000 },
+      ];
+      const quickButtons = quickList
         .map(
-          (amt) => `
-          <button type="button" class="quick-amt-btn ${err && err.code === "E-AMT-03" && amt > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${amt}">
-            $${fmtMoney(amt)}
+          (item) => `
+          <button type="button" class="s05-quick-btn ${state.quickKeyPrefix === "7" ? "is-combo-hl" : ""} ${err && err.code === "E-AMT-03" && item.amount > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${item.amount}" data-key="${item.key}">
+            <span class="s05-key-circle">${item.key}</span>
+            <span class="s05-quick-amt">${fmtMoney(item.amount)}</span>
           </button>`
         )
         .join("");
 
       const tiles = [
-        { key: "withdraw", icon: "withdraw", zh: "提款", en: "Withdrawal", subZh: "自訂金額", subEn: "Custom Amount", primary: true, badge: zhEn("完整流程", "Ready") },
-        { key: "deposit", icon: "deposit", zh: "存款", en: "Deposit", subZh: "現金存入", subEn: "Cash Deposit", primary: false },
-        { key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer", subZh: "本行 / 跨行", subEn: "Funds Transfer", primary: false },
-        { key: "balance", icon: "balance", zh: "餘額查詢", en: "Balance", subZh: "即時餘額", subEn: "Check Balance", primary: true, badge: zhEn("可體驗", "Ready") },
-        { key: "pin", icon: "pin", zh: "更改密碼", en: "Change PIN", subZh: "晶片卡密碼", subEn: "Security PIN", primary: false },
-        { key: "more", icon: "more", zh: "其他服務", en: "More Services", subZh: "繳費 / 查詢", subEn: "Bills & Others", primary: false },
+        { num: "1", key: "withdraw", icon: "withdraw", zh: "提款", en: "Cash Withdrawal", pill: zhEn("供換鈔", "Change Notes") },
+        { num: "2", key: "deposit", icon: "deposit", zh: "存款", en: "Cash Deposit" },
+        { num: "3", key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer" },
+        { num: "4", key: "payment", icon: "payment", zh: "繳費稅", en: "Payment" },
+        { num: "5", key: "settings", icon: "settings", zh: "設定", en: "Settings" },
+        { num: "6", key: "more", icon: "more", zh: "其他服務", en: "Other Services" },
       ];
 
+      const alertHtml = renderActiveErrorBanner();
+
       return `
-        ${renderTopBar()}
-        ${renderActiveErrorBanner()}
-        <div class="menu-layout">
-          <div class="quick-cash-col">
-            <div class="quick-cash-title">${zhEn("快速提款", "Quick Cash")}</div>
-            ${quickButtons}
-            <button type="button" class="menu-exit-btn" data-action="exit-card">
-              ⏏ ${zhEn("退出 / 退卡", "Exit / Card")}
-            </button>
+        <div class="ref-screen">
+          <div class="s01-top-row">
+            <div class="s01-announce-bar">
+              <span class="s01-announce-icon">${ILL.bellIcon(21)}</span>
+              <span class="s01-announce-text">${t(d.standbyAnnouncement)}</span>
+            </div>
+            <span class="s01-machine-id">${d.atmId}</span>
           </div>
-          <div class="menu-right-col">
-            <div class="menu-section-heading">
-              <div>${zhEn("請選擇服務項目", "Please Select a Service")}</div>
-              <span>${zhEn("帳戶：", "Acct: ")}${CFG.DEMO_DATA.maskedAccountNo}</span>
+
+          ${state.quickKeyPrefix === "7" ? `<div class="s05-combo-pill">⌨ ${zhEn("已按 7 → 請再按 1 / 3 / 5 / 6 / 7 快速提款", "Pressed 7 → Press 1/3/5/6/7")}</div>` : ""}
+          ${alertHtml ? `<div class="s01-alert-overlay">${alertHtml}</div>` : ""}
+
+          <div class="s05-body">
+            <div class="s05-quick-col">
+              <div class="s05-quick-heading">${zhEn("快速提款", "Quick Cash")}</div>
+              ${quickButtons}
             </div>
-            <div class="service-grid">
-              ${tiles
-                .map(
-                  (item) => `
-                  <button type="button" class="service-tile ${item.primary ? "is-primary" : ""}" data-action="menu-service" data-service="${item.key}">
-                    ${item.badge ? `<span class="tile-badge">${item.badge}</span>` : ""}
-                    ${ILL.serviceIcon(item.icon)}
-                    <strong>${zhEn(item.zh, item.en)}</strong>
-                    <span>${zhEn(item.subZh, item.subEn)}</span>
-                  </button>`
-                )
-                .join("")}
+            <div class="s05-right-col">
+              <div class="s05-welcome-row">
+                <strong>${zhEn("親愛的客戶，您好！", "Welcome!")}</strong>
+                <span>${zhEn("Welcome!", "親愛的客戶，您好！")}</span>
+              </div>
+              <div class="s05-tile-grid">
+                ${tiles
+                  .map(
+                    (item) => `
+                    <button type="button" class="s05-tile" data-action="menu-service" data-service="${item.key}">
+                      <div class="s05-tile-head">
+                        <span class="s05-tile-num">${item.num}</span>
+                        <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
+                        ${item.pill ? `<span class="s05-tile-pill">${item.pill}</span>` : ""}
+                      </div>
+                      <div class="s05-tile-sub">${state.lang === "zh" ? item.en : item.zh}</div>
+                      <div class="s05-tile-icon">${ILL.serviceIcon(item.icon)}</div>
+                    </button>`
+                  )
+                  .join("")}
+              </div>
+              ${ILL.homePromoBanner(state.showHeaderRibbon ? "720*160" : "", "home")}
             </div>
-            ${renderPromoBanner(true)}
+          </div>
+
+          <div class="s05-bottom-tab-wrap">
+            <button type="button" class="ref-slanted-tab" data-action="menu-service" data-service="balance">
+              <strong>0 ${zhEn("帳戶餘額/切換", "A/C Balance/Switch")}</strong>
+              <span>${state.lang === "zh" ? "A/C Balance/Switch" : "帳戶餘額/切換"}</span>
+            </button>
           </div>
         </div>
       `;
     }
 
     if (id === "S05B_WITHDRAW_AMOUNT") {
+      const d = CFG.DEMO_DATA;
       const isFieldError = err && ["E-AMT-01", "E-AMT-02", "E-AMT-03"].includes(err.code);
       const boxCls = isFieldError ? "is-field-error" : "";
-      const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "0";
+      const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "";
       return `
-        ${renderTopBar()}
-        <div class="atm-title-center">
-          <h1>${zhEn("請輸入提款金額", "Enter Withdrawal Amount")}</h1>
-          <p>${zhEn("限千元鈔，輸入完畢請按「確認」鍵", "NT$1,000 notes only. Press Confirm when done.")}</p>
-        </div>
-        <div class="amount-layout">
-          <div style="display:flex;flex-direction:column;align-items:center;">
-            <div class="amount-box ${boxCls}">
-              <span class="currency">NT$</span>
-              <span class="value">${displayVal}</span>
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${d.atmId}</span></div>
+          <div class="ref-frame is-with-btns" style="padding:26px 36px 20px;">
+            <div class="s05b-title">
+              <h1>${zhEn("輸入提款金額", "Withdrawal Services")}</h1>
+              <p>${state.lang === "zh" ? "Withdrawal Services" : "輸入提款金額"}</p>
             </div>
-            <div class="input-error-slot">
-              ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
+            <div class="s05b-limit-bar">
+              <span class="s01-service-alert-icon">!</span>
+              <div>
+                <strong>${zhEn("每次限額6萬元，可提領1000元、100元", "Max. amount per transaction NT$60,000 with 1000 or 100 notes.")}</strong>
+                <span>${state.lang === "zh" ? "Max. amount per transaction NT$60,000 with 1000 or 100 notes." : "每次限額6萬元，可提領1000元、100元"}</span>
+              </div>
             </div>
-            <div class="amount-chips">
-              ${[1000, 3000, 5000, 10000, 20000]
-                .map((amt) => `<button type="button" class="amt-chip" data-action="amt-chip" data-amount="${amt}">$${fmtMoney(amt)}</button>`)
-                .join("")}
-            </div>
-            <div class="amount-rules">
-              <div>• ${zhEn("單筆提款上限：", "Single limit: ")}<strong>NT$${fmtMoney(CFG.DEMO_DATA.singleLimit)}</strong></div>
-              <div>• ${zhEn("當日累積上限：", "Daily limit: ")}<strong>NT$${fmtMoney(CFG.DEMO_DATA.dailyLimit)}</strong></div>
-              <div>• ${zhEn("目前可用餘額：", "Available balance: ")}<strong>NT$${fmtMoney(state.balance)}</strong></div>
+            <div class="s05b-content-grid">
+              <div class="s05b-form">
+                <div class="s05b-label">
+                  <strong>${zhEn("金融機構", "Bank Code")}</strong>
+                  <span>${state.lang === "zh" ? "Bank Code" : "金融機構"}</span>
+                </div>
+                <div class="s05b-static-val">${d.bankCode} ${t(d.bankName)}</div>
+
+                <div class="s05b-label">
+                  <strong>${zhEn("交易帳號", "A/C No.")}</strong>
+                  <span>${state.lang === "zh" ? "A/C No." : "交易帳號"}</span>
+                </div>
+                <div class="s05b-static-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${d.maskedAccountNo}</div>
+
+                <div class="s05b-label">
+                  <strong>${zhEn("交易金額", "Amount")}</strong>
+                  <span>${state.lang === "zh" ? "Amount" : "交易金額"}</span>
+                </div>
+                <div class="s05b-amount-col">
+                  <div class="amount-box ${boxCls}">
+                    <span class="value">${displayVal || `<span style="opacity:0.35;font-size:22px;">${zhEn("請輸入金額", "0")}</span>`}</span>
+                  </div>
+                  <div class="input-error-slot">
+                    ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
+                  </div>
+                </div>
+              </div>
+
+              <div class="s05b-mini-keypad">
+                ${["1","2","3","4","5","6","7","8","9"].map((num) => `<button type="button" class="kp-key" data-action="kp-digit" data-digit="${num}">${num}</button>`).join("")}
+                <button type="button" class="kp-key kp-clear" data-action="kp-clear">${zhEn("清除", "Clear")}</button>
+                <button type="button" class="kp-key" data-action="kp-digit" data-digit="0">0</button>
+                <button type="button" class="kp-key kp-back" data-action="kp-back">⌫</button>
+              </div>
             </div>
           </div>
-          <div>
-            ${renderNumericKeypad(zhEn("確認提款", "Confirm"), "back-menu", zhEn("回選單", "Menu"))}
+
+          <div class="s05b-confirm-row">
+            <button type="button" class="ref-big-btn is-gold" style="height:82px;width:330px;" data-action="kp-confirm">
+              <span class="k-num" style="font-size:28px;color:#15803d;">○</span>
+              <span class="k-title" style="font-size:32px;">${zhEn("確認", "Confirm")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "Confirm" : "確認"}</span>
+            </button>
+          </div>
+
+          <div class="s05b-footer">
+            <button type="button" class="ref-slanted-tab" style="height:62px;min-width:210px;" data-action="menu-service" data-service="balance">
+              <strong style="font-size:20px;">${zhEn("帳戶餘額", "Balance Inquiry")}</strong>
+              <span style="padding-left:0;font-size:12px;">${state.lang === "zh" ? "Balance Inquiry" : "帳戶餘額"}</span>
+            </button>
+            <button type="button" class="s05b-home-pill" data-action="back-menu">${zhEn("回首頁 Home", "Home 回首頁")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S05D_CHANGE_NOTES") {
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center" style="justify-content:flex-start;padding-top:46px;">
+            <div>
+              <h1 style="margin:0;font-size:44px;font-weight:800;letter-spacing:0.04em;">${zhEn("是否換鈔", "Do You Want to Change Notes?")}</h1>
+              <p style="margin:6px 0 0;font-size:20px;font-weight:700;opacity:0.94;">${state.lang === "zh" ? "Do You Want to Change Notes?" : "是否換鈔"}</p>
+            </div>
+            <div style="margin:36px 0 18px;">
+              ${ILL.changeNotesIllustration()}
+            </div>
+            <div style="font-size:28px;font-weight:700;letter-spacing:0.03em;">
+              ${zhEn("將提供您10張佰元鈔", "10 × NT$100 notes will be provided")}
+            </div>
+            <div class="ref-dual-btns inside-frame">
+              <button type="button" class="ref-big-btn is-white" data-action="change-notes" data-change="no">
+                <span class="k-num">8</span>
+                <span class="k-title">${zhEn("否", "No")}</span>
+                <span class="k-sub">${state.lang === "zh" ? "No" : "否"}</span>
+              </button>
+              <button type="button" class="ref-big-btn is-gold" data-action="change-notes" data-change="yes">
+                <span class="k-num">9</span>
+                <span class="k-title">${zhEn("是", "Yes")}</span>
+                <span class="k-sub">${state.lang === "zh" ? "Yes" : "是"}</span>
+              </button>
+            </div>
           </div>
         </div>
       `;
     }
 
     if (id === "S05C_BALANCE_RESULT") {
-      const balStr = state.hideBalance ? "*****" : `NT$${fmtMoney(state.balance)}`;
+      const balStr = state.hideBalance ? "**********" : `NT$${fmtMoney(state.balance)}`;
       return `
         ${renderTopBar()}
         <div class="result-card" style="margin-top:16px;">
@@ -804,79 +1037,134 @@
     }
 
     if (id === "S08_RESULT") {
-      const balStr = state.hideBalance ? "*****" : `NT$${fmtMoney(state.balance)}`;
+      const d = CFG.DEMO_DATA;
+      const balDisplay = state.hideBalance ? "**********" : `NT$${fmtMoney(state.balance)}`;
       return `
-        ${renderTopBar()}
-        ${renderActiveErrorBanner()}
-        <div class="result-card">
-          <div class="result-header">
-            <div class="result-success-title">
-              <div class="success-check-circle">✓</div>
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${d.atmId}</span></div>
+
+          <div class="s08-eco-pill" role="note">
+            <div class="s08-eco-circle">${ILL.sproutIcon(44)}</div>
+            <div class="s03-notice-copy">
+              <div class="s03-notice-zh">${zhEn("手機拍下交易結果<br>為地球永續盡心力", "Photo this page,<br>save paper for Earth.")}</div>
+              <div class="s03-notice-en">${state.lang === "zh" ? "Photo this page, save paper for Earth." : "手機拍下交易結果，為地球永續盡心力"}</div>
+            </div>
+          </div>
+
+          <div class="ref-frame is-with-btns" style="padding:26px 36px;">
+            <div class="s08-header">
+              <div class="s08-check">✓</div>
               <div>
-                <h2>${zhEn("交易成功", "Transaction Successful")}</h2>
-                <p>${zhEn("請確認畫面資訊，並選擇是否列印交易明細表", "Please choose whether to print a transaction receipt")}</p>
+                <h1>${zhEn("交易成功", "Transaction Successful")}</h1>
+                <p>${state.lang === "zh" ? "Transaction Successful" : "交易成功"}</p>
               </div>
             </div>
-            <button type="button" class="mask-toggle-btn" data-action="toggle-mask">
-              ${state.hideBalance ? "👁 " + zhEn("顯示餘額", "Show Balance") : "🙈 " + zhEn("隱藏餘額", "Hide Balance")}
+
+            ${renderActiveErrorBanner()}
+
+            <div class="s08-kpi-bar">
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("交易類別", "Tx. Type")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Tx. Type" : "交易類別"}</div>
+                <div class="v">${zhEn("提款", "Withdraw")}</div>
+              </div>
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("交易金額", "Amount")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Amount" : "交易金額"}</div>
+                <div class="v">${fmtMoney(state.withdrawAmount)}</div>
+              </div>
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("手續費", "Fee")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Fee" : "手續費"}</div>
+                <div class="v">${fmtMoney(d.fee)}</div>
+              </div>
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("交易日", "Tx. Date")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Tx. Date" : "交易日"}</div>
+                <div class="v">${formatRocDate()}</div>
+              </div>
+            </div>
+
+            <div class="s08-detail-grid">
+              <div class="s08-detail-label">
+                <strong>${zhEn("金融機構", "Bank Code")}</strong>
+                <span>${state.lang === "zh" ? "Bank Code" : "金融機構"}</span>
+              </div>
+              <div class="s08-detail-val">${d.bankCode} ${t(d.bankName)}</div>
+
+              <div class="s08-detail-label">
+                <strong>${zhEn("交易帳號", "A/C No.")}</strong>
+                <span>${state.lang === "zh" ? "A/C No." : "交易帳號"}</span>
+              </div>
+              <div class="s08-detail-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${d.maskedAccountNo}</div>
+
+              <div class="s08-detail-label">
+                <strong>${zhEn("可用餘額", "Avail. Bal.")}</strong>
+                <span>${state.lang === "zh" ? "Avail. Bal." : "可用餘額"}</span>
+              </div>
+              <div>
+                <div class="s08-detail-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${balDisplay}</div>
+                <button type="button" class="s08-show-btn" data-action="toggle-mask">
+                  <span>0</span>
+                  <span>${state.hideBalance ? zhEn("顯示餘額 Show", "Show 顯示餘額") : zhEn("隱藏餘額 Hide", "Hide 隱藏餘額")}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ref-dual-btns">
+            <button type="button" class="ref-big-btn is-white" data-action="finish-receipt" data-receipt="yes" ${err && err.code === "E-PRN-01" ? "disabled" : ""}>
+              <span class="k-num">8</span>
+              <span class="k-title">${zhEn("列印明細表", "Receipt")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "Receipt" : "列印明細表"}</span>
+            </button>
+            <button type="button" class="ref-big-btn is-gold" data-action="finish-receipt" data-receipt="no">
+              <span class="k-num">9</span>
+              <span class="k-title">${zhEn("不列印明細表", "No Receipt")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "No Receipt" : "不列印明細表"}</span>
             </button>
           </div>
-          <div class="result-summary-grid">
-            <div class="summary-kpi">
-              <div class="label">${zhEn("交易項目", "Transaction")}</div>
-              <div class="val">${zhEn("現金提款", "Withdrawal")}</div>
+        </div>
+      `;
+    }
+
+    if (id === "S08B_CONTINUE_TXN") {
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-with-btns is-center" style="justify-content:flex-start;padding-top:44px;gap:26px;">
+            <div>
+              <h1 style="margin:0;font-size:38px;font-weight:800;letter-spacing:0.03em;">${zhEn("本交易完成後是否繼續其他交易", "Continue with Other Services?")}</h1>
+              <p style="margin:8px 0 0;font-size:20px;font-weight:700;opacity:0.94;">${state.lang === "zh" ? "Continue with Other Services?" : "本交易完成後是否繼續其他交易"}</p>
             </div>
-            <div class="summary-kpi">
-              <div class="label">${zhEn("提款金額", "Amount")}</div>
-              <div class="val is-gold">NT$${fmtMoney(state.withdrawAmount)}</div>
-            </div>
-            <div class="summary-kpi">
-              <div class="label">${zhEn("手續費", "Fee")}</div>
-              <div class="val">NT$${fmtMoney(CFG.DEMO_DATA.fee)}</div>
-            </div>
-            <div class="summary-kpi">
-              <div class="label">${zhEn("帳戶餘額", "Balance")}</div>
-              <div class="val">${balStr}</div>
+            <div style="margin-top:8px;">
+              ${ILL.mascot("continue", 310)}
             </div>
           </div>
-          <div class="result-meta-table">
-            <div class="m-label">${zhEn("交易帳號", "Account No.")}</div>
-            <div class="m-val">${CFG.DEMO_DATA.maskedAccountNo}</div>
-            <div class="m-label">${zhEn("交易時間", "Timestamp")}</div>
-            <div class="m-val">${state.lastTxnTime}</div>
-            <div class="m-label">${zhEn("交易序號", "Reference No.")}</div>
-            <div class="m-val">${state.lastTxnSeq}</div>
+          <div class="ref-dual-btns">
+            <button type="button" class="ref-big-btn is-white" data-action="continue-choice" data-choice="yes">
+              <span class="k-num">8</span>
+              <span class="k-title">${zhEn("繼續交易", "Yes")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "Yes" : "繼續交易"}</span>
+            </button>
+            <button type="button" class="ref-big-btn is-gold" data-action="continue-choice" data-choice="no">
+              <span class="k-num">9</span>
+              <span class="k-title">${zhEn("結束交易", "No")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "No" : "結束交易"}</span>
+            </button>
           </div>
-        </div>
-        <div class="result-actions">
-          <button type="button" class="atm-btn atm-btn-white" data-action="finish-receipt" data-receipt="yes" ${err && err.code === "E-PRN-01" ? "disabled" : ""}>
-            🖨 ${zhEn("列印明細表", "Print Receipt")}
-          </button>
-          <button type="button" class="atm-btn atm-btn-gold" data-action="finish-receipt" data-receipt="no">
-            ${zhEn("不列印明細表", "No Receipt")} →
-          </button>
-        </div>
-        <div style="text-align:center;margin-top:8px;">
-          <button type="button" style="background:none;border:none;color:#ecfccb;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;" data-action="back-menu">
-            ${zhEn("繼續其他交易（返回主選單）", "Perform Another Transaction")}
-          </button>
         </div>
       `;
     }
 
     if (id === "S09_TAKE_CARD" || id === "S10_TAKE_CASH" || id === "S11_TAKE_RECEIPT") {
+      const needCard = !state.continueAfterCollect;
       const needCash = state.transactionType === "withdrawal";
       const needReceipt = state.transactionType !== "exit" && state.wantsReceipt;
 
-      const step1Cls = id === "S09_TAKE_CARD" ? "is-active" : "is-done";
-      const step2Cls = !needCash
-        ? "is-skipped"
-        : id === "S10_TAKE_CASH"
-        ? "is-active"
-        : id === "S11_TAKE_RECEIPT"
-        ? "is-done"
-        : "";
-      const step3Cls = !needReceipt ? "is-skipped" : id === "S11_TAKE_RECEIPT" ? "is-active" : "";
+      const s1Class = !needCard ? "is-skipped" : id === "S09_TAKE_CARD" ? "is-active" : "";
+      const s2Class = !needCash ? "is-skipped" : id === "S10_TAKE_CASH" ? "is-active" : "";
+      const s3Class = !needReceipt ? "is-skipped" : id === "S11_TAKE_RECEIPT" ? "is-active" : "";
 
       const rightSvg =
         id === "S09_TAKE_CARD"
@@ -885,59 +1173,75 @@
           ? ILL.takeCashIllustration()
           : ILL.takeReceiptIllustration();
 
-      const ctaText =
+      const hintTxt =
         id === "S09_TAKE_CARD"
-          ? zhEn("點擊模擬：取回金融卡", "Click to Take Card")
+          ? zhEn("點擊插圖模擬：取出卡片", "Click illustration to take card")
           : id === "S10_TAKE_CASH"
-          ? zhEn("點擊模擬：取回鈔票", "Click to Take Cash")
-          : zhEn("點擊模擬：取回明細表", "Click to Take Receipt");
+          ? zhEn("點擊插圖模擬：取出鈔票", "Click illustration to take notes")
+          : zhEn("點擊插圖模擬：取出明細", "Click illustration to take receipt");
+
+      const showCardCd = id === "S09_TAKE_CARD" && state.collectPhase === "countdown";
+      const showCashCd = id === "S10_TAKE_CASH" && state.collectPhase === "countdown";
 
       return `
-        ${renderTopBar()}
-        ${renderActiveErrorBanner()}
-        <div class="collect-layout">
-          <div class="collect-steps">
-            <div class="collect-step-item ${step1Cls}">
-              <div class="step-circle">${step1Cls === "is-done" ? "✓" : "1"}</div>
-              <div class="step-copy">
-                <h3>${zhEn("請取回金融卡", "Take Your Card")}</h3>
-                <p>${step1Cls === "is-done" ? zhEn("已取回", "Collected") : zhEn("卡片已退出，請確認取回", "Card ejected from reader")}</p>
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall">
+            <div class="collect-ref-grid">
+              <div class="collect-ref-steps">
+                <div class="collect-ref-item ${s1Class}">
+                  <div class="collect-ref-num">1</div>
+                  <div class="collect-ref-text">
+                    <h3>${zhEn("請取出卡片", "Please Take Your Card")}</h3>
+                    <div class="sub">${state.lang === "zh" ? "Please Take Your Card" : "請取出卡片"}</div>
+                    ${
+                      showCardCd
+                        ? `<div class="collect-ref-countdown" id="collect-cd-box">
+                            <div class="cd-zh">${zhEn("機器將在", "Please take back in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收卡片", "sec")}</div>
+                            <div class="cd-en" id="collect-cd-en">Please take your card back in ${state.collectCountdownSec} seconds.</div>
+                          </div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <div class="collect-ref-item ${s2Class}">
+                  <div class="collect-ref-num">2</div>
+                  <div class="collect-ref-text">
+                    <h3>${zhEn("請取出鈔票", "Please Take Your Notes")}</h3>
+                    <div class="sub">${state.lang === "zh" ? "Please Take Your Notes" : "請取出鈔票"}</div>
+                    ${
+                      showCashCd
+                        ? `<div class="collect-ref-countdown" id="collect-cd-box">
+                            <div class="cd-zh">${zhEn("機器將在", "Please take notes in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收鈔票", "sec")}</div>
+                            <div class="cd-en" id="collect-cd-en">Please take the notes in ${state.collectCountdownSec} seconds.</div>
+                          </div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <div class="collect-ref-item ${s3Class}">
+                  <div class="collect-ref-num">3</div>
+                  <div class="collect-ref-text">
+                    <h3>${zhEn("請取出交易明細", "Please Take Your Receipt")}</h3>
+                    <div class="sub">${state.lang === "zh" ? "Please Take Your Receipt" : "請取出交易明細"}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <button type="button" class="collect-ref-visual" data-action="collect-next">
+                  ${rightSvg}
+                  <span class="collect-ref-hint">${hintTxt}</span>
+                </button>
+                ${
+                  id === "S11_TAKE_RECEIPT"
+                    ? `<button type="button" class="receipt-preview-btn" data-action="open-receipt-preview">🔍 ${zhEn("檢視明細表內容", "Preview Receipt Slip")}</button>`
+                    : ""
+                }
               </div>
             </div>
-            <div class="collect-step-item ${step2Cls}">
-              <div class="step-circle">${step2Cls === "is-done" ? "✓" : "2"}</div>
-              <div class="step-copy">
-                <h3>${zhEn("請取回鈔票", "Take Your Cash")}</h3>
-                <p>${
-                  !needCash
-                    ? zhEn("本次無提款項目", "Not applicable")
-                    : step2Cls === "is-done"
-                    ? zhEn("已取回", "Collected")
-                    : zhEn("請當面點清鈔票金額", "Verify note count at slot")
-                }</p>
-              </div>
-            </div>
-            <div class="collect-step-item ${step3Cls}">
-              <div class="step-circle">${step3Cls === "is-done" ? "✓" : "3"}</div>
-              <div class="step-copy">
-                <h3>${zhEn("請取回交易明細表", "Take Your Receipt")}</h3>
-                <p>${
-                  !needReceipt
-                    ? zhEn("未選擇列印明細表", "No receipt selected")
-                    : zhEn("請取回紙本明細表", "Paper receipt printed")
-                }</p>
-              </div>
-            </div>
-          </div>
-          <div class="collect-visual-card" data-action="collect-next">
-            ${id === "S10_TAKE_CASH" ? `<div class="collect-amount-pill">NT$${fmtMoney(state.withdrawAmount)}</div>` : ""}
-            ${rightSvg}
-            <div class="collect-tap-cta">${ctaText} →</div>
-            ${
-              id === "S11_TAKE_RECEIPT"
-                ? `<button type="button" class="receipt-preview-btn" data-action="open-receipt-preview">🔍 ${zhEn("檢視明細表內容", "Preview Receipt Slip")}</button>`
-                : ""
-            }
           </div>
         </div>
       `;
@@ -945,20 +1249,17 @@
 
     if (id === "S12_THANK_YOU") {
       return `
-        ${renderTopBar()}
-        <div class="thankyou-wrap" data-action="return-idle">
-          <div style="margin-top:16px;">
-            ${ILL.mascot("wave", 170)}
+        <div class="ref-screen" data-action="return-idle" style="cursor:pointer;padding-bottom:44px;justify-content:space-between;align-items:center;">
+          <div class="ref-top-id-row" style="width:100%;"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div style="text-align:center;margin-top:8px;">
+            <h1 style="margin:0;font-size:46px;font-weight:800;letter-spacing:0.06em;">${zhEn("感謝使用", "Thank You")}</h1>
+            <p style="margin:6px 0 0;font-size:21px;font-weight:700;opacity:0.94;">${state.lang === "zh" ? "Thank You" : "感謝使用"}</p>
           </div>
-          <div class="atm-title-center">
-            <h1 style="font-size:48px;">${zhEn("謝謝光臨", "Thank You")}</h1>
-            <p style="font-size:21px;">${zhEn("感謝您的使用，歡迎再度光臨", "Thank you for banking with us")}</p>
-            <p id="thankyou-countdown" style="margin-top:14px;background:rgba(0,0,0,0.22);display:inline-block;padding:6px 18px;border-radius:999px;font-size:16px;">
-              ${zhEn(`${Math.ceil(state.remainingSec)} 秒後自動返回待機畫面（點擊立即返回）`, `Returning to Standby in ${Math.ceil(state.remainingSec)}s (Click to return)`)}
-            </p>
+          <div style="margin:10px 0 18px;">
+            ${ILL.mascot("thankyou", 310)}
           </div>
-          <div style="width:100%;">
-            ${renderPromoBanner(false)}
+          <div>
+            ${ILL.homePromoBanner(state.showHeaderRibbon ? "首頁Banner 等比例放大(尺寸:928*206)" : "", "thankyou")}
           </div>
         </div>
       `;
@@ -1054,9 +1355,22 @@
 
   function updateLiveTimerUI() {
     const scr = currentScreen();
+    const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
+    const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
     const timerBadge = document.getElementById("ribbon-timer");
     if (timerBadge) {
-      if (scr.timeoutSec > 0 && !scr.isAutoAdvance) {
+      if (isCollectWaitCd) {
+        if (state.collectPhase === "countdown") {
+          timerBadge.textContent = `⏱ ${zhEn("回收倒數", "Collect")} ${state.collectCountdownSec}${zhEn("秒", "s")}`;
+          timerBadge.classList.toggle("is-urgent", state.collectCountdownSec <= 10);
+        } else {
+          timerBadge.textContent = `⏱ ${zhEn("等待取物", "Waiting")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+          timerBadge.classList.remove("is-urgent");
+        }
+      } else if (isReceiptSilent) {
+        timerBadge.textContent = `⏱ ${zhEn("靜默等待", "Silent")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+        timerBadge.classList.remove("is-urgent");
+      } else if (scr.timeoutSec > 0 && !scr.isAutoAdvance && !scr.noSessionTimeout) {
         timerBadge.textContent = `⏱ ${Math.ceil(state.remainingSec)}${zhEn("秒", "s")}`;
         timerBadge.classList.toggle("is-urgent", state.remainingSec <= 5);
       } else if (scr.isAutoAdvance) {
@@ -1065,6 +1379,18 @@
       } else {
         timerBadge.textContent = `⏱ ${zhEn("無逾時", "No Timeout")}`;
         timerBadge.classList.remove("is-urgent");
+      }
+    }
+
+    if (isCollectWaitCd && state.collectPhase === "countdown") {
+      const cdNum = document.getElementById("collect-cd-num");
+      const cdEn = document.getElementById("collect-cd-en");
+      if (cdNum) cdNum.textContent = String(state.collectCountdownSec);
+      if (cdEn) {
+        cdEn.textContent =
+          scr.id === "S09_TAKE_CARD"
+            ? `Please take your card back in ${state.collectCountdownSec} seconds.`
+            : `Please take the notes in ${state.collectCountdownSec} seconds.`;
       }
     }
 
@@ -1084,13 +1410,38 @@
 
     const specFill = document.getElementById("spec-timeout-fill");
     const specVal = document.getElementById("spec-timeout-val");
-    if (specFill && specVal && state.totalSec > 0) {
-      const pct = Math.max(0, Math.min(100, (state.remainingSec / state.totalSec) * 100));
-      specFill.style.width = `${pct}%`;
-      specFill.classList.toggle("is-urgent", !scr.isAutoAdvance && state.remainingSec <= 5);
-      specVal.textContent = scr.isAutoAdvance
-        ? `${state.remainingSec.toFixed(1)} / ${state.totalSec}s`
-        : `${Math.ceil(state.remainingSec)} / ${state.totalSec}s`;
+    const specLabel = document.getElementById("spec-timeout-label");
+    if (specFill && specVal) {
+      if (isCollectWaitCd) {
+        if (state.collectPhase === "countdown") {
+          const total = scr.retentionCountdownSec || 30;
+          const pct = Math.max(0, Math.min(100, (state.collectCountdownSec / total) * 100));
+          specFill.style.width = `${pct}%`;
+          specFill.classList.toggle("is-urgent", state.collectCountdownSec <= 10);
+          specVal.textContent = `${state.collectCountdownSec} / ${total}s`;
+          if (specLabel) specLabel.textContent = zhEn("畫面回收倒數中", "Retention Countdown");
+        } else {
+          const total = scr.waitDelaySec || 10;
+          const pct = Math.max(0, Math.min(100, (state.collectWaitSec / total) * 100));
+          specFill.style.width = `${pct}%`;
+          specFill.classList.remove("is-urgent");
+          specVal.textContent = `${state.collectWaitSec} / ${total}s`;
+          if (specLabel) specLabel.textContent = zhEn("靜默等待（滿10秒跳倒數）", "Wait (then 30s cd)");
+        }
+      } else if (isReceiptSilent) {
+        const total = scr.silentAutoAdvanceSec || 10;
+        const pct = Math.max(0, Math.min(100, (state.collectWaitSec / total) * 100));
+        specFill.style.width = `${pct}%`;
+        specFill.classList.remove("is-urgent");
+        specVal.textContent = `${state.collectWaitSec} / ${total}s`;
+      } else if (state.totalSec > 0) {
+        const pct = Math.max(0, Math.min(100, (state.remainingSec / state.totalSec) * 100));
+        specFill.style.width = `${pct}%`;
+        specFill.classList.toggle("is-urgent", !scr.isAutoAdvance && state.remainingSec <= 5);
+        specVal.textContent = scr.isAutoAdvance
+          ? `${state.remainingSec.toFixed(1)} / ${state.totalSec}s`
+          : `${Math.ceil(state.remainingSec)} / ${state.totalSec}s`;
+      }
     }
   }
 
@@ -1136,7 +1487,17 @@
         </button>
         <span class="ctrl-divider"></span>
         <button type="button" class="ctrl-btn is-warn" data-action="sim-error">⚠ ${zhEn("模擬錯誤", "Sim Error")}</button>
-        <button type="button" class="ctrl-btn is-danger" data-action="sim-timeout">⏱ ${zhEn("模擬逾時", "Sim Timeout")}</button>
+        <button type="button" class="ctrl-btn is-danger" data-action="sim-timeout" ${
+          currentScreen().noSessionTimeout &&
+          currentScreen().id !== "S09_TAKE_CARD" &&
+          currentScreen().id !== "S10_TAKE_CASH"
+            ? "disabled"
+            : ""
+        }>⏱ ${
+          currentScreen().id === "S09_TAKE_CARD" || currentScreen().id === "S10_TAKE_CASH"
+            ? zhEn("觸發30秒回收倒數", "Trigger 30s Cd")
+            : zhEn("模擬逾時", "Sim Timeout")
+        }</button>
         <button type="button" class="ctrl-btn is-accent" data-action="speak-voice">🔊 ${zhEn("語音播報", "Speak")}</button>
       </div>
     `;
@@ -1222,9 +1583,52 @@
             <span>${zhEn("操作逾時設定", "Timeout Settings")}</span>
             <span>${t(scr.timeoutLabel)}</span>
           </div>
-          ${
-            scr.timeoutSec > 0
-              ? `<div class="timeout-row">
+          ${(() => {
+            if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+              const isCd = state.collectPhase === "countdown";
+              const total = isCd ? scr.retentionCountdownSec || 30 : scr.waitDelaySec || 10;
+              const val = isCd ? state.collectCountdownSec : state.collectWaitSec;
+              const pct = Math.max(0, Math.min(100, (val / total) * 100));
+              return `
+                <div class="timeout-row">
+                  <span id="spec-timeout-label">${isCd ? zhEn("畫面回收倒數中", "Retention Countdown") : zhEn("靜默等待（滿10秒跳倒數）", "Wait (then 30s cd)")}</span>
+                  <span class="timeout-val" id="spec-timeout-val">${val} / ${total}s</span>
+                </div>
+                <div class="timeout-bar">
+                  <div class="timeout-bar-fill ${isCd && val <= 10 ? "is-urgent" : ""}" id="spec-timeout-fill" style="width:${pct}%;"></div>
+                </div>
+                <div class="timeout-mini-actions" style="flex-wrap:wrap;">
+                  <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續倒數", "Resume") : "⏸ " + zhEn("暫停倒數", "Pause")}</button>
+                  <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置", "Reset")}</button>
+                  ${
+                    !isCd
+                      ? `<button type="button" class="mini-btn" style="color:#c2410c;border-color:#fdba74;background:#fff7ed;" data-action="skip-collect-wait">⏩ ${zhEn("立即跳至30秒回收倒數", "Jump to 30s Cd")}</button>`
+                      : ""
+                  }
+                </div>
+              `;
+            }
+            if (scr.id === "S11_TAKE_RECEIPT") {
+              const total = scr.silentAutoAdvanceSec || 10;
+              const val = state.collectWaitSec;
+              const pct = Math.max(0, Math.min(100, (val / total) * 100));
+              return `
+                <div class="timeout-row">
+                  <span id="spec-timeout-label">${zhEn("靜默等待（畫面不顯示倒數）", "Silent Wait (hidden)")}</span>
+                  <span class="timeout-val" id="spec-timeout-val">${val} / ${total}s</span>
+                </div>
+                <div class="timeout-bar">
+                  <div class="timeout-bar-fill" id="spec-timeout-fill" style="width:${pct}%;"></div>
+                </div>
+                <div class="timeout-mini-actions">
+                  <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續等待", "Resume") : "⏸ " + zhEn("暫停等待", "Pause")}</button>
+                  <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置 10 秒", "Reset 10s")}</button>
+                </div>
+              `;
+            }
+            if (scr.timeoutSec > 0 && !scr.noSessionTimeout) {
+              return `
+                <div class="timeout-row">
                   <span>${scr.isAutoAdvance ? zhEn("過場進度", "Auto-advance") : zhEn("剩餘操作時間", "Remaining Time")}</span>
                   <span class="timeout-val" id="spec-timeout-val">${scr.isAutoAdvance ? state.remainingSec.toFixed(1) : Math.ceil(state.remainingSec)} / ${state.totalSec}s</span>
                 </div>
@@ -1234,9 +1638,30 @@
                 <div class="timeout-mini-actions">
                   <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續倒數", "Resume") : "⏸ " + zhEn("暫停倒數", "Pause")}</button>
                   <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置秒數", "Reset")}</button>
-                </div>`
-              : `<div class="spec-note" style="margin-top:0;">${zhEn("待機畫面不觸發交易逾時。", "No session timeout on Standby.")}</div>`
-          }
+                </div>
+              `;
+            }
+            if (scr.timeoutSec > 0 && scr.isAutoAdvance && scr.noSessionTimeout) {
+              return `
+                <div class="timeout-row">
+                  <span>${zhEn("自動返回待機（無逾時彈窗）", "Auto-return (No Timeout)")}</span>
+                  <span class="timeout-val" id="spec-timeout-val">${state.remainingSec.toFixed(1)} / ${state.totalSec}s</span>
+                </div>
+                <div class="timeout-bar">
+                  <div class="timeout-bar-fill" id="spec-timeout-fill" style="width:${timerPct}%;"></div>
+                </div>
+                <div class="timeout-mini-actions">
+                  <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續倒數", "Resume") : "⏸ " + zhEn("暫停倒數", "Pause")}</button>
+                  <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置秒數", "Reset")}</button>
+                </div>
+              `;
+            }
+            return `<div class="spec-note" style="margin-top:0;">${
+              scr.noSessionTimeout
+                ? zhEn("交易成功頁（含）起無操作逾時彈窗。", "No session timeout from Transaction Successful onward.")
+                : zhEn("待機畫面不觸發交易逾時。", "No session timeout on Standby.")
+            }</div>`;
+          })()}
           <p class="spec-note">${t(scr.timeoutBehavior)}</p>
         </div>
 
@@ -1320,27 +1745,53 @@
     }
     if (ribbon) {
       ribbon.classList.toggle("is-hidden", !state.showHeaderRibbon);
-      const timerTxt =
-        scr.timeoutSec > 0 && !scr.isAutoAdvance
-          ? `⏱ ${Math.ceil(state.remainingSec)}${zhEn("秒", "s")}`
-          : scr.isAutoAdvance
-          ? `⏱ ${state.remainingSec.toFixed(1)}s`
-          : `⏱ ${zhEn("待機", "Idle")}`;
+      const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
+      const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
+      let timerTxt = `⏱ ${zhEn("待機", "Idle")}`;
+      let timerUrgent = false;
+      if (isCollectWaitCd) {
+        if (state.collectPhase === "countdown") {
+          timerTxt = `⏱ ${zhEn("回收倒數", "Collect")} ${state.collectCountdownSec}${zhEn("秒", "s")}`;
+          timerUrgent = state.collectCountdownSec <= 10;
+        } else {
+          timerTxt = `⏱ ${zhEn("等待取物", "Waiting")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+        }
+      } else if (isReceiptSilent) {
+        timerTxt = `⏱ ${zhEn("靜默等待", "Silent")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+      } else if (scr.timeoutSec > 0 && !scr.isAutoAdvance && !scr.noSessionTimeout) {
+        timerTxt = `⏱ ${Math.ceil(state.remainingSec)}${zhEn("秒", "s")}`;
+        timerUrgent = state.remainingSec <= 5;
+      } else if (scr.isAutoAdvance) {
+        timerTxt = `⏱ ${state.remainingSec.toFixed(1)}s`;
+      } else if (scr.noSessionTimeout) {
+        timerTxt = `⏱ ${zhEn("無逾時", "No Timeout")}`;
+      }
       ribbon.innerHTML = `
         <div class="ribbon-left">
           <span class="ribbon-code">${scr.voiceCode}</span>
           <span class="ribbon-text">${zhEn("語音：", "Voice: ")}${t(scr.voiceText)}</span>
         </div>
-        <span class="ribbon-timer ${scr.timeoutSec > 0 && !scr.isAutoAdvance && state.remainingSec <= 5 ? "is-urgent" : ""}" id="ribbon-timer">${timerTxt}</span>
+        <span class="ribbon-timer ${timerUrgent ? "is-urgent" : ""}" id="ribbon-timer">${timerTxt}</span>
       `;
     }
 
     const screenRoot = document.getElementById("atm-screen-root");
     if (screenRoot) {
-      screenRoot.classList.toggle(
-        "is-standby",
-        state.currentScreenId === "S01_IDLE" || state.currentScreenId === "S03_PIN_ENTRY"
-      );
+      const fullBleedScreens = [
+        "S01_IDLE",
+        "S03_PIN_ENTRY",
+        "S05_MAIN_MENU",
+        "S05B_WITHDRAW_AMOUNT",
+        "S05D_CHANGE_NOTES",
+        "S07_COUNTING_CASH",
+        "S08_RESULT",
+        "S08B_CONTINUE_TXN",
+        "S09_TAKE_CARD",
+        "S10_TAKE_CASH",
+        "S11_TAKE_RECEIPT",
+        "S12_THANK_YOU",
+      ];
+      screenRoot.classList.toggle("is-standby", fullBleedScreens.includes(state.currentScreenId));
       screenRoot.innerHTML = renderScreenBody() + renderAtmModal();
     }
 
@@ -1543,7 +1994,23 @@
         goToScreen("S04_VERIFYING");
         break;
       case "quick-withdraw":
-        attemptWithdraw(Number(btn.dataset.amount));
+        if (quickKeyTimer) {
+          clearTimeout(quickKeyTimer);
+          quickKeyTimer = null;
+        }
+        state.quickKeyPrefix = null;
+        attemptWithdraw(Number(btn.dataset.amount), true);
+        break;
+      case "change-notes":
+        state.wantsChangeNotes = btn.dataset.change === "yes";
+        state.balance -= state.withdrawAmount;
+        goToScreen("S06_PROCESSING");
+        break;
+      case "skip-collect-wait":
+        state.collectPhase = "countdown";
+        state.collectWaitSec = 0;
+        state.collectCountdownSec = currentScreen().retentionCountdownSec || 30;
+        renderAll();
         break;
       case "menu-service": {
         const svc = btn.dataset.service;
@@ -1569,6 +2036,7 @@
       case "timeout-exit":
         state.transactionType = "exit";
         state.wantsReceipt = false;
+        state.continueAfterCollect = false;
         goToScreen("S09_TAKE_CARD");
         break;
       case "toggle-mask":
@@ -1576,8 +2044,27 @@
         renderAll();
         break;
       case "finish-receipt":
+        if (btn.dataset.receipt === "yes" && state.activeErrorCode === "E-PRN-01") return;
         state.wantsReceipt = btn.dataset.receipt === "yes";
-        goToScreen("S09_TAKE_CARD");
+        if (state.isQuickWithdraw) {
+          // 快速提款不能連續交易，直接進入請取出卡片
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        } else if (state.transactionType === "withdrawal") {
+          goToScreen("S08B_CONTINUE_TXN");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
+        break;
+      case "continue-choice":
+        if (btn.dataset.choice === "yes") {
+          state.continueAfterCollect = true;
+          goToScreen("S10_TAKE_CASH");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
         break;
       case "collect-next": {
         if (e.target.closest("[data-action='open-receipt-preview']")) return;
@@ -1591,9 +2078,13 @@
             goToScreen("S12_THANK_YOU");
           }
         } else if (curr === "S10_TAKE_CASH") {
-          goToScreen(state.wantsReceipt ? "S11_TAKE_RECEIPT" : "S12_THANK_YOU");
+          if (state.wantsReceipt) {
+            goToScreen("S11_TAKE_RECEIPT");
+          } else {
+            goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+          }
         } else if (curr === "S11_TAKE_RECEIPT") {
-          goToScreen("S12_THANK_YOU");
+          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
         }
         break;
       }
@@ -1615,7 +2106,9 @@
   /* ---------------- Physical Keyboard Support ---------------- */
   function handleKeydown(e) {
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
-    if (state.currentScreenId === "S03_PIN_ENTRY" && state.activeErrorCode !== "E-PIN-03") {
+    const curr = state.currentScreenId;
+
+    if (curr === "S03_PIN_ENTRY" && state.activeErrorCode !== "E-PIN-03") {
       if (/^[0-9]$/.test(e.key) && state.pinInput.length < 12) {
         state.pinInput += e.key;
         clearError();
@@ -1625,7 +2118,39 @@
       } else if (e.key === "Enter") {
         handlePinConfirm();
       }
-    } else if (state.currentScreenId === "S05B_WITHDRAW_AMOUNT") {
+    } else if (curr === "S05_MAIN_MENU") {
+      if (state.quickKeyPrefix === "7") {
+        const quickMap = { "1": 1000, "3": 3000, "5": 5000, "6": 10000, "7": 20000 };
+        if (quickKeyTimer) {
+          clearTimeout(quickKeyTimer);
+          quickKeyTimer = null;
+        }
+        state.quickKeyPrefix = null;
+        if (quickMap[e.key]) {
+          attemptWithdraw(quickMap[e.key], true);
+          return;
+        }
+        renderAll();
+        if (e.key === "Escape") return;
+      }
+      if (e.key === "7") {
+        if (quickKeyTimer) clearTimeout(quickKeyTimer);
+        state.quickKeyPrefix = "7";
+        renderAll();
+        quickKeyTimer = setTimeout(() => {
+          state.quickKeyPrefix = null;
+          quickKeyTimer = null;
+          if (state.currentScreenId === "S05_MAIN_MENU") renderAll();
+        }, 2000);
+      } else if (e.key === "0") {
+        state.transactionType = "balance";
+        goToScreen("S05C_BALANCE_RESULT");
+      } else if (e.key === "1") {
+        goToScreen("S05B_WITHDRAW_AMOUNT");
+      } else if (/^[2-6]$/.test(e.key)) {
+        setError("E-SVC-01");
+      }
+    } else if (curr === "S05B_WITHDRAW_AMOUNT") {
       if (/^[0-9]$/.test(e.key) && state.amountInput.length < 6) {
         state.amountInput = (state.amountInput + e.key).replace(/^0+/, "");
         clearError();
@@ -1634,6 +2159,48 @@
         clearError();
       } else if (e.key === "Enter") {
         attemptWithdraw(state.amountInput);
+      }
+    } else if (curr === "S05D_CHANGE_NOTES") {
+      if (e.key === "8" || e.key === "9") {
+        state.wantsChangeNotes = e.key === "9";
+        state.balance -= state.withdrawAmount;
+        goToScreen("S06_PROCESSING");
+      }
+    } else if (curr === "S08_RESULT") {
+      if (e.key === "0") {
+        state.hideBalance = !state.hideBalance;
+        renderAll();
+      } else if (e.key === "8") {
+        if (state.activeErrorCode === "E-PRN-01") return;
+        state.wantsReceipt = true;
+        if (state.isQuickWithdraw) {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        } else if (state.transactionType === "withdrawal") {
+          goToScreen("S08B_CONTINUE_TXN");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
+      } else if (e.key === "9") {
+        state.wantsReceipt = false;
+        if (state.isQuickWithdraw) {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        } else if (state.transactionType === "withdrawal") {
+          goToScreen("S08B_CONTINUE_TXN");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
+      }
+    } else if (curr === "S08B_CONTINUE_TXN") {
+      if (e.key === "8") {
+        state.continueAfterCollect = true;
+        goToScreen("S10_TAKE_CASH");
+      } else if (e.key === "9") {
+        state.continueAfterCollect = false;
+        goToScreen("S09_TAKE_CARD");
       }
     } else if (e.key === "ArrowRight") {
       stepRelative(1);

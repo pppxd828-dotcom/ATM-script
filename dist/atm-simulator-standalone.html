@@ -2632,6 +2632,961 @@ input {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   V2 Reference-Matched Full-Bleed Screens (1024×768)
+   S05, S05B, S05D, S07, S08, S08B, S09, S10, S11, S12
+   ========================================================================== */
+
+.ref-screen {
+  position: relative;
+  width: 1024px;
+  height: 768px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 0% 24%, rgba(163, 230, 53, 0.34) 0%, rgba(163, 230, 53, 0) 24%),
+    radial-gradient(circle at 80% 10%, rgba(74, 222, 128, 0.22) 0%, rgba(74, 222, 128, 0) 28%),
+    radial-gradient(circle at 88% 82%, rgba(250, 204, 21, 0.1) 0%, rgba(250, 204, 21, 0) 30%),
+    linear-gradient(155deg, #0b7518 0%, #096816 55%, #064f11 100%);
+  color: #ffffff;
+}
+
+.ref-top-id-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 48px 6px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f1f5f9;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.ref-frame {
+  flex: 1;
+  min-height: 0;
+  margin: 0 48px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  padding: 28px 40px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+}
+
+.ref-frame.is-tall {
+  margin-bottom: 68px;
+}
+
+.ref-frame.is-with-btns {
+  margin-bottom: 18px;
+}
+
+.ref-frame.is-center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Shared Dual Large Buttons (8 White / 9 Gold) */
+.ref-dual-btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 48px 34px;
+  flex-shrink: 0;
+}
+
+.ref-dual-btns.inside-frame {
+  padding: 24px 0 0;
+  margin-top: auto;
+}
+
+.ref-big-btn {
+  width: 334px;
+  height: 92px;
+  border-radius: 12px;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+
+.ref-big-btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+  transform: translateY(-2px);
+}
+
+.ref-big-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ref-big-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ref-big-btn.is-white {
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 4px 0 #cbd5e1, 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.ref-big-btn.is-gold {
+  background: linear-gradient(180deg, #fcc84c 0%, #f5ab29 100%);
+  color: #1e293b;
+  box-shadow: 0 4px 0 #c97f12, 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.ref-big-btn .k-num {
+  position: absolute;
+  left: 20px;
+  top: 16px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1;
+}
+
+.ref-big-btn .k-title {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.ref-big-btn .k-sub {
+  font-size: 16px;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 2px;
+}
+
+/* Shared Slanted Bottom-Left Tab */
+.ref-slanted-tab {
+  height: 76px;
+  min-width: 244px;
+  padding: 12px 34px 10px 20px;
+  background: rgba(14, 68, 17, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 26px 0 0;
+  color: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
+  transition: background 0.14s ease;
+}
+
+.ref-slanted-tab:hover {
+  background: rgba(22, 101, 52, 0.96);
+}
+
+.ref-slanted-tab strong {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ref-slanted-tab span {
+  font-size: 14px;
+  opacity: 0.9;
+  padding-left: 20px;
+  margin-top: 2px;
+}
+
+/* ---------------- Post Yellow Promo Banner (720×160 & 928×206) ---------------- */
+.post-promo-banner {
+  position: relative;
+  width: 720px;
+  height: 160px;
+  border-radius: 10px;
+  background: linear-gradient(125deg, #f9ebb2 0%, #fae38e 58%, #f2cf5b 100%);
+  color: #6b4e16;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 16px 34px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.post-promo-banner.is-large {
+  width: 928px;
+  height: 206px;
+  padding: 24px 0 24px 44px;
+  border-radius: 12px;
+}
+
+.post-promo-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.post-promo-copy h3 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: #7a5814;
+  letter-spacing: 0.02em;
+}
+
+.post-promo-banner.is-large .post-promo-copy h3 {
+  font-size: 34px;
+}
+
+.post-promo-copy p {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #8c6a1f;
+}
+
+.post-promo-banner.is-large .post-promo-copy p {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.post-store-row {
+  display: flex;
+  gap: 10px;
+}
+
+.post-store-btn {
+  background: #111827;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 5px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.1;
+  border: 1px solid #4b5563;
+}
+
+.post-promo-banner.is-large .post-store-btn {
+  padding: 7px 14px;
+}
+
+.post-store-btn .store-tri {
+  color: #34d399;
+  font-size: 14px;
+}
+
+.post-store-btn .store-apple {
+  font-size: 17px;
+}
+
+.post-store-btn small {
+  display: block;
+  font-size: 7.5px;
+  opacity: 0.85;
+}
+
+.post-store-btn strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.post-promo-banner.is-large .post-store-btn strong {
+  font-size: 15px;
+}
+
+.post-promo-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 390px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.post-promo-banner.is-large .post-promo-art {
+  width: 500px;
+}
+
+.post-spec-tag {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 8px;
+  z-index: 5;
+}
+
+/* ---------------- S05_MAIN_MENU (金融卡首頁) ---------------- */
+.s05-body {
+  display: grid;
+  grid-template-columns: 192px 720px;
+  gap: 18px;
+  padding: 28px 48px 0;
+  align-items: start;
+  flex: 1;
+}
+
+.s05-quick-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.s05-quick-heading {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  margin-bottom: -2px;
+}
+
+.s05-combo-pill {
+  position: absolute;
+  top: 56px;
+  right: 48px;
+  background: #fde047;
+  color: #14360b;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+}
+
+.s05-quick-btn {
+  width: 192px;
+  height: 78px;
+  background: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 0 18px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.s05-quick-btn:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+}
+
+.s05-quick-btn:active {
+  transform: scale(0.97);
+}
+
+.s05-quick-btn.is-combo-hl {
+  border-color: #facc15;
+  background: #fef9c3;
+}
+
+.s05-quick-btn.is-error-hl {
+  border-color: #ef4444;
+  background: #fde4e6;
+  animation: shakeX 0.35s ease;
+}
+
+.s05-key-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.8px solid #16a34a;
+  color: #15803d;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s05-quick-amt {
+  font-size: 31px;
+  font-weight: 900;
+  color: #0d5e34;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.s05-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.s05-welcome-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  line-height: 1.2;
+}
+
+.s05-welcome-row strong {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.s05-welcome-row span {
+  font-size: 22px;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+.s05-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.s05-tile {
+  position: relative;
+  height: 164px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+  padding: 16px 18px 14px;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.s05-tile:hover {
+  border-color: #fde047;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.s05-tile:active {
+  transform: scale(0.98);
+}
+
+.s05-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.s05-tile-num {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.s05-tile-title {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+.s05-tile-pill {
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.s05-tile-sub {
+  font-size: 16px;
+  font-weight: 600;
+  margin-left: 24px;
+  margin-top: 6px;
+  opacity: 0.92;
+}
+
+.s05-tile-icon {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  pointer-events: none;
+}
+
+.s05-bottom-tab-wrap {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 10;
+}
+
+/* ---------------- S05B_WITHDRAW_AMOUNT (輸入提款金額) ---------------- */
+.s05b-title {
+  margin-bottom: 14px;
+}
+
+.s05b-title h1 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.s05b-title p {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.s05b-limit-bar {
+  background: rgba(6, 54, 14, 0.68);
+  border-radius: 10px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #e4ec32;
+  margin-bottom: 20px;
+}
+
+.s05b-limit-bar strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.s05b-limit-bar span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.s05b-content-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 24px;
+  align-items: start;
+  flex: 1;
+}
+
+.s05b-form {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  row-gap: 20px;
+  column-gap: 18px;
+  align-items: start;
+  padding-top: 4px;
+}
+
+.s05b-label strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.s05b-label span {
+  display: block;
+  font-size: 14px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.s05b-static-val {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding-top: 2px;
+}
+
+.s05b-amount-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.s05b-amount-col .amount-box {
+  height: 56px;
+  padding: 0 18px;
+  background: #d8f3c9;
+  border: 3px solid #e5ea32;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.s05b-amount-col .amount-box.is-field-error {
+  background: #fde4e6;
+  border-color: #f25c66;
+  animation: shakeX 0.36s ease;
+}
+
+.s05b-amount-col .amount-box .value {
+  font-size: 32px;
+  font-weight: 900;
+  color: #1e293b;
+}
+
+.s05b-amount-col .amount-box.is-field-error .value {
+  color: #b91c1c;
+}
+
+.s05b-amount-col .input-error-slot {
+  align-items: flex-start;
+  text-align: left;
+  padding: 4px 0 0;
+  min-height: 46px;
+}
+
+.s05b-mini-keypad {
+  background: rgba(6, 56, 18, 0.56);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.s05b-mini-keypad .kp-key {
+  height: 54px;
+  font-size: 24px;
+  border-radius: 10px;
+}
+
+.s05b-mini-keypad .kp-clear,
+.s05b-mini-keypad .kp-back {
+  font-size: 16px;
+}
+
+.s05b-confirm-row {
+  display: flex;
+  justify-content: center;
+  margin-top: -12px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 6;
+}
+
+.s05b-footer {
+  height: 62px;
+  width: 1024px;
+  background: rgba(7, 56, 14, 0.88);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-right: 48px;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.s05b-home-pill {
+  height: 40px;
+  margin-bottom: 11px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.s05b-home-pill:hover {
+  border-color: #fde047;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------------- S08_RESULT (交易成功) ---------------- */
+.s08-eco-pill {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: #c2f0d3;
+  color: #0f172a;
+  border-radius: 999px 0 0 999px;
+  padding: 8px 22px 8px 10px;
+  width: 316px;
+  min-height: 94px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+  z-index: 15;
+}
+
+.s08-eco-circle {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #14b886;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s08-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-right: 290px;
+}
+
+.s08-check {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s08-header h1 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.s08-header p {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+.s08-kpi-bar {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr 0.85fr 1.05fr;
+  background: rgba(7, 56, 14, 0.62);
+  border-radius: 12px;
+  padding: 18px 24px;
+  margin-bottom: 28px;
+}
+
+.s08-kpi-cell {
+  padding: 0 18px;
+  border-right: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.s08-kpi-cell:first-child {
+  padding-left: 4px;
+}
+
+.s08-kpi-cell:last-child {
+  border-right: none;
+  padding-right: 4px;
+}
+
+.s08-kpi-cell .l-zh {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.s08-kpi-cell .l-en {
+  font-size: 13px;
+  opacity: 0.88;
+  margin-top: 2px;
+}
+
+.s08-kpi-cell .v {
+  font-size: 30px;
+  font-weight: 800;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.s08-detail-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  row-gap: 20px;
+  column-gap: 16px;
+  align-items: start;
+  padding-left: 6px;
+}
+
+.s08-detail-label strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.s08-detail-label span {
+  display: block;
+  font-size: 14px;
+  opacity: 0.88;
+}
+
+.s08-detail-val {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.s08-show-btn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #dcfce7;
+  color: #14532d;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+
+.s08-show-btn:hover {
+  background: #fef9c3;
+}
+
+/* ---------------- S09 / S10 / S11 Collect Screens ---------------- */
+.collect-ref-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 12px 20px 36px;
+}
+
+.collect-ref-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 54px;
+}
+
+.collect-ref-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  opacity: 0.42;
+  transition: opacity 0.2s ease;
+}
+
+.collect-ref-item.is-active {
+  opacity: 1;
+}
+
+.collect-ref-item.is-skipped {
+  opacity: 0.24;
+}
+
+.collect-ref-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.2px solid #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.collect-ref-text h3 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.collect-ref-text .sub {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.collect-ref-countdown {
+  margin-top: 16px;
+  animation: fadeSlideDown 0.25s ease;
+}
+
+.collect-ref-countdown .cd-zh {
+  font-size: 24px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.collect-ref-countdown .cd-num {
+  color: #ff7a00;
+  font-size: 30px;
+  font-weight: 900;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collect-ref-countdown .cd-en {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.collect-ref-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 12px;
+  transition: transform 0.14s ease;
+}
+
+.collect-ref-visual:hover {
+  transform: scale(1.03);
+}
+
+.collect-ref-hint {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(236, 253, 245, 0.78);
+  background: rgba(0, 0, 0, 0.18);
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
 /* ---------------- Keyframe Animations ---------------- */
 @keyframes spin {
   to {
@@ -2796,40 +3751,48 @@ window.ATM_CONFIG = {
   DEMO_DATA: {
     validPin: "123456", // 預設測試密碼（後續可調整）
     maxPinAttempts: 3,
-    accountNo: "0012-3456-789012",
-    maskedAccountNo: "0012-****-9012",
+    bankCode: "700",
+    accountNo: "1234-5678-901234567",
+    maskedAccountNo: "1234*** **34567",
     bankName: {
-      zh: "示範銀行",
-      en: "Demo Bank",
+      zh: "中華郵政",
+      en: "Chunghwa Post",
     },
-    initialBalance: 58400,
+    initialBalance: 128400,
     fee: 0, // 本行提款免手續費
-    singleLimit: 20000,
-    dailyLimit: 100000,
-    quickAmounts: [1000, 2000, 3000, 5000, 10000],
+    singleLimit: 60000,
+    dailyLimit: 150000,
+    quickAmounts: [1000, 3000, 5000, 10000, 20000],
+    quickWithdrawOptions: [
+      { key: "71", subKey: "1", amount: 1000 },
+      { key: "73", subKey: "3", amount: 3000 },
+      { key: "75", subKey: "5", amount: 5000 },
+      { key: "76", subKey: "6", amount: 10000 },
+      { key: "77", subKey: "7", amount: 20000 },
+    ],
     availableDenominations: [1000, 100],
     atmId: "029128-1J3",
-    branchCode: "082",
-    hotline: "0800-000-123",
+    branchCode: "700",
+    hotline: "0800-700-365",
     standbyAnnouncement: {
-      zh: "公告：系統於2026/01/01 00:00-01:00進行維護，將暫停各項服務，敬請見諒",
-      en: "Notice: Scheduled maintenance 2026/01/01 00:00–01:00. Services paused.",
+      zh: "公告：系統於2023/01/01 00:00-01:00進行維護，將暫停各項服務，敬請見諒",
+      en: "Notice: Scheduled maintenance 2023/01/01 00:00–01:00. Services paused.",
     },
     standbyHeroTitle: {
-      zh: "離天空最近的據點",
-      en: "Highest Branch Above the Clouds",
+      zh: "離天空最近的郵局",
+      en: "Highest Post Office Above the Clouds",
     },
     standbyHeroLocation: {
-      zh: "嘉義阿里山示範據點",
-      en: "Alishan Demo Branch",
+      zh: "嘉義阿里山郵局",
+      en: "Alishan Post Office",
     },
     standbyServiceAlert: {
       zh: "暫停提款、存款、補摺、明細表列印服務",
       en: "Suspension of withdrawal, deposit, passbook update, and paper receipt services.",
     },
     isPlaceholderNotice: {
-      zh: "目前為示範用假資料（密碼 123456、餘額 NT$58,400），後續開發階段可依需求調整。",
-      en: "Placeholder demo data (PIN: 123456, Balance: NT$58,400). Editable in src/config.js.",
+      zh: "目前為示範用假資料（密碼 123456、餘額 NT$128,400），後續開發階段可依需求調整。",
+      en: "Placeholder demo data (PIN: 123456, Balance: NT$128,400). Editable in src/config.js.",
     },
   },
 
@@ -2841,10 +3804,12 @@ window.ATM_CONFIG = {
     "S04_VERIFYING",
     "S05_MAIN_MENU",
     "S05B_WITHDRAW_AMOUNT",
+    "S05D_CHANGE_NOTES",
     "S05C_BALANCE_RESULT",
     "S06_PROCESSING",
     "S07_COUNTING_CASH",
     "S08_RESULT",
+    "S08B_CONTINUE_TXN",
     "S09_TAKE_CARD",
     "S10_TAKE_CASH",
     "S11_TAKE_RECEIPT",
@@ -3112,28 +4077,28 @@ window.ATM_CONFIG = {
       id: "S05_MAIN_MENU",
       stepIndex: 6,
       stageLabel: { zh: "選擇交易", en: "Select Service" },
-      title: { zh: "主選單／服務項目", en: "Main Menu" },
-      voiceCode: "V-005",
+      title: { zh: "金融卡首頁", en: "Card Home Menu" },
+      voiceCode: "選單1",
       voiceText: {
-        zh: "請選擇您所需的交易項目，如需快速提款請直接點選左側金額。",
-        en: "Please select a service, or choose a quick withdrawal amount on the left.",
+        zh: "親愛的客戶您好，快速提款請按71至77，查詢餘額請按0、或選擇其他功能",
+        en: "Dear customer, for quick withdrawal press 71 to 77, for balance inquiry press 0, or select another service.",
       },
       timeoutSec: 45,
       timeoutLabel: { zh: "45 秒", en: "45 seconds" },
       timeoutBehavior: {
-        zh: "45 秒無觸控操作跳出續辦提醒視窗（10 秒），未回應則自動退卡。",
-        en: "Shows 10-second prompt after 45s idle; auto-ejects card if unanswered.",
+        zh: "45 秒無操作跳出續辦提醒視窗（10 秒），逾期自動退卡。",
+        en: "Shows 10-second continuation prompt after 45s idle; ejects card if unanswered.",
       },
       systemNote: {
-        zh: "左側提供 5 組常用「快速提款」白底按鈕（點選即直達交易處理），右側為 2×3「服務項目」方格與下方宣導橫幅。",
-        en: "Left column: 5 quick cash buttons. Right grid: 2×3 service tiles plus promotional banner.",
+        zh: "鍵盤按 7+1／3／5／6／7（或直接點選左側白鈕）會直接快速提款發鈔（略過換鈔與繼續交易，無法連續交易）；按 0 查詢餘額，按 1 進入自訂提款（支援換鈔與連續交易）。",
+        en: "Keyboard 7+1/3/5/6/7 (or clicking left buttons) triggers instant quick withdrawal (direct dispense, skips Change Notes and cannot continue transactions). Press 0 for balance inquiry, 1 for Withdrawal.",
       },
       errorSpecs: [
         {
           code: "E-AMT-03",
           trigger: { zh: "快速提款餘額不足", en: "Insufficient balance on quick cash" },
           uiChange: {
-            zh: "被點選金額鈕閃爍紅框，畫面中央浮出紅色「餘額不足」提示條。",
+            zh: "被點選金額鈕閃爍紅框，畫面浮出紅色「餘額不足」提示條。",
             en: "Selected amount highlights red and displays insufficient-balance banner.",
           },
           text: {
@@ -3146,21 +4111,20 @@ window.ATM_CONFIG = {
           code: "E-SVC-01",
           trigger: { zh: "點選非第一階段功能", en: "Phase-2 service tile clicked" },
           uiChange: {
-            zh: "顯示柔和藍色提示訊息條，不中斷當前主選單操作。",
+            zh: "顯示柔和藍色提示訊息條，不中斷當前選單操作。",
             en: "Shows non-blocking informational toast without leaving the menu.",
           },
           text: {
-            zh: "目前原型優先展示「提款／快速提款」與「餘額查詢」完整流程，其餘項目可於下階段擴充。",
-            en: "This prototype highlights Withdrawal and Balance Inquiry. Other services can be expanded next.",
+            zh: "目前原型優先展示「1 提款／71–77 快速提款」與「0 帳戶餘額」完整流程，其餘項目可於下階段擴充。",
+            en: "This prototype highlights Withdrawal (1 / 71–77) and Balance Inquiry (0). Other services can be expanded next.",
           },
           severity: "info",
         },
       ],
       transitions: [
-        { label: { zh: "快速提款 → 處理中", en: "Quick Cash → Processing" }, target: "S06_PROCESSING" },
-        { label: { zh: "自訂提款金額", en: "Custom Withdrawal" }, target: "S05B_WITHDRAW_AMOUNT" },
-        { label: { zh: "餘額查詢", en: "Balance Inquiry" }, target: "S05C_BALANCE_RESULT" },
-        { label: { zh: "退出／退卡", en: "Exit / Eject Card" }, target: "S09_TAKE_CARD" },
+        { label: { zh: "快速提款 (71–77) → 發鈔", en: "Quick Cash (71–77)" }, target: "S06_PROCESSING" },
+        { label: { zh: "1 提款（供換鈔）", en: "1 Withdrawal" }, target: "S05B_WITHDRAW_AMOUNT" },
+        { label: { zh: "0 帳戶餘額", en: "0 Balance" }, target: "S05C_BALANCE_RESULT" },
       ],
     },
 
@@ -3168,11 +4132,11 @@ window.ATM_CONFIG = {
       id: "S05B_WITHDRAW_AMOUNT",
       stepIndex: 6,
       stageLabel: { zh: "提款金額", en: "Withdrawal Amount" },
-      title: { zh: "輸入自訂提款金額", en: "Enter Amount" },
+      title: { zh: "輸入提款金額", en: "Withdrawal Services" },
       voiceCode: "V-005B",
       voiceText: {
-        zh: "請輸入提款金額，限千元鈔且單筆上限兩萬元，輸入完畢請按確認鍵。",
-        en: "Please enter your withdrawal amount in multiples of NT$1,000, up to NT$20,000.",
+        zh: "請輸入提款金額，每次限額六萬元，可提領一千元、一百元，輸入完畢請按確認鍵。",
+        en: "Please enter withdrawal amount. Max NT$60,000 per transaction with NT$1,000 or NT$100 notes.",
       },
       timeoutSec: 45,
       timeoutLabel: { zh: "45 秒", en: "45 seconds" },
@@ -3181,33 +4145,33 @@ window.ATM_CONFIG = {
         en: "Prompts on timeout with 10s grace window before ejecting card.",
       },
       systemNote: {
-        zh: "提供純觸控數字鍵盤與常用金額快選標籤；即時顯示千分位與千元倍數檢核提示。",
-        en: "Touch numeric keypad with quick chips, thousand separators, and live limit guidance.",
+        zh: "顯示金融機構「700 中華郵政」、交易帳號與淡綠交易金額框；金額達 NT$1,000 以上會進入「是否換鈔」，未滿 NT$1,000 直接發鈔。檢核錯誤採統一「淡紅底紅框＋欄位下方橘色中英文字」呈現。",
+        en: "Shows bank code, account, and mint amount field. Amounts ≥ NT$1,000 route to Change Notes. Validation errors use standard red field + orange inline bilingual text.",
       },
       errorSpecs: [
         {
           code: "E-AMT-01",
-          trigger: { zh: "金額非 1,000 元倍數或為 0", en: "Amount not a multiple of 1,000" },
+          trigger: { zh: "金額非 100 元倍數或為 0", en: "Amount not a multiple of 100" },
           uiChange: {
             zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示錯誤訊息。",
             en: "Amount box turns soft pink-red with red border and shakes; orange bilingual error text appears below the field.",
           },
           text: {
-            zh: "本機台僅提供千元鈔，請輸入 1,000 的整數倍金額。",
-            en: "This ATM dispenses NT$1,000 notes only. Please enter a multiple of 1,000.",
+            zh: "本機台提供仟元鈔與佰元鈔，請輸入 100 的整數倍金額。",
+            en: "This ATM dispenses NT$1,000 and NT$100 notes. Please enter a multiple of 100.",
           },
           severity: "warning",
         },
         {
           code: "E-AMT-02",
-          trigger: { zh: "超過單筆上限 NT$20,000", en: "Exceeds single limit (NT$20,000)" },
+          trigger: { zh: "超過單筆上限 NT$60,000", en: "Exceeds single limit (NT$60,000)" },
           uiChange: {
             zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示超過上限。",
             en: "Amount box turns soft pink-red with red border and shakes; orange bilingual limit error appears below the field.",
           },
           text: {
-            zh: "已超過本行單筆提款上限 NT$20,000，請重新輸入。",
-            en: "Amount exceeds the single withdrawal limit of NT$20,000.",
+            zh: "已超過單筆提款上限 NT$60,000，請重新輸入。",
+            en: "Amount exceeds the single withdrawal limit of NT$60,000.",
           },
           severity: "error",
         },
@@ -3226,20 +4190,48 @@ window.ATM_CONFIG = {
         },
       ],
       transitions: [
-        { label: { zh: "確認金額 → 處理中", en: "Confirm → Processing" }, target: "S06_PROCESSING" },
-        { label: { zh: "回主選單", en: "Back to Menu" }, target: "S05_MAIN_MENU" },
+        { label: { zh: "確認（≥1,000）→ 是否換鈔", en: "Confirm → Change Notes" }, target: "S05D_CHANGE_NOTES" },
+        { label: { zh: "確認（<1,000）→ 處理中", en: "Confirm → Processing" }, target: "S06_PROCESSING" },
+        { label: { zh: "回首頁", en: "Home" }, target: "S05_MAIN_MENU" },
+      ],
+    },
+
+    S05D_CHANGE_NOTES: {
+      id: "S05D_CHANGE_NOTES",
+      stepIndex: 7,
+      stageLabel: { zh: "換鈔選擇", en: "Change Notes" },
+      title: { zh: "是否換鈔", en: "Do You Want to Change Notes?" },
+      voiceCode: "V-005D",
+      voiceText: {
+        zh: "請問是否需要換鈔？不需要請按8，需要請按9。",
+        en: "Do you want to change notes? Press 8 for No, or 9 for Yes.",
+      },
+      timeoutSec: 30,
+      timeoutLabel: { zh: "30 秒", en: "30 seconds" },
+      timeoutBehavior: {
+        zh: "30 秒未選擇將跳出續辦提醒視窗，預設可按 8 否或 9 是繼續。",
+        en: "Prompts on timeout after 30s idle.",
+      },
+      systemNote: {
+        zh: "提款金額 ≥ NT$1,000 且非快速提款時出現；固定提示將提供 10 張佰元鈔（若提款 NT$1,000 為 10 張百元，其餘金額為 10 張百元＋其餘千元）。支援鍵盤 8／9。",
+        en: "Displayed on standard withdrawals ≥ NT$1,000. Provides 10 NT$100 notes when Yes (9) is selected.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "8 否（不換鈔）", en: "8 No" }, target: "S06_PROCESSING" },
+        { label: { zh: "9 是（換 10 張百元）", en: "9 Yes" }, target: "S06_PROCESSING" },
       ],
     },
 
     S05C_BALANCE_RESULT: {
       id: "S05C_BALANCE_RESULT",
-      stepIndex: 7,
+      stepIndex: 8,
       stageLabel: { zh: "餘額查詢", en: "Balance Inquiry" },
       title: { zh: "帳戶餘額查詢結果", en: "Balance Result" },
       voiceCode: "V-005C",
       voiceText: {
-        zh: "已為您查詢帳戶餘額，如需其他服務請按回主選單，或選擇是否列印明細表並退卡。",
-        en: "Your balance is displayed on screen. Choose to print a receipt or return to the main menu.",
+        zh: "已為您查詢帳戶餘額，如需其他服務請按回首頁，或選擇是否列印明細表並退卡。",
+        en: "Your balance is displayed on screen. Choose to print a receipt or return to the menu.",
       },
       timeoutSec: 30,
       timeoutLabel: { zh: "30 秒", en: "30 seconds" },
@@ -3248,19 +4240,19 @@ window.ATM_CONFIG = {
         en: "Prompts on timeout, then ejects card and returns to Standby.",
       },
       systemNote: {
-        zh: "支援右上角「隱藏餘額／顯示餘額」即時遮蔽，並可選擇「列印明細表退卡」、「不列印退卡」或「繼續其他交易」。",
+        zh: "支援「顯示餘額／隱藏餘額」切換，並可選擇「列印明細表退卡」、「不列印退卡」或「繼續其他交易」。",
         en: "Includes live balance mask toggle, receipt choice, and continue-transaction button.",
       },
       errorSpecs: [],
       transitions: [
         { label: { zh: "列印明細表退卡", en: "Print Receipt & Exit" }, target: "S09_TAKE_CARD" },
-        { label: { zh: "回主選單", en: "Back to Menu" }, target: "S05_MAIN_MENU" },
+        { label: { zh: "回首頁", en: "Back to Menu" }, target: "S05_MAIN_MENU" },
       ],
     },
 
     S06_PROCESSING: {
       id: "S06_PROCESSING",
-      stepIndex: 7,
+      stepIndex: 8,
       stageLabel: { zh: "交易執行", en: "Processing" },
       title: { zh: "交易處理中", en: "Processing Transaction" },
       voiceCode: "V-006",
@@ -3273,12 +4265,12 @@ window.ATM_CONFIG = {
       autoTarget: "S07_COUNTING_CASH",
       timeoutLabel: { zh: "自動跳轉（2 秒）", en: "Auto-advance (2s)" },
       timeoutBehavior: {
-        zh: "主機完成帳務扣款後自動進入數鈔頁。",
-        en: "Automatically proceeds to Counting Cash once ledger debit succeeds.",
+        zh: "主機完成帳務扣款後自動進入發鈔頁。",
+        en: "Automatically proceeds to Processing / Dispensing once ledger debit succeeds.",
       },
       systemNote: {
         zh: "對應流程圖黃色節點「提款電文送出／帳務扣款」，此階段禁止使用者取消避免帳務不一致。",
-        en: "Executes core banking debit authorization; cancellation disabled to prevent reconciliation mismatches.",
+        en: "Executes core banking debit authorization; cancellation disabled.",
       },
       errorSpecs: [
         {
@@ -3289,38 +4281,38 @@ window.ATM_CONFIG = {
             en: "Displays decline reason and response code with menu/eject actions.",
           },
           text: {
-            zh: "交易未完成（超過今日累積提款限額 NT$100,000），請洽發卡行。",
+            zh: "交易未完成（超過今日累積提款限額 NT$150,000），請洽客服。",
             en: "Transaction declined: Daily withdrawal limit exceeded.",
           },
           severity: "error",
         },
       ],
       transitions: [
-        { label: { zh: "扣款成功 → 數鈔", en: "Approved → Counting" }, target: "S07_COUNTING_CASH" },
+        { label: { zh: "扣款成功 → 發鈔中", en: "Approved → Dispensing" }, target: "S07_COUNTING_CASH" },
       ],
     },
 
     S07_COUNTING_CASH: {
       id: "S07_COUNTING_CASH",
-      stepIndex: 8,
-      stageLabel: { zh: "出鈔準備", en: "Dispensing Prep" },
-      title: { zh: "數鈔中", en: "Counting Cash" },
+      stepIndex: 9,
+      stageLabel: { zh: "出鈔準備", en: "Dispensing" },
+      title: { zh: "發鈔中", en: "Processing" },
       voiceCode: "V-007",
       voiceText: {
-        zh: "正在為您點鈔，請稍候。",
-        en: "Counting your banknotes. Please wait.",
+        zh: "發鈔中，請稍候。",
+        en: "Dispensing cash. Please wait.",
       },
       timeoutSec: 2.5,
       isAutoAdvance: true,
       autoTarget: "S08_RESULT",
       timeoutLabel: { zh: "自動跳轉（2.5 秒）", en: "Auto-advance (2.5s)" },
       timeoutBehavior: {
-        zh: "鈔箱點鈔確認無誤後自動跳至「交易完成／明細確認」畫面。",
-        en: "Automatically moves to Transaction Result once notes are staged.",
+        zh: "鈔箱點鈔確認無誤後自動跳至「交易成功」畫面。",
+        en: "Automatically moves to Transaction Successful once notes are staged.",
       },
       systemNote: {
-        zh: "對應流程圖綠色吉祥物數鈔插畫；硬體層完成鈔票厚薄與張數檢核。",
-        en: "Matches mascot counting-cash screen. Cash dispenser validates note count and integrity.",
+        zh: "對應附圖吉祥物抱持藍色鈔票「發鈔中 / Processing」畫面。",
+        en: "Matches reference Processing screen with mascot holding a blue banknote.",
       },
       errorSpecs: [
         {
@@ -3338,36 +4330,37 @@ window.ATM_CONFIG = {
         },
       ],
       transitions: [
-        { label: { zh: "點鈔完成", en: "Counting Complete" }, target: "S08_RESULT" },
+        { label: { zh: "發鈔完成 → 交易成功", en: "Done → Result" }, target: "S08_RESULT" },
       ],
     },
 
     S08_RESULT: {
       id: "S08_RESULT",
-      stepIndex: 9,
+      stepIndex: 10,
       stageLabel: { zh: "交易完成", en: "Transaction Done" },
-      title: { zh: "交易完成／明細確認", en: "Transaction Successful" },
+      title: { zh: "交易成功", en: "Transaction Successful" },
       voiceCode: "V-008",
       voiceText: {
         zh: "交易已完成，請確認畫面資訊，並選擇是否列印交易明細表。",
         en: "Transaction successful. Please review the details and choose whether to print a receipt.",
       },
-      timeoutSec: 30,
-      timeoutLabel: { zh: "30 秒", en: "30 seconds" },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      timeoutLabel: { zh: "無操作逾時", en: "No Timeout" },
       timeoutBehavior: {
-        zh: "若 30 秒未選擇是否列印明細表，系統預設「不列印明細表」並直接進入退卡步驟。",
-        en: "Defaults to 'No Receipt' and moves to Take Card after 30s timeout.",
+        zh: "交易成功頁（含）起往後所有畫面皆不會觸發操作逾時。",
+        en: "No session timeout from Transaction Successful screen onward.",
       },
       systemNote: {
-        zh: "對應流程圖上下雙箭頭版本差異：右上角提供「隱藏餘額／顯示餘額」即時切換；底部左側白鈕「列印明細表」，右側金黃鈕「不列印明細表」。",
-        en: "Supports live balance masking toggle (matching both flowchart variants). Left white button prints receipt; right gold button skips receipt.",
+        zh: "右上角顯示環保嫩芽提醒（手機拍下交易結果）；可用餘額預設遮蔽（**********），按 0 或點「0 顯示餘額 Show」可切換顯示。按 8 列印明細表、9 不列印明細表；快速提款完成後直接跳「請取出卡片」（不進入連續交易），一般提款則進入「是否繼續其他交易」。",
+        en: "Eco pill top-right; balance masked by default (press 0 to toggle). Quick withdrawals go straight to Take Card (no continuous transaction); standard withdrawals go to Continue Transaction.",
       },
       errorSpecs: [
         {
           code: "E-PRN-01",
           trigger: { zh: "明細表感熱紙用罄", en: "Receipt paper empty" },
           uiChange: {
-            zh: "左側「列印明細表」鈕反灰並顯示提示標籤，僅保留「不列印明細表」。",
+            zh: "左側「8 列印明細表」鈕反灰並顯示提示標籤，僅保留「9 不列印明細表」。",
             en: "Print Receipt button is disabled with paper-out warning badge.",
           },
           text: {
@@ -3378,44 +4371,75 @@ window.ATM_CONFIG = {
         },
       ],
       transitions: [
-        { label: { zh: "列印明細表 → 取卡", en: "Print Receipt → Card" }, target: "S09_TAKE_CARD" },
-        { label: { zh: "不列印明細表 → 取卡", en: "No Receipt → Card" }, target: "S09_TAKE_CARD" },
+        { label: { zh: "一般提款 → 是否繼續交易", en: "Standard → Continue?" }, target: "S08B_CONTINUE_TXN" },
+        { label: { zh: "快速提款 → 請取出卡片", en: "Quick Cash → Take Card" }, target: "S09_TAKE_CARD" },
+      ],
+    },
+
+    S08B_CONTINUE_TXN: {
+      id: "S08B_CONTINUE_TXN",
+      stepIndex: 11,
+      stageLabel: { zh: "連續交易", en: "Continue?" },
+      title: { zh: "本交易完成後是否繼續其他交易", en: "Continue with Other Services?" },
+      voiceCode: "V-008B",
+      voiceText: {
+        zh: "本交易完成後是否繼續其他交易？繼續交易請按8，結束交易請按9。",
+        en: "Continue with other services? Press 8 for Yes, or 9 for No.",
+      },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      timeoutLabel: { zh: "無操作逾時", en: "No Timeout" },
+      timeoutBehavior: {
+        zh: "交易成功頁（含）後方皆無操作逾時。",
+        en: "No session timeout after Transaction Successful.",
+      },
+      systemNote: {
+        zh: "僅一般提款（非快速提款）會顯示此頁。選擇「8 繼續交易」將保留卡片並直接跳至「請取出鈔票」，取物完畢後回到金融卡首頁；選擇「9 結束交易」則依序執行取卡 → 取鈔 → 取明細（如有）。",
+        en: "Only standard withdrawals reach this screen. Choosing 8 keeps card inserted, collects cash/receipt, and returns to Menu; 9 proceeds to Take Card → Cash → Receipt.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "8 繼續交易 → 先取鈔", en: "8 Yes → Take Cash" }, target: "S10_TAKE_CASH" },
+        { label: { zh: "9 結束交易 → 取卡", en: "9 No → Take Card" }, target: "S09_TAKE_CARD" },
       ],
     },
 
     S09_TAKE_CARD: {
       id: "S09_TAKE_CARD",
-      stepIndex: 10,
+      stepIndex: 12,
       stageLabel: { zh: "取物 1/3", en: "Collect 1/3" },
-      title: { zh: "請取回金融卡", en: "Please Take Your Card" },
+      title: { zh: "請取出卡片", en: "Please Take Your Card" },
       voiceCode: "V-009",
       voiceText: {
-        zh: "請取回您的金融卡。",
+        zh: "請取出您的卡片。",
         en: "Please take your card.",
       },
-      timeoutSec: 30,
-      timeoutLabel: { zh: "30 秒", en: "30 seconds" },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      waitDelaySec: 10,
+      retentionCountdownSec: 30,
+      timeoutLabel: { zh: "等待 10 秒 → 畫面倒數 30 秒", en: "Wait 10s → 30s Countdown" },
       timeoutBehavior: {
-        zh: "逾時將響起急促提示音並彈出警示；持續未取則執行保護性吞卡並記錄事件。",
-        en: "Plays urgent chime and warning modal; retains card safely if uncollected after grace period.",
+        zh: "不觸發操作逾時彈窗；先靜默等待 10 秒，第 10 秒後於步驟 ① 下方顯示橘字倒數 30 秒「機器將在 30 秒後回收卡片」。",
+        en: "No timeout popup; waits 10s, then displays orange 30s card-retention countdown.",
       },
       systemNote: {
-        zh: "左側 3 步驟導引條高亮第 1 項；右側卡片插槽與黃色向下箭頭動畫引導。點擊插圖可模擬取回金融卡。",
-        en: "Step 1 highlighted on left checklist; click animated card illustration to simulate taking the card.",
+        zh: "左側 3 步驟導引高亮 ①；右側卡片退卡插畫點擊即可模擬取回卡片。等待 10 秒後自動跳出橘字 30 秒回收倒數。",
+        en: "Step 1 highlighted; click card illustration to simulate pickup. 30s retention countdown appears after 10s wait.",
       },
       errorSpecs: [
         {
           code: "E-TIMEOUT-CARD",
-          trigger: { zh: "逾時未取回金融卡", en: "Card left uncollected" },
+          trigger: { zh: "未取卡超過 10 秒", en: "Card uncollected > 10s" },
           uiChange: {
-            zh: "畫面切換高對比琥珀／紅色警示條，插卡槽箭頭加快閃爍並觸發蜂鳴提示。",
-            en: "High-contrast alert banner flashes; arrow accelerates with urgent audio cue.",
+            zh: "步驟 ① 下方顯示「機器將在 30 秒後回收卡片」並以橘色大字倒數。",
+            en: "Displays orange 30s countdown notice below step 1.",
           },
           text: {
-            zh: "提醒您！尚未取回金融卡，請立即取回以免卡片被機台收回。",
-            en: "Reminder! Please take your card immediately to prevent card retention.",
+            zh: "機器將在 30 秒後回收卡片",
+            en: "Please take your card back in 30 seconds.",
           },
-          severity: "critical",
+          severity: "warning",
         },
       ],
       transitions: [
@@ -3425,71 +4449,76 @@ window.ATM_CONFIG = {
 
     S10_TAKE_CASH: {
       id: "S10_TAKE_CASH",
-      stepIndex: 11,
+      stepIndex: 13,
       stageLabel: { zh: "取物 2/3", en: "Collect 2/3" },
-      title: { zh: "請取回鈔票", en: "Please Take Your Cash" },
+      title: { zh: "請取出鈔票", en: "Please Take Your Notes" },
       voiceCode: "V-010",
       voiceText: {
-        zh: "請取回您的鈔票並請當面點清。",
-        en: "Please take your cash and verify the amount.",
+        zh: "請取出您的鈔票並請當面點清。",
+        en: "Please take your notes and verify the amount.",
       },
-      timeoutSec: 30,
-      timeoutLabel: { zh: "30 秒", en: "30 seconds" },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      waitDelaySec: 10,
+      retentionCountdownSec: 30,
+      timeoutLabel: { zh: "等待 10 秒 → 畫面倒數 30 秒", en: "Wait 10s → 30s Countdown" },
       timeoutBehavior: {
-        zh: "逾時響起警示音；持續未取將關閉出鈔閘門並回收鈔票，同步記錄帳務異常待查。",
-        en: "Urgent chime plays; shutter retracts cash safely and logs event for reconciliation.",
+        zh: "不觸發操作逾時彈窗；先靜默等待 10 秒，第 10 秒後於步驟 ② 下方顯示橘字倒數 30 秒「機器將在 30 秒後回收鈔票」。",
+        en: "No timeout popup; waits 10s, then displays orange 30s note-retention countdown.",
       },
       systemNote: {
-        zh: "左側步驟 1 顯示綠色勾選、步驟 2 高亮；右側顯示出鈔金額與取鈔手勢動畫。點擊插圖可模擬取回鈔票。",
-        en: "Step 1 checked, Step 2 highlighted. Click animated cash shutter illustration to simulate pickup.",
+        zh: "左側 3 步驟導引高亮 ②；右側取鈔插畫點擊即可模擬取回鈔票。等待 10 秒後自動跳出橘字 30 秒回收倒數。",
+        en: "Step 2 highlighted; click notes illustration to simulate pickup. 30s retention countdown appears after 10s wait.",
       },
       errorSpecs: [
         {
           code: "E-TIMEOUT-CASH",
-          trigger: { zh: "逾時未取回鈔票", en: "Cash left uncollected" },
+          trigger: { zh: "未取鈔超過 10 秒", en: "Notes uncollected > 10s" },
           uiChange: {
-            zh: "頂部出現紅色緊急警示框，提醒即將關閉出鈔口。",
-            en: "Urgent red alert warns that cash shutter will close shortly.",
+            zh: "步驟 ② 下方顯示「機器將在 30 秒後回收鈔票」並以橘色大字倒數。",
+            en: "Displays orange 30s countdown notice below step 2.",
           },
           text: {
-            zh: "提醒您！請立即取回您的鈔票，逾時機台將自動收回。",
-            en: "Reminder! Please take your cash immediately before the shutter closes.",
+            zh: "機器將在 30 秒後回收鈔票",
+            en: "Please take the notes in 30 seconds.",
           },
-          severity: "critical",
+          severity: "warning",
         },
       ],
       transitions: [
         { label: { zh: "已取鈔 → 取明細", en: "Cash Taken → Receipt" }, target: "S11_TAKE_RECEIPT" },
-        { label: { zh: "已取鈔 → 感謝頁（未印明細）", en: "Cash Taken → Thank You" }, target: "S12_THANK_YOU" },
+        { label: { zh: "已取鈔 → 感謝使用（未印明細）", en: "Cash Taken → Thank You" }, target: "S12_THANK_YOU" },
       ],
     },
 
     S11_TAKE_RECEIPT: {
       id: "S11_TAKE_RECEIPT",
-      stepIndex: 12,
+      stepIndex: 14,
       stageLabel: { zh: "取物 3/3", en: "Collect 3/3" },
-      title: { zh: "請取回交易明細表", en: "Please Take Your Receipt" },
+      title: { zh: "請取出交易明細", en: "Please Take Your Receipt" },
       voiceCode: "V-011",
       voiceText: {
-        zh: "請取回您的交易明細表。",
-        en: "Please take your transaction receipt.",
+        zh: "請取出您的交易明細。",
+        en: "Please take your receipt.",
       },
-      timeoutSec: 20,
-      timeoutLabel: { zh: "20 秒", en: "20 seconds" },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      silentAutoAdvanceSec: 10,
+      timeoutLabel: { zh: "等待 10 秒（不倒數）→ 感謝使用", en: "Wait 10s (No Countdown) → Thank You" },
       timeoutBehavior: {
-        zh: "逾時 20 秒未取明細表仍自動進入感謝使用頁，避免阻擋下一位使用者。",
-        en: "Advances to Thank You screen after 20s to avoid blocking the next customer.",
+        zh: "不觸發操作逾時且畫面不顯示倒數；等待 10 秒後自動跳轉至「感謝使用」（若為連續交易則返回金融卡首頁）。",
+        en: "No timeout popup and no visible countdown; automatically transitions to Thank You after 10s (or Menu if continuing).",
       },
       systemNote: {
-        zh: "左側步驟 1、2 皆顯示完成勾選、步驟 3 高亮；可點擊「檢視明細表內容」展開預覽紙本明細表排版。",
-        en: "Steps 1 & 2 checked, Step 3 active. Includes expandable receipt slip preview.",
+        zh: "左側 3 步驟導引高亮 ③；畫面保持乾淨不顯示倒數數字，點擊插畫可立即模擬取回，或點擊下方按鈕預覽紙本明細表。",
+        en: "Step 3 highlighted; no visible countdown. Click illustration to simulate pickup or preview the receipt slip.",
       },
       errorSpecs: [
         {
           code: "E-PRN-02",
           trigger: { zh: "明細表出口卡紙", en: "Receipt jam" },
           uiChange: {
-            zh: "明細表圖示改顯示黃色警告，引導改用網銀查詢交易紀錄。",
+            zh: "明細表圖示改顯示黃色警告，引導改用行動銀行查詢紀錄。",
             en: "Displays amber notice directing customer to check mobile banking.",
           },
           text: {
@@ -3500,13 +4529,13 @@ window.ATM_CONFIG = {
         },
       ],
       transitions: [
-        { label: { zh: "已取明細 → 感謝頁", en: "Receipt Taken → Thank You" }, target: "S12_THANK_YOU" },
+        { label: { zh: "已取明細 → 感謝使用", en: "Receipt Taken → Thank You" }, target: "S12_THANK_YOU" },
       ],
     },
 
     S12_THANK_YOU: {
       id: "S12_THANK_YOU",
-      stepIndex: 13,
+      stepIndex: 15,
       stageLabel: { zh: "交易結束", en: "Complete" },
       title: { zh: "感謝使用", en: "Thank You" },
       voiceCode: "V-012",
@@ -3515,16 +4544,17 @@ window.ATM_CONFIG = {
         en: "Thank you for using our ATM. Have a great day.",
       },
       timeoutSec: 5,
+      noSessionTimeout: true,
       isAutoAdvance: true,
       autoTarget: "S01_IDLE",
       timeoutLabel: { zh: "5 秒（自動回待機頁）", en: "5s (Return to Standby)" },
       timeoutBehavior: {
-        zh: "5 秒倒數結束後清除本次會話資料，自動返回「待機頁 S01_IDLE」。",
-        en: "Clears session data and loops back to S01_IDLE automatically.",
+        zh: "不觸發操作逾時；5 秒後自動返回「待機頁 S01_IDLE」。",
+        en: "No timeout popup; loops back to S01_IDLE automatically after 5s.",
       },
       systemNote: {
-        zh: "顯示揮手吉祥物與下方宣導橫幅；點擊畫面任意處可立即返回待機頁開始下一輪測試。",
-        en: "Displays waving mascot and promo banner; tap anywhere to return to Standby immediately.",
+        zh: "顯示愛心揮手吉祥物與下方 928×206 等比例放大宣導橫幅；點擊畫面任意處可立即返回待機頁。",
+        en: "Displays waving heart mascot and 928×206 promo banner; tap anywhere to return to Standby.",
       },
       errorSpecs: [],
       transitions: [
@@ -3575,6 +4605,95 @@ window.ATM_ILLUSTRATIONS = {
           <!-- Cap emblem -->
           <circle cx="60" cy="25" r="7" fill="#DC2626"/>
           <rect x="55" y="23.5" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+        </svg>
+      `;
+    }
+
+    if (pose === "dispense" || pose === "continue" || pose === "thankyou") {
+      const extras =
+        pose === "continue"
+          ? `<g>
+              <circle cx="48" cy="112" r="24" fill="#F5C04B"/>
+              <path d="M62 128 L72 134 L68 120 Z" fill="#F5C04B"/>
+              <text x="48" y="121" text-anchor="middle" font-size="28" font-weight="900" fill="#FFFFFF">!</text>
+              <circle cx="242" cy="86" r="28" fill="#F5C04B"/>
+              <path d="M222 104 L212 114 L228 110 Z" fill="#F5C04B"/>
+              <text x="242" y="96" text-anchor="middle" font-size="30" font-weight="900" fill="#FFFFFF">?</text>
+            </g>`
+          : pose === "thankyou"
+          ? `<g>
+              <path d="M84 52 C84 44, 72 44, 72 52 C72 60, 84 68, 84 68 C84 68, 96 60, 96 52 C96 44, 84 44, 84 52 Z" fill="#F472B6" transform="rotate(-14 84 56)"/>
+              <path d="M104 82 C104 72, 88 72, 88 82 C88 92, 104 102, 104 102 C104 102, 120 92, 120 82 C120 72, 104 72, 104 82 Z" fill="#EC4899" transform="rotate(-10 104 86)"/>
+            </g>`
+          : "";
+
+      const eyes =
+        pose === "thankyou"
+          ? `<path d="M126 112 Q132 103 138 112" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+             <path d="M158 108 Q164 99 170 108" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>`
+          : `<ellipse cx="131" cy="112" rx="5.5" ry="7.5" fill="#1E293B"/>
+             <circle cx="132" cy="109" r="2.2" fill="#F59E0B"/>
+             <ellipse cx="163" cy="108" rx="5.5" ry="7.5" fill="#1E293B"/>
+             <circle cx="164" cy="105" r="2.2" fill="#F59E0B"/>`;
+
+      const cashProp =
+        pose === "dispense"
+          ? `<g class="svg-cash-bob">
+              <rect x="28" y="138" width="128" height="68" rx="3" fill="#BFE0F9" stroke="#93C5FD" stroke-width="1.5"/>
+              <rect x="52" y="138" width="8" height="68" fill="#9AC7EC" opacity="0.7"/>
+              <rect x="28" y="196" width="128" height="10" fill="#A5CEF2" opacity="0.6"/>
+              <text x="128" y="187" text-anchor="middle" font-size="42" font-weight="900" fill="#1D4ED8">$</text>
+            </g>`
+          : "";
+
+      const wingLeft =
+        pose === "thankyou"
+          ? `<path d="M118 158 Q96 146 92 120 Q100 112 108 134 Q114 148 128 154 Z" fill="#15803D"/>`
+          : pose === "continue"
+          ? `<path d="M122 162 Q100 176 116 196 Q128 186 132 168 Z" fill="#15803D"/>`
+          : `<path d="M128 154 Q110 156 108 172 L132 170 Z" fill="#8C9398"/>`;
+
+      const wingRight =
+        pose === "continue"
+          ? `<path d="M180 158 Q202 142 204 114 Q194 110 186 132 Z" fill="#8C9398"/>`
+          : pose === "thankyou"
+          ? `<path d="M178 160 Q192 182 178 198 L168 176 Z" fill="#15803D"/>`
+          : `<path d="M176 160 Q196 172 190 190 L166 176 Z" fill="#15803D"/>`;
+
+      return `
+        <svg width="${size}" height="${Math.round(size * 0.85)}" viewBox="0 0 300 255" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Backdrop pale-green circle & grass oval -->
+          <circle cx="150" cy="128" r="102" fill="#D5F2B8"/>
+          <ellipse cx="150" cy="216" rx="126" ry="30" fill="#B6D448"/>
+          <ellipse cx="150" cy="212" rx="44" ry="8" fill="#8FA832" opacity="0.55"/>
+          ${extras}
+          <!-- Legs -->
+          <path d="M138 196 L136 212 M136 212 L126 214 M136 212 L144 214" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M164 196 L166 212 M166 212 L158 214 M166 212 L176 214" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Tail -->
+          <path d="M180 176 L202 162 L192 188 Z" fill="#7D8489"/>
+          <!-- Green uniform body -->
+          <path d="M118 158 C116 142, 182 140, 184 160 C186 184, 174 202, 152 202 C128 202, 118 184, 118 158 Z" fill="#15803D"/>
+          <circle cx="152" cy="166" r="2.6" fill="#FFFFFF"/>
+          <circle cx="152" cy="180" r="2.6" fill="#FFFFFF"/>
+          <circle cx="152" cy="193" r="2.6" fill="#FFFFFF"/>
+          ${wingLeft}
+          ${wingRight}
+          <!-- Head -->
+          <ellipse cx="148" cy="108" rx="44" ry="38" fill="#8C9398"/>
+          <!-- White cheek puff & beak -->
+          <path d="M132 120 C128 112, 142 110, 148 118 C154 110, 168 112, 164 120 C162 128, 154 128, 148 124 C142 128, 134 128, 132 120 Z" fill="#F8FAFC"/>
+          <path d="M141 124 L155 124 L148 134 Z" fill="#64748B"/>
+          ${eyes}
+          <!-- Tilted white cap -->
+          <g transform="rotate(-6 148 76)">
+            <ellipse cx="150" cy="84" rx="52" ry="15" fill="#1E293B"/>
+            <ellipse cx="150" cy="76" rx="52" ry="16" fill="#E2E8F0"/>
+            <path d="M100 72 C104 38, 196 38, 200 72 Z" fill="#FFFFFF"/>
+            <ellipse cx="150" cy="60" rx="13" ry="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <rect x="143" y="58.5" width="14" height="3" rx="1.5" fill="#DC2626"/>
+          </g>
+          ${cashProp}
         </svg>
       `;
     }
@@ -4067,106 +5186,222 @@ window.ATM_ILLUSTRATIONS = {
     `;
   },
 
-  /** 步驟 1/3：請取回金融卡插圖 */
+  /** 是否換鈔：3 張扇形粉紅百元鈔插圖 */
+  changeNotesIllustration() {
+    return `
+      <svg width="260" height="190" viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="rotate(-18 130 130)">
+          <rect x="40" y="34" width="166" height="90" rx="4" fill="#FBCFE8" stroke="#F472B6" stroke-width="1"/>
+          <rect x="64" y="34" width="10" height="90" fill="#F9A8D4" opacity="0.65"/>
+          <text x="164" y="72" text-anchor="middle" font-size="30" font-weight="900" fill="#DC2626">100</text>
+        </g>
+        <g transform="rotate(-9 130 130)">
+          <rect x="42" y="54" width="166" height="90" rx="4" fill="#FCE7F3" stroke="#F472B6" stroke-width="1"/>
+          <rect x="66" y="54" width="10" height="90" fill="#FBCFE8" opacity="0.8"/>
+          <text x="166" y="92" text-anchor="middle" font-size="30" font-weight="900" fill="#DC2626">100</text>
+        </g>
+        <g>
+          <rect x="46" y="74" width="170" height="98" rx="4" fill="#FCD6E4"/>
+          <rect x="74" y="74" width="10" height="98" fill="#F5B8CE"/>
+          <rect x="46" y="156" width="170" height="16" fill="#F9C5D7"/>
+          <text x="168" y="122" text-anchor="middle" font-size="40" font-weight="900" fill="#E11D48" letter-spacing="-1">100</text>
+          <text x="192" y="154" text-anchor="middle" font-size="24" font-weight="900" fill="#E11D48">$</text>
+        </g>
+      </svg>
+    `;
+  },
+
+  /** 交易成功頁右上角環保嫩芽圖示 */
+  sproutIcon(size = 44) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 46 Q20 40 28 46 Q36 40 44 46 Q50 42 54 46" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+        <line x1="32" y1="44" x2="32" y2="24" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M32 30 C20 30, 14 22, 16 14 C25 14, 32 20, 32 30 Z" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+        <path d="M32 28 C44 28, 50 20, 48 12 C39 12, 32 18, 32 28 Z" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+      </svg>
+    `;
+  },
+
+  /** 金融卡首頁／感謝使用頁共用的黃底宣導橫幅 */
+  homePromoBanner(specText = "", sizeMode = "home") {
+    const isLarge = sizeMode === "thankyou";
+    return `
+      <div class="post-promo-banner ${isLarge ? "is-large" : ""}">
+        <div class="post-promo-copy">
+          <h3>郵局ATM也能用手機提款了</h3>
+          <p>快到「行動郵局」設定</p>
+          <div class="post-store-row">
+            <span class="post-store-btn">
+              <span class="store-tri">▶</span>
+              <span><small>GET IT ON</small><strong>Google Play</strong></span>
+            </span>
+            <span class="post-store-btn">
+              <span class="store-apple"></span>
+              <span><small>Download on the</small><strong>App Store</strong></span>
+            </span>
+          </div>
+        </div>
+        <div class="post-promo-art" aria-hidden="true">
+          <svg viewBox="0 0 380 180" width="100%" height="100%" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+            <!-- Diagonal soft cream stripe -->
+            <polygon points="80,0 240,0 130,180 -30,180" fill="#FDE896" opacity="0.55"/>
+            <!-- Tilted mint VISA card -->
+            <g transform="rotate(14 140 120)">
+              <rect x="44" y="34" width="190" height="122" rx="14" fill="url(#postMintCard)"/>
+              <defs>
+                <linearGradient id="postMintCard" x1="44" y1="34" x2="234" y2="156" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#86EFAC"/>
+                  <stop offset="1" stop-color="#34D399"/>
+                </linearGradient>
+              </defs>
+              <rect x="64" y="84" width="32" height="24" rx="4" fill="#D4A359"/>
+              <text x="190" y="138" font-size="24" font-weight="900" font-style="italic" fill="#FFFFFF">VISA</text>
+            </g>
+            <!-- White curved arrow -->
+            <path d="M168 38 C178 14, 198 44, 186 58 C176 68, 198 86, 224 84" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M214 76 L226 84 L214 92" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Green Post app square icon -->
+            <g transform="rotate(-14 252 68)">
+              <rect x="218" y="32" width="70" height="70" rx="12" fill="url(#postAppSq)" stroke="#A7F3D0" stroke-width="2"/>
+              <defs>
+                <linearGradient id="postAppSq" x1="218" y1="32" x2="288" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#15803D"/>
+                  <stop offset="1" stop-color="#65A30D"/>
+                </linearGradient>
+              </defs>
+              <path d="M244 48 C256 44, 266 50, 272 46 C268 58, 258 64, 246 60 Z" fill="#FFFFFF"/>
+              <text x="252" y="86" text-anchor="middle" font-size="21" font-weight="900" fill="#FFFFFF" letter-spacing="1">POST</text>
+            </g>
+            <!-- Yellow circle behind mascot -->
+            <circle cx="326" cy="128" r="56" fill="#FACC15" opacity="0.9"/>
+            <!-- Mascot peeking -->
+            <g transform="translate(274, 58) scale(0.86)">
+              <path d="M28 136 C28 96, 38 86, 60 86 C82 86, 92 96, 92 136 Z" fill="#15803D"/>
+              <path d="M46 88 L60 104 L74 88" fill="#FFFFFF"/>
+              <ellipse cx="60" cy="60" rx="34" ry="29" fill="#8C9398"/>
+              <path d="M36 62 C36 50, 52 48, 60 54 C68 48, 84 50, 84 62 C84 74, 72 82, 60 82 C48 82, 36 74, 36 62 Z" fill="#F8FAFC"/>
+              <circle cx="48" cy="59" r="3.8" fill="#0F172A"/>
+              <circle cx="72" cy="59" r="3.8" fill="#0F172A"/>
+              <path d="M54 66 L66 66 L60 74 Z" fill="#64748B"/>
+              <ellipse cx="60" cy="36" rx="38" ry="12" fill="#E2E8F0"/>
+              <path d="M24 34 C28 10, 92 10, 96 34 Z" fill="#FFFFFF"/>
+              <circle cx="60" cy="24" r="6.5" fill="#DC2626"/>
+              <rect x="55" y="22.5" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        ${specText ? `<span class="post-spec-tag">${specText}</span>` : ""}
+      </div>
+    `;
+  },
+
+  /** 步驟 1/3：請取出卡片插圖（比照附圖） */
   takeCardIllustration() {
     return `
-      <svg width="310" height="320" viewBox="0 0 310 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- ATM Card Slot bezel -->
-        <rect x="86" y="34" width="168" height="44" rx="14" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
-        <rect x="104" y="50" width="132" height="12" rx="6" fill="#0F172A"/>
-        <rect x="114" y="54" width="112" height="4" rx="2" fill="#22C55E" class="svg-pulse-glow"/>
+      <svg width="310" height="310" viewBox="0 0 310 310" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Card slot bezel -->
+        <rect x="92" y="32" width="166" height="34" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="108" y="43" width="134" height="12" rx="6" fill="#475569"/>
         <!-- Yellow bouncing downward arrow -->
         <g class="svg-bounce-down">
-          <path d="M56 96 L56 172" stroke="#FACC15" stroke-width="18" stroke-linecap="round"/>
-          <path d="M32 152 L56 184 L80 152" fill="#FACC15"/>
+          <path d="M56 126 L56 184" stroke="#F5C84B" stroke-width="24" stroke-linecap="round"/>
+          <path d="M30 168 L56 202 L82 168 Z" fill="#F5C84B"/>
         </g>
-        <!-- Emerging card + hand -->
+        <!-- Emerging blue card + soft pink hand -->
         <g class="svg-eject-card">
-          <rect x="116" y="58" width="108" height="148" rx="14" fill="url(#takeBlueCard)" stroke="#E0F2FE" stroke-width="3"/>
+          <rect x="118" y="49" width="114" height="162" rx="10" fill="url(#takeBlueCardRef)"/>
           <defs>
-            <linearGradient id="takeBlueCard" x1="116" y1="58" x2="224" y2="206" gradientUnits="userSpaceOnUse">
+            <linearGradient id="takeBlueCardRef" x1="118" y1="49" x2="232" y2="211" gradientUnits="userSpaceOnUse">
               <stop stop-color="#38BDF8"/>
-              <stop offset="1" stop-color="#0284C7"/>
+              <stop offset="1" stop-color="#0B74E5"/>
             </linearGradient>
           </defs>
-          <rect x="136" y="96" width="32" height="24" rx="4" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
-          <path d="M136 108 H168 M152 96 V120" stroke="#CA8A04" stroke-width="1.2"/>
-          <rect x="136" y="138" width="68" height="8" rx="4" fill="#FFFFFF" opacity="0.85"/>
-          <rect x="136" y="156" width="46" height="6" rx="3" fill="#FFFFFF" opacity="0.55"/>
-          <!-- Hand pinching card -->
-          <path d="M150 184 C140 164, 152 152, 166 158 L178 164 C182 146, 198 148, 200 164 C208 156, 222 162, 222 178 C230 176, 240 188, 236 212 C232 240, 220 278, 212 296 L154 296 C152 268, 146 238, 140 218 C134 202, 142 190, 150 184 Z" fill="#FAD6B0" stroke="#D99B6F" stroke-width="3"/>
+          <path d="M122 54 H228 L166 156 H118 Z" fill="#FFFFFF" opacity="0.16"/>
+          <path d="M169 57 L175 51 L181 57 Z" fill="#FFFFFF"/>
+          <rect x="159" y="64" width="32" height="24" rx="4" fill="#F2C879" stroke="#C69546" stroke-width="1.4"/>
+          <path d="M159 72 H191 M159 80 H191 M169 64 V88 M181 64 V88" stroke="#B58338" stroke-width="1.2"/>
+          <!-- Soft pink hand holding card -->
+          <path d="M232 146 C244 156, 250 182, 244 210 C238 238, 224 256, 218 286 H156 C152 260, 146 238, 140 218 C134 198, 144 176, 156 168 L158 134 C160 116, 178 118, 180 136 L186 184 L208 202 C220 208, 232 204, 232 188 Z" fill="#F9CEC7"/>
         </g>
       </svg>
     `;
   },
 
-  /** 步驟 2/3：請取回鈔票插圖 */
+  /** 步驟 2/3：請取出鈔票插圖（比照附圖三疊藍鈔） */
   takeCashIllustration() {
     return `
-      <svg width="340" height="320" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Cash shutter frame -->
-        <rect x="76" y="88" width="212" height="148" rx="22" fill="#E2E8F0" stroke="#64748B" stroke-width="4"/>
-        <rect x="96" y="114" width="172" height="96" rx="12" fill="#0F172A"/>
-        <!-- Bouncing yellow up arrow -->
+      <svg width="340" height="300" viewBox="0 0 340 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Cash shutter bezel -->
+        <rect x="76" y="102" width="212" height="156" rx="18" fill="#E2E8F0"/>
+        <rect x="92" y="118" width="180" height="124" rx="10" fill="#64748B"/>
+        <!-- Yellow bouncing upward arrow -->
         <g class="svg-bounce-up">
-          <path d="M44 206 L44 128" stroke="#FACC15" stroke-width="18" stroke-linecap="round"/>
-          <path d="M20 148 L44 116 L68 148" fill="#FACC15"/>
+          <path d="M46 188 L46 130" stroke="#F5C84B" stroke-width="24" stroke-linecap="round"/>
+          <path d="M20 146 L46 112 L72 146 Z" fill="#F5C84B"/>
         </g>
-        <!-- Stack of NT$1000 blue notes -->
+        <!-- 3 stacked light-blue $ bills + hand -->
         <g class="svg-eject-cash">
-          <rect x="116" y="122" width="132" height="72" rx="6" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2.5"/>
-          <rect x="112" y="96" width="136" height="76" rx="6" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2.5"/>
-          <rect x="124" y="106" width="112" height="56" rx="4" fill="#BFDBFE"/>
-          <text x="180" y="142" text-anchor="middle" font-size="26" font-weight="900" fill="#1E3A8A">NT$</text>
-          <text x="136" y="122" font-size="11" font-weight="800" fill="#1E3A8A">1000</text>
-          <!-- Hand pulling cash upward -->
-          <path d="M206 118 C206 88, 224 72, 248 76 C268 78, 286 96, 306 118 L314 170 C286 168, 260 156, 244 142 C226 146, 206 138, 206 118 Z" fill="#FAD6B0" stroke="#D99B6F" stroke-width="3"/>
-          <path d="M214 108 H242 M212 122 H240" stroke="#D99B6F" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="122" y="76" width="128" height="60" rx="2" fill="#BFE0F9"/>
+          <rect x="148" y="76" width="7" height="60" fill="#9AC7EC" opacity="0.7"/>
+          <text x="218" y="120" text-anchor="middle" font-size="34" font-weight="900" fill="#1D4ED8">$</text>
+
+          <rect x="114" y="110" width="144" height="68" rx="2" fill="#BFE0F9"/>
+          <rect x="142" y="110" width="8" height="68" fill="#9AC7EC" opacity="0.7"/>
+          <text x="220" y="160" text-anchor="middle" font-size="40" font-weight="900" fill="#1D4ED8">$</text>
+
+          <rect x="108" y="148" width="156" height="82" rx="2" fill="#BFE0F9"/>
+          <rect x="138" y="148" width="9" height="82" fill="#9AC7EC" opacity="0.7"/>
+          <rect x="108" y="218" width="156" height="12" fill="#A5CEF2" opacity="0.6"/>
+          <text x="222" y="206" text-anchor="middle" font-size="48" font-weight="900" fill="#1D4ED8">$</text>
+
+          <!-- Hand gripping top bill -->
+          <path d="M324 148 L272 152 C254 152, 232 146, 224 134 C216 122, 200 120, 186 112 C180 100, 198 86, 222 86 C236 74, 266 72, 290 88 L324 90 Z" fill="#F9CEC7"/>
         </g>
-        <!-- Sparkle stars -->
-        <path d="M104 64 L108 74 L118 78 L108 82 L104 92 L100 82 L90 78 L100 74 Z" fill="#FDE047"/>
       </svg>
     `;
   },
 
-  /** 步驟 3/3：請取回交易明細表插圖 */
+  /** 步驟 3/3：請取出交易明細插圖（比照附圖） */
   takeReceiptIllustration() {
     return `
-      <svg width="310" height="320" viewBox="0 0 310 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Receipt dispenser slot -->
-        <rect x="86" y="34" width="168" height="44" rx="14" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
-        <rect x="104" y="50" width="132" height="12" rx="6" fill="#0F172A"/>
-        <rect x="114" y="54" width="112" height="4" rx="2" fill="#22C55E" class="svg-pulse-glow"/>
-        <!-- Bouncing yellow down arrow -->
+      <svg width="310" height="310" viewBox="0 0 310 310" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Receipt slot bezel -->
+        <rect x="92" y="32" width="166" height="34" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="108" y="43" width="134" height="12" rx="6" fill="#475569"/>
+        <!-- Yellow bouncing downward arrow -->
         <g class="svg-bounce-down">
-          <path d="M56 96 L56 172" stroke="#FACC15" stroke-width="18" stroke-linecap="round"/>
-          <path d="M32 152 L56 184 L80 152" fill="#FACC15"/>
+          <path d="M56 126 L56 184" stroke="#F5C84B" stroke-width="24" stroke-linecap="round"/>
+          <path d="M30 168 L56 202 L82 168 Z" fill="#F5C84B"/>
         </g>
-        <!-- Thermal paper receipt -->
+        <!-- Clean white receipt + soft pink hand -->
         <g class="svg-eject-card">
-          <path d="M118 58 H222 V196 L210 188 L198 196 L186 188 L174 196 L162 188 L150 196 L138 188 L126 196 L118 188 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
-          <rect x="136" y="80" width="68" height="8" rx="4" fill="#16A34A"/>
-          <rect x="136" y="100" width="52" height="6" rx="3" fill="#94A3B8"/>
-          <rect x="136" y="116" width="64" height="6" rx="3" fill="#CBD5E1"/>
-          <rect x="136" y="132" width="44" height="6" rx="3" fill="#CBD5E1"/>
-          <rect x="136" y="148" width="58" height="6" rx="3" fill="#CBD5E1"/>
-          <!-- Hand holding receipt -->
-          <path d="M150 192 C142 172, 154 160, 168 166 L178 172 C182 154, 198 156, 200 172 C208 164, 222 170, 222 186 C230 184, 240 196, 236 220 C232 246, 220 280, 212 296 L154 296 C152 270, 146 242, 140 222 C134 206, 142 198, 150 192 Z" fill="#FAD6B0" stroke="#D99B6F" stroke-width="3"/>
+          <rect x="118" y="49" width="114" height="162" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <rect x="128" y="60" width="94" height="30" fill="#F1F5F9"/>
+          <rect x="128" y="102" width="22" height="5" fill="#94A3B8"/>
+          <rect x="128" y="112" width="94" height="4" fill="#E2E8F0"/>
+          <rect x="128" y="128" width="18" height="5" fill="#94A3B8"/>
+          <rect x="172" y="128" width="18" height="5" fill="#CBD5E1"/>
+          <rect x="128" y="138" width="94" height="4" fill="#E2E8F0"/>
+          <rect x="128" y="156" width="22" height="5" fill="#94A3B8"/>
+          <rect x="128" y="166" width="94" height="4" fill="#E2E8F0"/>
+          <!-- Soft pink hand holding receipt -->
+          <path d="M232 146 C244 156, 250 182, 244 210 C238 238, 224 256, 218 286 H156 C152 260, 146 238, 140 218 C134 198, 144 176, 156 168 L158 134 C160 116, 178 118, 180 136 L186 184 L208 202 C220 208, 232 204, 232 188 Z" fill="#F9CEC7"/>
         </g>
       </svg>
     `;
   },
 
-  /** 主選單 2×3 服務圖示 */
+  /** 金融卡首頁 2×3 服務圖示（比照附圖細線綠色圖示） */
   serviceIcon(type) {
-    const common = `width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+    const common = `width="56" height="52" viewBox="0 0 56 52" fill="none" stroke="rgba(217,249,157,0.72)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`;
     const icons = {
-      withdraw: `<svg ${common}><rect x="4" y="9" width="32" height="22" rx="4"/><circle cx="20" cy="20" r="5"/><path d="M9 15h1M30 25h1"/></svg>`,
-      deposit: `<svg ${common}><rect x="6" y="18" width="28" height="16" rx="3"/><path d="M20 4v14m-6-5l6 6 6-6"/><path d="M13 26h14"/></svg>`,
-      transfer: `<svg ${common}><path d="M6 14h24m-6-6l6 6-6 6"/><path d="M34 26H10m6-6l-6 6 6 6"/></svg>`,
-      balance: `<svg ${common}><rect x="6" y="7" width="28" height="26" rx="4"/><path d="M12 15h16M12 21h10M12 27h6"/><circle cx="27" cy="25" r="3"/></svg>`,
-      pin: `<svg ${common}><rect x="8" y="18" width="24" height="16" rx="3"/><path d="M13 18v-5a7 7 0 0 1 14 0v5"/><circle cx="20" cy="26" r="2"/></svg>`,
-      more: `<svg ${common}><circle cx="12" cy="12" r="4"/><circle cx="28" cy="12" r="4"/><circle cx="12" cy="28" r="4"/><circle cx="28" cy="28" r="4"/></svg>`,
+      withdraw: `<svg ${common}><rect x="6" y="18" width="40" height="24" rx="2"/><path d="M12 18 V12 H48 V36 H46"/><path d="M16 12 V7 H52 V30 H48"/><text x="26" y="36" text-anchor="middle" font-size="16" font-weight="800" fill="rgba(217,249,157,0.72)" stroke="none">$</text><line x1="12" y1="30" x2="15" y2="30"/><line x1="37" y1="30" x2="40" y2="30"/></svg>`,
+      deposit: `<svg ${common}><ellipse cx="29" cy="29" rx="17" ry="13"/><path d="M14 25 H8 V32 H13"/><path d="M18 40 V46 M38 40 V46"/><path d="M22 17 C22 11, 28 11, 29 16"/><circle cx="29" cy="11" r="4"/><circle cx="20" cy="27" r="1.4" fill="rgba(217,249,157,0.72)"/></svg>`,
+      transfer: `<svg ${common}><path d="M8 18 H46 M36 9 L46 18 L36 27"/><path d="M48 34 H10 M20 25 L10 34 L20 43"/></svg>`,
+      payment: `<svg ${common}><path d="M10 8 H38 V44 L33 40 L28 44 L24 40 L19 44 L14 40 L10 44 Z"/><line x1="16" y1="18" x2="31" y2="18"/><line x1="16" y1="26" x2="28" y2="26"/><line x1="16" y1="33" x2="24" y2="33"/><circle cx="40" cy="30" r="9" fill="#0d741a"/><text x="40" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="rgba(217,249,157,0.85)" stroke="none">$</text></svg>`,
+      settings: `<svg ${common}><line x1="8" y1="14" x2="48" y2="14"/><line x1="8" y1="26" x2="48" y2="26"/><line x1="8" y1="38" x2="48" y2="38"/><circle cx="34" cy="14" r="4" fill="#0d741a"/><circle cx="22" cy="26" r="4" fill="#0d741a"/><circle cx="36" cy="38" r="4" fill="#0d741a"/></svg>`,
+      more: `<svg ${common}><path d="M10 6 H34 V44 H10 Z"/><line x1="16" y1="16" x2="28" y2="16"/><line x1="16" y1="24" x2="26" y2="24"/><line x1="16" y1="32" x2="23" y2="32"/><circle cx="36" cy="34" r="8" fill="#0d741a"/><line x1="42" y1="40" x2="49" y2="47"/></svg>`,
     };
     return icons[type] || icons.more;
   },
@@ -4209,6 +5444,13 @@ window.ATM_ILLUSTRATIONS = {
     receiptPreviewOpen: false,
     langPopoverOpen: false,
     contactModalOpen: false,
+    isQuickWithdraw: false,
+    wantsChangeNotes: false,
+    continueAfterCollect: false,
+    quickKeyPrefix: null,
+    collectPhase: "idle", // 'idle' | 'wait' | 'countdown' | 'silent_wait'
+    collectWaitSec: 10,
+    collectCountdownSec: 30,
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
     speaking: false,
@@ -4216,6 +5458,7 @@ window.ATM_ILLUSTRATIONS = {
 
   let tickTimer = null;
   let toastTimer = null;
+  let quickKeyTimer = null;
 
   /* ---------------- Utilities ---------------- */
   function t(obj) {
@@ -4236,6 +5479,12 @@ window.ATM_ILLUSTRATIONS = {
     const d = new Date();
     const pad = (x) => String(x).padStart(2, "0");
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function formatRocDate() {
+    const d = new Date();
+    const pad = (x) => String(x).padStart(2, "0");
+    return `${d.getFullYear() - 1911}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
   }
 
   function currentScreen() {
@@ -4316,6 +5565,10 @@ window.ATM_ILLUSTRATIONS = {
       clearTimeout(toastTimer);
       toastTimer = null;
     }
+    if (quickKeyTimer) {
+      clearTimeout(quickKeyTimer);
+      quickKeyTimer = null;
+    }
   }
 
   function goToScreen(screenId, opts = {}) {
@@ -4331,21 +5584,36 @@ window.ATM_ILLUSTRATIONS = {
     state.receiptPreviewOpen = false;
     state.langPopoverOpen = false;
     state.contactModalOpen = false;
+    state.quickKeyPrefix = null;
     state.timerPaused = false;
+    state.collectPhase = "idle";
 
     if (screenId === "S01_IDLE") {
       state.pinInput = "";
       state.pinErrorAttempts = 0;
       state.amountInput = "";
+      state.isQuickWithdraw = false;
+      state.wantsChangeNotes = false;
+      state.continueAfterCollect = false;
       state.transactionType = opts.keepTxn ? state.transactionType : "withdrawal";
     }
     if (screenId === "S03_PIN_ENTRY") {
       state.pinInput = "";
     }
+    if (screenId === "S05_MAIN_MENU") {
+      state.isQuickWithdraw = false;
+      state.wantsChangeNotes = false;
+      state.continueAfterCollect = false;
+    }
     if (screenId === "S05B_WITHDRAW_AMOUNT") {
       state.amountInput = "";
     }
-    if (screenId === "S08_RESULT" || screenId === "S05C_BALANCE_RESULT") {
+    if (screenId === "S08_RESULT") {
+      state.hideBalance = true; // 預設遮蔽可用餘額 **********
+      state.lastTxnTime = formatNow();
+      state.lastTxnSeq = "A" + String(Math.floor(100000 + Math.random() * 899999));
+    }
+    if (screenId === "S05C_BALANCE_RESULT") {
       state.lastTxnTime = formatNow();
       state.lastTxnSeq = "A" + String(Math.floor(100000 + Math.random() * 899999));
     }
@@ -4354,6 +5622,15 @@ window.ATM_ILLUSTRATIONS = {
     state.totalSec = scr.timeoutSec || 0;
     state.remainingSec = scr.timeoutSec || 0;
 
+    if (screenId === "S09_TAKE_CARD" || screenId === "S10_TAKE_CASH") {
+      state.collectPhase = "wait";
+      state.collectWaitSec = scr.waitDelaySec || 10;
+      state.collectCountdownSec = scr.retentionCountdownSec || 30;
+    } else if (screenId === "S11_TAKE_RECEIPT") {
+      state.collectPhase = "silent_wait";
+      state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
+    }
+
     renderAll();
     startTimerForCurrentScreen();
   }
@@ -4361,6 +5638,43 @@ window.ATM_ILLUSTRATIONS = {
   function startTimerForCurrentScreen() {
     clearTicker();
     const scr = currentScreen();
+
+    // S09 / S10: 靜默等待 10 秒 -> 畫面跳出橘字倒數 30 秒（不觸發操作逾時彈窗）
+    if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+      tickTimer = setInterval(() => {
+        if (state.timerPaused) return;
+        if (state.collectPhase === "wait") {
+          state.collectWaitSec = Math.max(0, state.collectWaitSec - 1);
+          if (state.collectWaitSec <= 0) {
+            state.collectPhase = "countdown";
+            renderAll();
+          } else {
+            updateLiveTimerUI();
+          }
+        } else if (state.collectPhase === "countdown") {
+          state.collectCountdownSec = Math.max(0, state.collectCountdownSec - 1);
+          updateLiveTimerUI();
+          if (state.collectCountdownSec <= 0) {
+            goToScreen("S01_IDLE");
+          }
+        }
+      }, 1000);
+      return;
+    }
+
+    // S11: 等待 10 秒不顯示倒數 -> 直接跳感謝使用（若連續交易則回金融卡首頁）
+    if (scr.id === "S11_TAKE_RECEIPT") {
+      tickTimer = setInterval(() => {
+        if (state.timerPaused) return;
+        state.collectWaitSec = Math.max(0, state.collectWaitSec - 1);
+        updateLiveTimerUI();
+        if (state.collectWaitSec <= 0) {
+          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+        }
+      }, 1000);
+      return;
+    }
+
     if (!scr.timeoutSec || scr.timeoutSec <= 0) return;
 
     tickTimer = setInterval(() => {
@@ -4387,13 +5701,9 @@ window.ATM_ILLUSTRATIONS = {
         state.remainingSec = Math.max(0, Number((state.remainingSec - 0.1).toFixed(1)));
         updateLiveTimerUI();
         if (state.remainingSec <= 0) {
-          const next =
-            scr.id === "S03_PIN_ENTRY" && state.enableFaceCheck
-              ? "S03B_FACE_CHECK"
-              : scr.autoTarget;
-          goToScreen(next);
+          goToScreen(scr.autoTarget);
         }
-      } else {
+      } else if (!scr.noSessionTimeout) {
         state.remainingSec = Math.max(0, state.remainingSec - 1);
         updateLiveTimerUI();
         if (state.remainingSec <= 0) {
@@ -4404,6 +5714,15 @@ window.ATM_ILLUSTRATIONS = {
   }
 
   function triggerTimeoutModal() {
+    const scr = currentScreen();
+    if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+      state.collectPhase = "countdown";
+      state.collectWaitSec = 0;
+      state.collectCountdownSec = scr.retentionCountdownSec || 30;
+      renderAll();
+      return;
+    }
+    if (scr.noSessionTimeout) return;
     state.timeoutWarningOpen = true;
     state.timeoutGraceSec = 10;
     renderAll();
@@ -4411,6 +5730,21 @@ window.ATM_ILLUSTRATIONS = {
 
   function resetCurrentTimer() {
     const scr = currentScreen();
+    if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+      state.collectPhase = "wait";
+      state.collectWaitSec = scr.waitDelaySec || 10;
+      state.collectCountdownSec = scr.retentionCountdownSec || 30;
+      state.timerPaused = false;
+      renderAll();
+      return;
+    }
+    if (scr.id === "S11_TAKE_RECEIPT") {
+      state.collectPhase = "silent_wait";
+      state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
+      state.timerPaused = false;
+      renderAll();
+      return;
+    }
     state.remainingSec = scr.timeoutSec || 0;
     state.totalSec = scr.timeoutSec || 0;
     state.timeoutWarningOpen = false;
@@ -4457,9 +5791,9 @@ window.ATM_ILLUSTRATIONS = {
     goToScreen(state.enableFaceCheck ? "S03B_FACE_CHECK" : "S04_VERIFYING");
   }
 
-  function attemptWithdraw(amt) {
+  function attemptWithdraw(amt, isQuick = false) {
     const n = Number(amt);
-    if (!n || n <= 0 || n % 1000 !== 0) {
+    if (!n || n < 100 || n % 100 !== 0) {
       setError("E-AMT-01");
       return;
     }
@@ -4473,8 +5807,22 @@ window.ATM_ILLUSTRATIONS = {
     }
     state.transactionType = "withdrawal";
     state.withdrawAmount = n;
-    state.balance -= n;
-    goToScreen("S06_PROCESSING");
+    state.isQuickWithdraw = !!isQuick;
+    state.continueAfterCollect = false;
+
+    if (isQuick) {
+      // 快速提款（71~77）直接快速提款發鈔，且不能連續交易
+      state.wantsChangeNotes = false;
+      state.balance -= n;
+      goToScreen("S06_PROCESSING");
+    } else if (n >= 1000) {
+      // 一般提款 >= 1,000 元進入「是否換鈔」畫面
+      goToScreen("S05D_CHANGE_NOTES");
+    } else {
+      state.wantsChangeNotes = false;
+      state.balance -= n;
+      goToScreen("S06_PROCESSING");
+    }
   }
 
   /* ---------------- Shared ATM Sub-components ---------------- */
@@ -4709,7 +6057,27 @@ window.ATM_ILLUSTRATIONS = {
       `;
     }
 
-    if (id === "S02_READING_CARD" || id === "S04_VERIFYING" || id === "S06_PROCESSING" || id === "S07_COUNTING_CASH") {
+    if (id === "S07_COUNTING_CASH") {
+      return `
+        <div class="ref-screen" data-action="skip-auto" style="cursor:pointer;">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center" style="justify-content:flex-start;padding-top:68px;gap:42px;">
+            <div>
+              <h1 style="margin:0;font-size:44px;font-weight:800;letter-spacing:0.06em;">${zhEn("發鈔中", "Processing")}</h1>
+              <p style="margin:6px 0 0;font-size:21px;font-weight:700;opacity:0.94;">${zhEn("Processing", "發鈔中")}</p>
+            </div>
+            <div style="margin-top:10px;">
+              ${ILL.mascot("dispense", 290)}
+            </div>
+            <div class="processing-progress-track" style="width:320px;margin-top:8px;">
+              <div class="processing-progress-fill" id="auto-progress-fill" style="width:${state.totalSec > 0 ? Math.max(0, Math.min(100, ((state.totalSec - state.remainingSec) / state.totalSec) * 100)) : 50}%;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S02_READING_CARD" || id === "S04_VERIFYING" || id === "S06_PROCESSING") {
       const copyMap = {
         S02_READING_CARD: {
           title: zhEn("卡片讀取中", "Reading Card"),
@@ -4847,98 +6215,198 @@ window.ATM_ILLUSTRATIONS = {
     }
 
     if (id === "S05_MAIN_MENU") {
-      const quickButtons = CFG.DEMO_DATA.quickAmounts
+      const d = CFG.DEMO_DATA;
+      const quickList = d.quickWithdrawOptions || [
+        { key: "71", subKey: "1", amount: 1000 },
+        { key: "73", subKey: "3", amount: 3000 },
+        { key: "75", subKey: "5", amount: 5000 },
+        { key: "76", subKey: "6", amount: 10000 },
+        { key: "77", subKey: "7", amount: 20000 },
+      ];
+      const quickButtons = quickList
         .map(
-          (amt) => `
-          <button type="button" class="quick-amt-btn ${err && err.code === "E-AMT-03" && amt > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${amt}">
-            $${fmtMoney(amt)}
+          (item) => `
+          <button type="button" class="s05-quick-btn ${state.quickKeyPrefix === "7" ? "is-combo-hl" : ""} ${err && err.code === "E-AMT-03" && item.amount > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${item.amount}" data-key="${item.key}">
+            <span class="s05-key-circle">${item.key}</span>
+            <span class="s05-quick-amt">${fmtMoney(item.amount)}</span>
           </button>`
         )
         .join("");
 
       const tiles = [
-        { key: "withdraw", icon: "withdraw", zh: "提款", en: "Withdrawal", subZh: "自訂金額", subEn: "Custom Amount", primary: true, badge: zhEn("完整流程", "Ready") },
-        { key: "deposit", icon: "deposit", zh: "存款", en: "Deposit", subZh: "現金存入", subEn: "Cash Deposit", primary: false },
-        { key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer", subZh: "本行 / 跨行", subEn: "Funds Transfer", primary: false },
-        { key: "balance", icon: "balance", zh: "餘額查詢", en: "Balance", subZh: "即時餘額", subEn: "Check Balance", primary: true, badge: zhEn("可體驗", "Ready") },
-        { key: "pin", icon: "pin", zh: "更改密碼", en: "Change PIN", subZh: "晶片卡密碼", subEn: "Security PIN", primary: false },
-        { key: "more", icon: "more", zh: "其他服務", en: "More Services", subZh: "繳費 / 查詢", subEn: "Bills & Others", primary: false },
+        { num: "1", key: "withdraw", icon: "withdraw", zh: "提款", en: "Cash Withdrawal", pill: zhEn("供換鈔", "Change Notes") },
+        { num: "2", key: "deposit", icon: "deposit", zh: "存款", en: "Cash Deposit" },
+        { num: "3", key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer" },
+        { num: "4", key: "payment", icon: "payment", zh: "繳費稅", en: "Payment" },
+        { num: "5", key: "settings", icon: "settings", zh: "設定", en: "Settings" },
+        { num: "6", key: "more", icon: "more", zh: "其他服務", en: "Other Services" },
       ];
 
+      const alertHtml = renderActiveErrorBanner();
+
       return `
-        ${renderTopBar()}
-        ${renderActiveErrorBanner()}
-        <div class="menu-layout">
-          <div class="quick-cash-col">
-            <div class="quick-cash-title">${zhEn("快速提款", "Quick Cash")}</div>
-            ${quickButtons}
-            <button type="button" class="menu-exit-btn" data-action="exit-card">
-              ⏏ ${zhEn("退出 / 退卡", "Exit / Card")}
-            </button>
+        <div class="ref-screen">
+          <div class="s01-top-row">
+            <div class="s01-announce-bar">
+              <span class="s01-announce-icon">${ILL.bellIcon(21)}</span>
+              <span class="s01-announce-text">${t(d.standbyAnnouncement)}</span>
+            </div>
+            <span class="s01-machine-id">${d.atmId}</span>
           </div>
-          <div class="menu-right-col">
-            <div class="menu-section-heading">
-              <div>${zhEn("請選擇服務項目", "Please Select a Service")}</div>
-              <span>${zhEn("帳戶：", "Acct: ")}${CFG.DEMO_DATA.maskedAccountNo}</span>
+
+          ${state.quickKeyPrefix === "7" ? `<div class="s05-combo-pill">⌨ ${zhEn("已按 7 → 請再按 1 / 3 / 5 / 6 / 7 快速提款", "Pressed 7 → Press 1/3/5/6/7")}</div>` : ""}
+          ${alertHtml ? `<div class="s01-alert-overlay">${alertHtml}</div>` : ""}
+
+          <div class="s05-body">
+            <div class="s05-quick-col">
+              <div class="s05-quick-heading">${zhEn("快速提款", "Quick Cash")}</div>
+              ${quickButtons}
             </div>
-            <div class="service-grid">
-              ${tiles
-                .map(
-                  (item) => `
-                  <button type="button" class="service-tile ${item.primary ? "is-primary" : ""}" data-action="menu-service" data-service="${item.key}">
-                    ${item.badge ? `<span class="tile-badge">${item.badge}</span>` : ""}
-                    ${ILL.serviceIcon(item.icon)}
-                    <strong>${zhEn(item.zh, item.en)}</strong>
-                    <span>${zhEn(item.subZh, item.subEn)}</span>
-                  </button>`
-                )
-                .join("")}
+            <div class="s05-right-col">
+              <div class="s05-welcome-row">
+                <strong>${zhEn("親愛的客戶，您好！", "Welcome!")}</strong>
+                <span>${zhEn("Welcome!", "親愛的客戶，您好！")}</span>
+              </div>
+              <div class="s05-tile-grid">
+                ${tiles
+                  .map(
+                    (item) => `
+                    <button type="button" class="s05-tile" data-action="menu-service" data-service="${item.key}">
+                      <div class="s05-tile-head">
+                        <span class="s05-tile-num">${item.num}</span>
+                        <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
+                        ${item.pill ? `<span class="s05-tile-pill">${item.pill}</span>` : ""}
+                      </div>
+                      <div class="s05-tile-sub">${state.lang === "zh" ? item.en : item.zh}</div>
+                      <div class="s05-tile-icon">${ILL.serviceIcon(item.icon)}</div>
+                    </button>`
+                  )
+                  .join("")}
+              </div>
+              ${ILL.homePromoBanner(state.showHeaderRibbon ? "720*160" : "", "home")}
             </div>
-            ${renderPromoBanner(true)}
+          </div>
+
+          <div class="s05-bottom-tab-wrap">
+            <button type="button" class="ref-slanted-tab" data-action="menu-service" data-service="balance">
+              <strong>0 ${zhEn("帳戶餘額/切換", "A/C Balance/Switch")}</strong>
+              <span>${state.lang === "zh" ? "A/C Balance/Switch" : "帳戶餘額/切換"}</span>
+            </button>
           </div>
         </div>
       `;
     }
 
     if (id === "S05B_WITHDRAW_AMOUNT") {
+      const d = CFG.DEMO_DATA;
       const isFieldError = err && ["E-AMT-01", "E-AMT-02", "E-AMT-03"].includes(err.code);
       const boxCls = isFieldError ? "is-field-error" : "";
-      const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "0";
+      const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "";
       return `
-        ${renderTopBar()}
-        <div class="atm-title-center">
-          <h1>${zhEn("請輸入提款金額", "Enter Withdrawal Amount")}</h1>
-          <p>${zhEn("限千元鈔，輸入完畢請按「確認」鍵", "NT$1,000 notes only. Press Confirm when done.")}</p>
-        </div>
-        <div class="amount-layout">
-          <div style="display:flex;flex-direction:column;align-items:center;">
-            <div class="amount-box ${boxCls}">
-              <span class="currency">NT$</span>
-              <span class="value">${displayVal}</span>
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${d.atmId}</span></div>
+          <div class="ref-frame is-with-btns" style="padding:26px 36px 20px;">
+            <div class="s05b-title">
+              <h1>${zhEn("輸入提款金額", "Withdrawal Services")}</h1>
+              <p>${state.lang === "zh" ? "Withdrawal Services" : "輸入提款金額"}</p>
             </div>
-            <div class="input-error-slot">
-              ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
+            <div class="s05b-limit-bar">
+              <span class="s01-service-alert-icon">!</span>
+              <div>
+                <strong>${zhEn("每次限額6萬元，可提領1000元、100元", "Max. amount per transaction NT$60,000 with 1000 or 100 notes.")}</strong>
+                <span>${state.lang === "zh" ? "Max. amount per transaction NT$60,000 with 1000 or 100 notes." : "每次限額6萬元，可提領1000元、100元"}</span>
+              </div>
             </div>
-            <div class="amount-chips">
-              ${[1000, 3000, 5000, 10000, 20000]
-                .map((amt) => `<button type="button" class="amt-chip" data-action="amt-chip" data-amount="${amt}">$${fmtMoney(amt)}</button>`)
-                .join("")}
-            </div>
-            <div class="amount-rules">
-              <div>• ${zhEn("單筆提款上限：", "Single limit: ")}<strong>NT$${fmtMoney(CFG.DEMO_DATA.singleLimit)}</strong></div>
-              <div>• ${zhEn("當日累積上限：", "Daily limit: ")}<strong>NT$${fmtMoney(CFG.DEMO_DATA.dailyLimit)}</strong></div>
-              <div>• ${zhEn("目前可用餘額：", "Available balance: ")}<strong>NT$${fmtMoney(state.balance)}</strong></div>
+            <div class="s05b-content-grid">
+              <div class="s05b-form">
+                <div class="s05b-label">
+                  <strong>${zhEn("金融機構", "Bank Code")}</strong>
+                  <span>${state.lang === "zh" ? "Bank Code" : "金融機構"}</span>
+                </div>
+                <div class="s05b-static-val">${d.bankCode} ${t(d.bankName)}</div>
+
+                <div class="s05b-label">
+                  <strong>${zhEn("交易帳號", "A/C No.")}</strong>
+                  <span>${state.lang === "zh" ? "A/C No." : "交易帳號"}</span>
+                </div>
+                <div class="s05b-static-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${d.maskedAccountNo}</div>
+
+                <div class="s05b-label">
+                  <strong>${zhEn("交易金額", "Amount")}</strong>
+                  <span>${state.lang === "zh" ? "Amount" : "交易金額"}</span>
+                </div>
+                <div class="s05b-amount-col">
+                  <div class="amount-box ${boxCls}">
+                    <span class="value">${displayVal || `<span style="opacity:0.35;font-size:22px;">${zhEn("請輸入金額", "0")}</span>`}</span>
+                  </div>
+                  <div class="input-error-slot">
+                    ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
+                  </div>
+                </div>
+              </div>
+
+              <div class="s05b-mini-keypad">
+                ${["1","2","3","4","5","6","7","8","9"].map((num) => `<button type="button" class="kp-key" data-action="kp-digit" data-digit="${num}">${num}</button>`).join("")}
+                <button type="button" class="kp-key kp-clear" data-action="kp-clear">${zhEn("清除", "Clear")}</button>
+                <button type="button" class="kp-key" data-action="kp-digit" data-digit="0">0</button>
+                <button type="button" class="kp-key kp-back" data-action="kp-back">⌫</button>
+              </div>
             </div>
           </div>
-          <div>
-            ${renderNumericKeypad(zhEn("確認提款", "Confirm"), "back-menu", zhEn("回選單", "Menu"))}
+
+          <div class="s05b-confirm-row">
+            <button type="button" class="ref-big-btn is-gold" style="height:82px;width:330px;" data-action="kp-confirm">
+              <span class="k-num" style="font-size:28px;color:#15803d;">○</span>
+              <span class="k-title" style="font-size:32px;">${zhEn("確認", "Confirm")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "Confirm" : "確認"}</span>
+            </button>
+          </div>
+
+          <div class="s05b-footer">
+            <button type="button" class="ref-slanted-tab" style="height:62px;min-width:210px;" data-action="menu-service" data-service="balance">
+              <strong style="font-size:20px;">${zhEn("帳戶餘額", "Balance Inquiry")}</strong>
+              <span style="padding-left:0;font-size:12px;">${state.lang === "zh" ? "Balance Inquiry" : "帳戶餘額"}</span>
+            </button>
+            <button type="button" class="s05b-home-pill" data-action="back-menu">${zhEn("回首頁 Home", "Home 回首頁")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S05D_CHANGE_NOTES") {
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center" style="justify-content:flex-start;padding-top:46px;">
+            <div>
+              <h1 style="margin:0;font-size:44px;font-weight:800;letter-spacing:0.04em;">${zhEn("是否換鈔", "Do You Want to Change Notes?")}</h1>
+              <p style="margin:6px 0 0;font-size:20px;font-weight:700;opacity:0.94;">${state.lang === "zh" ? "Do You Want to Change Notes?" : "是否換鈔"}</p>
+            </div>
+            <div style="margin:36px 0 18px;">
+              ${ILL.changeNotesIllustration()}
+            </div>
+            <div style="font-size:28px;font-weight:700;letter-spacing:0.03em;">
+              ${zhEn("將提供您10張佰元鈔", "10 × NT$100 notes will be provided")}
+            </div>
+            <div class="ref-dual-btns inside-frame">
+              <button type="button" class="ref-big-btn is-white" data-action="change-notes" data-change="no">
+                <span class="k-num">8</span>
+                <span class="k-title">${zhEn("否", "No")}</span>
+                <span class="k-sub">${state.lang === "zh" ? "No" : "否"}</span>
+              </button>
+              <button type="button" class="ref-big-btn is-gold" data-action="change-notes" data-change="yes">
+                <span class="k-num">9</span>
+                <span class="k-title">${zhEn("是", "Yes")}</span>
+                <span class="k-sub">${state.lang === "zh" ? "Yes" : "是"}</span>
+              </button>
+            </div>
           </div>
         </div>
       `;
     }
 
     if (id === "S05C_BALANCE_RESULT") {
-      const balStr = state.hideBalance ? "*****" : `NT$${fmtMoney(state.balance)}`;
+      const balStr = state.hideBalance ? "**********" : `NT$${fmtMoney(state.balance)}`;
       return `
         ${renderTopBar()}
         <div class="result-card" style="margin-top:16px;">
@@ -4980,79 +6448,134 @@ window.ATM_ILLUSTRATIONS = {
     }
 
     if (id === "S08_RESULT") {
-      const balStr = state.hideBalance ? "*****" : `NT$${fmtMoney(state.balance)}`;
+      const d = CFG.DEMO_DATA;
+      const balDisplay = state.hideBalance ? "**********" : `NT$${fmtMoney(state.balance)}`;
       return `
-        ${renderTopBar()}
-        ${renderActiveErrorBanner()}
-        <div class="result-card">
-          <div class="result-header">
-            <div class="result-success-title">
-              <div class="success-check-circle">✓</div>
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${d.atmId}</span></div>
+
+          <div class="s08-eco-pill" role="note">
+            <div class="s08-eco-circle">${ILL.sproutIcon(44)}</div>
+            <div class="s03-notice-copy">
+              <div class="s03-notice-zh">${zhEn("手機拍下交易結果<br>為地球永續盡心力", "Photo this page,<br>save paper for Earth.")}</div>
+              <div class="s03-notice-en">${state.lang === "zh" ? "Photo this page, save paper for Earth." : "手機拍下交易結果，為地球永續盡心力"}</div>
+            </div>
+          </div>
+
+          <div class="ref-frame is-with-btns" style="padding:26px 36px;">
+            <div class="s08-header">
+              <div class="s08-check">✓</div>
               <div>
-                <h2>${zhEn("交易成功", "Transaction Successful")}</h2>
-                <p>${zhEn("請確認畫面資訊，並選擇是否列印交易明細表", "Please choose whether to print a transaction receipt")}</p>
+                <h1>${zhEn("交易成功", "Transaction Successful")}</h1>
+                <p>${state.lang === "zh" ? "Transaction Successful" : "交易成功"}</p>
               </div>
             </div>
-            <button type="button" class="mask-toggle-btn" data-action="toggle-mask">
-              ${state.hideBalance ? "👁 " + zhEn("顯示餘額", "Show Balance") : "🙈 " + zhEn("隱藏餘額", "Hide Balance")}
+
+            ${renderActiveErrorBanner()}
+
+            <div class="s08-kpi-bar">
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("交易類別", "Tx. Type")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Tx. Type" : "交易類別"}</div>
+                <div class="v">${zhEn("提款", "Withdraw")}</div>
+              </div>
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("交易金額", "Amount")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Amount" : "交易金額"}</div>
+                <div class="v">${fmtMoney(state.withdrawAmount)}</div>
+              </div>
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("手續費", "Fee")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Fee" : "手續費"}</div>
+                <div class="v">${fmtMoney(d.fee)}</div>
+              </div>
+              <div class="s08-kpi-cell">
+                <div class="l-zh">${zhEn("交易日", "Tx. Date")}</div>
+                <div class="l-en">${state.lang === "zh" ? "Tx. Date" : "交易日"}</div>
+                <div class="v">${formatRocDate()}</div>
+              </div>
+            </div>
+
+            <div class="s08-detail-grid">
+              <div class="s08-detail-label">
+                <strong>${zhEn("金融機構", "Bank Code")}</strong>
+                <span>${state.lang === "zh" ? "Bank Code" : "金融機構"}</span>
+              </div>
+              <div class="s08-detail-val">${d.bankCode} ${t(d.bankName)}</div>
+
+              <div class="s08-detail-label">
+                <strong>${zhEn("交易帳號", "A/C No.")}</strong>
+                <span>${state.lang === "zh" ? "A/C No." : "交易帳號"}</span>
+              </div>
+              <div class="s08-detail-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${d.maskedAccountNo}</div>
+
+              <div class="s08-detail-label">
+                <strong>${zhEn("可用餘額", "Avail. Bal.")}</strong>
+                <span>${state.lang === "zh" ? "Avail. Bal." : "可用餘額"}</span>
+              </div>
+              <div>
+                <div class="s08-detail-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${balDisplay}</div>
+                <button type="button" class="s08-show-btn" data-action="toggle-mask">
+                  <span>0</span>
+                  <span>${state.hideBalance ? zhEn("顯示餘額 Show", "Show 顯示餘額") : zhEn("隱藏餘額 Hide", "Hide 隱藏餘額")}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ref-dual-btns">
+            <button type="button" class="ref-big-btn is-white" data-action="finish-receipt" data-receipt="yes" ${err && err.code === "E-PRN-01" ? "disabled" : ""}>
+              <span class="k-num">8</span>
+              <span class="k-title">${zhEn("列印明細表", "Receipt")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "Receipt" : "列印明細表"}</span>
+            </button>
+            <button type="button" class="ref-big-btn is-gold" data-action="finish-receipt" data-receipt="no">
+              <span class="k-num">9</span>
+              <span class="k-title">${zhEn("不列印明細表", "No Receipt")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "No Receipt" : "不列印明細表"}</span>
             </button>
           </div>
-          <div class="result-summary-grid">
-            <div class="summary-kpi">
-              <div class="label">${zhEn("交易項目", "Transaction")}</div>
-              <div class="val">${zhEn("現金提款", "Withdrawal")}</div>
+        </div>
+      `;
+    }
+
+    if (id === "S08B_CONTINUE_TXN") {
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-with-btns is-center" style="justify-content:flex-start;padding-top:44px;gap:26px;">
+            <div>
+              <h1 style="margin:0;font-size:38px;font-weight:800;letter-spacing:0.03em;">${zhEn("本交易完成後是否繼續其他交易", "Continue with Other Services?")}</h1>
+              <p style="margin:8px 0 0;font-size:20px;font-weight:700;opacity:0.94;">${state.lang === "zh" ? "Continue with Other Services?" : "本交易完成後是否繼續其他交易"}</p>
             </div>
-            <div class="summary-kpi">
-              <div class="label">${zhEn("提款金額", "Amount")}</div>
-              <div class="val is-gold">NT$${fmtMoney(state.withdrawAmount)}</div>
-            </div>
-            <div class="summary-kpi">
-              <div class="label">${zhEn("手續費", "Fee")}</div>
-              <div class="val">NT$${fmtMoney(CFG.DEMO_DATA.fee)}</div>
-            </div>
-            <div class="summary-kpi">
-              <div class="label">${zhEn("帳戶餘額", "Balance")}</div>
-              <div class="val">${balStr}</div>
+            <div style="margin-top:8px;">
+              ${ILL.mascot("continue", 310)}
             </div>
           </div>
-          <div class="result-meta-table">
-            <div class="m-label">${zhEn("交易帳號", "Account No.")}</div>
-            <div class="m-val">${CFG.DEMO_DATA.maskedAccountNo}</div>
-            <div class="m-label">${zhEn("交易時間", "Timestamp")}</div>
-            <div class="m-val">${state.lastTxnTime}</div>
-            <div class="m-label">${zhEn("交易序號", "Reference No.")}</div>
-            <div class="m-val">${state.lastTxnSeq}</div>
+          <div class="ref-dual-btns">
+            <button type="button" class="ref-big-btn is-white" data-action="continue-choice" data-choice="yes">
+              <span class="k-num">8</span>
+              <span class="k-title">${zhEn("繼續交易", "Yes")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "Yes" : "繼續交易"}</span>
+            </button>
+            <button type="button" class="ref-big-btn is-gold" data-action="continue-choice" data-choice="no">
+              <span class="k-num">9</span>
+              <span class="k-title">${zhEn("結束交易", "No")}</span>
+              <span class="k-sub">${state.lang === "zh" ? "No" : "結束交易"}</span>
+            </button>
           </div>
-        </div>
-        <div class="result-actions">
-          <button type="button" class="atm-btn atm-btn-white" data-action="finish-receipt" data-receipt="yes" ${err && err.code === "E-PRN-01" ? "disabled" : ""}>
-            🖨 ${zhEn("列印明細表", "Print Receipt")}
-          </button>
-          <button type="button" class="atm-btn atm-btn-gold" data-action="finish-receipt" data-receipt="no">
-            ${zhEn("不列印明細表", "No Receipt")} →
-          </button>
-        </div>
-        <div style="text-align:center;margin-top:8px;">
-          <button type="button" style="background:none;border:none;color:#ecfccb;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;" data-action="back-menu">
-            ${zhEn("繼續其他交易（返回主選單）", "Perform Another Transaction")}
-          </button>
         </div>
       `;
     }
 
     if (id === "S09_TAKE_CARD" || id === "S10_TAKE_CASH" || id === "S11_TAKE_RECEIPT") {
+      const needCard = !state.continueAfterCollect;
       const needCash = state.transactionType === "withdrawal";
       const needReceipt = state.transactionType !== "exit" && state.wantsReceipt;
 
-      const step1Cls = id === "S09_TAKE_CARD" ? "is-active" : "is-done";
-      const step2Cls = !needCash
-        ? "is-skipped"
-        : id === "S10_TAKE_CASH"
-        ? "is-active"
-        : id === "S11_TAKE_RECEIPT"
-        ? "is-done"
-        : "";
-      const step3Cls = !needReceipt ? "is-skipped" : id === "S11_TAKE_RECEIPT" ? "is-active" : "";
+      const s1Class = !needCard ? "is-skipped" : id === "S09_TAKE_CARD" ? "is-active" : "";
+      const s2Class = !needCash ? "is-skipped" : id === "S10_TAKE_CASH" ? "is-active" : "";
+      const s3Class = !needReceipt ? "is-skipped" : id === "S11_TAKE_RECEIPT" ? "is-active" : "";
 
       const rightSvg =
         id === "S09_TAKE_CARD"
@@ -5061,59 +6584,75 @@ window.ATM_ILLUSTRATIONS = {
           ? ILL.takeCashIllustration()
           : ILL.takeReceiptIllustration();
 
-      const ctaText =
+      const hintTxt =
         id === "S09_TAKE_CARD"
-          ? zhEn("點擊模擬：取回金融卡", "Click to Take Card")
+          ? zhEn("點擊插圖模擬：取出卡片", "Click illustration to take card")
           : id === "S10_TAKE_CASH"
-          ? zhEn("點擊模擬：取回鈔票", "Click to Take Cash")
-          : zhEn("點擊模擬：取回明細表", "Click to Take Receipt");
+          ? zhEn("點擊插圖模擬：取出鈔票", "Click illustration to take notes")
+          : zhEn("點擊插圖模擬：取出明細", "Click illustration to take receipt");
+
+      const showCardCd = id === "S09_TAKE_CARD" && state.collectPhase === "countdown";
+      const showCashCd = id === "S10_TAKE_CASH" && state.collectPhase === "countdown";
 
       return `
-        ${renderTopBar()}
-        ${renderActiveErrorBanner()}
-        <div class="collect-layout">
-          <div class="collect-steps">
-            <div class="collect-step-item ${step1Cls}">
-              <div class="step-circle">${step1Cls === "is-done" ? "✓" : "1"}</div>
-              <div class="step-copy">
-                <h3>${zhEn("請取回金融卡", "Take Your Card")}</h3>
-                <p>${step1Cls === "is-done" ? zhEn("已取回", "Collected") : zhEn("卡片已退出，請確認取回", "Card ejected from reader")}</p>
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall">
+            <div class="collect-ref-grid">
+              <div class="collect-ref-steps">
+                <div class="collect-ref-item ${s1Class}">
+                  <div class="collect-ref-num">1</div>
+                  <div class="collect-ref-text">
+                    <h3>${zhEn("請取出卡片", "Please Take Your Card")}</h3>
+                    <div class="sub">${state.lang === "zh" ? "Please Take Your Card" : "請取出卡片"}</div>
+                    ${
+                      showCardCd
+                        ? `<div class="collect-ref-countdown" id="collect-cd-box">
+                            <div class="cd-zh">${zhEn("機器將在", "Please take back in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收卡片", "sec")}</div>
+                            <div class="cd-en" id="collect-cd-en">Please take your card back in ${state.collectCountdownSec} seconds.</div>
+                          </div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <div class="collect-ref-item ${s2Class}">
+                  <div class="collect-ref-num">2</div>
+                  <div class="collect-ref-text">
+                    <h3>${zhEn("請取出鈔票", "Please Take Your Notes")}</h3>
+                    <div class="sub">${state.lang === "zh" ? "Please Take Your Notes" : "請取出鈔票"}</div>
+                    ${
+                      showCashCd
+                        ? `<div class="collect-ref-countdown" id="collect-cd-box">
+                            <div class="cd-zh">${zhEn("機器將在", "Please take notes in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收鈔票", "sec")}</div>
+                            <div class="cd-en" id="collect-cd-en">Please take the notes in ${state.collectCountdownSec} seconds.</div>
+                          </div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <div class="collect-ref-item ${s3Class}">
+                  <div class="collect-ref-num">3</div>
+                  <div class="collect-ref-text">
+                    <h3>${zhEn("請取出交易明細", "Please Take Your Receipt")}</h3>
+                    <div class="sub">${state.lang === "zh" ? "Please Take Your Receipt" : "請取出交易明細"}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <button type="button" class="collect-ref-visual" data-action="collect-next">
+                  ${rightSvg}
+                  <span class="collect-ref-hint">${hintTxt}</span>
+                </button>
+                ${
+                  id === "S11_TAKE_RECEIPT"
+                    ? `<button type="button" class="receipt-preview-btn" data-action="open-receipt-preview">🔍 ${zhEn("檢視明細表內容", "Preview Receipt Slip")}</button>`
+                    : ""
+                }
               </div>
             </div>
-            <div class="collect-step-item ${step2Cls}">
-              <div class="step-circle">${step2Cls === "is-done" ? "✓" : "2"}</div>
-              <div class="step-copy">
-                <h3>${zhEn("請取回鈔票", "Take Your Cash")}</h3>
-                <p>${
-                  !needCash
-                    ? zhEn("本次無提款項目", "Not applicable")
-                    : step2Cls === "is-done"
-                    ? zhEn("已取回", "Collected")
-                    : zhEn("請當面點清鈔票金額", "Verify note count at slot")
-                }</p>
-              </div>
-            </div>
-            <div class="collect-step-item ${step3Cls}">
-              <div class="step-circle">${step3Cls === "is-done" ? "✓" : "3"}</div>
-              <div class="step-copy">
-                <h3>${zhEn("請取回交易明細表", "Take Your Receipt")}</h3>
-                <p>${
-                  !needReceipt
-                    ? zhEn("未選擇列印明細表", "No receipt selected")
-                    : zhEn("請取回紙本明細表", "Paper receipt printed")
-                }</p>
-              </div>
-            </div>
-          </div>
-          <div class="collect-visual-card" data-action="collect-next">
-            ${id === "S10_TAKE_CASH" ? `<div class="collect-amount-pill">NT$${fmtMoney(state.withdrawAmount)}</div>` : ""}
-            ${rightSvg}
-            <div class="collect-tap-cta">${ctaText} →</div>
-            ${
-              id === "S11_TAKE_RECEIPT"
-                ? `<button type="button" class="receipt-preview-btn" data-action="open-receipt-preview">🔍 ${zhEn("檢視明細表內容", "Preview Receipt Slip")}</button>`
-                : ""
-            }
           </div>
         </div>
       `;
@@ -5121,20 +6660,17 @@ window.ATM_ILLUSTRATIONS = {
 
     if (id === "S12_THANK_YOU") {
       return `
-        ${renderTopBar()}
-        <div class="thankyou-wrap" data-action="return-idle">
-          <div style="margin-top:16px;">
-            ${ILL.mascot("wave", 170)}
+        <div class="ref-screen" data-action="return-idle" style="cursor:pointer;padding-bottom:44px;justify-content:space-between;align-items:center;">
+          <div class="ref-top-id-row" style="width:100%;"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div style="text-align:center;margin-top:8px;">
+            <h1 style="margin:0;font-size:46px;font-weight:800;letter-spacing:0.06em;">${zhEn("感謝使用", "Thank You")}</h1>
+            <p style="margin:6px 0 0;font-size:21px;font-weight:700;opacity:0.94;">${state.lang === "zh" ? "Thank You" : "感謝使用"}</p>
           </div>
-          <div class="atm-title-center">
-            <h1 style="font-size:48px;">${zhEn("謝謝光臨", "Thank You")}</h1>
-            <p style="font-size:21px;">${zhEn("感謝您的使用，歡迎再度光臨", "Thank you for banking with us")}</p>
-            <p id="thankyou-countdown" style="margin-top:14px;background:rgba(0,0,0,0.22);display:inline-block;padding:6px 18px;border-radius:999px;font-size:16px;">
-              ${zhEn(`${Math.ceil(state.remainingSec)} 秒後自動返回待機畫面（點擊立即返回）`, `Returning to Standby in ${Math.ceil(state.remainingSec)}s (Click to return)`)}
-            </p>
+          <div style="margin:10px 0 18px;">
+            ${ILL.mascot("thankyou", 310)}
           </div>
-          <div style="width:100%;">
-            ${renderPromoBanner(false)}
+          <div>
+            ${ILL.homePromoBanner(state.showHeaderRibbon ? "首頁Banner 等比例放大(尺寸:928*206)" : "", "thankyou")}
           </div>
         </div>
       `;
@@ -5230,9 +6766,22 @@ window.ATM_ILLUSTRATIONS = {
 
   function updateLiveTimerUI() {
     const scr = currentScreen();
+    const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
+    const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
     const timerBadge = document.getElementById("ribbon-timer");
     if (timerBadge) {
-      if (scr.timeoutSec > 0 && !scr.isAutoAdvance) {
+      if (isCollectWaitCd) {
+        if (state.collectPhase === "countdown") {
+          timerBadge.textContent = `⏱ ${zhEn("回收倒數", "Collect")} ${state.collectCountdownSec}${zhEn("秒", "s")}`;
+          timerBadge.classList.toggle("is-urgent", state.collectCountdownSec <= 10);
+        } else {
+          timerBadge.textContent = `⏱ ${zhEn("等待取物", "Waiting")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+          timerBadge.classList.remove("is-urgent");
+        }
+      } else if (isReceiptSilent) {
+        timerBadge.textContent = `⏱ ${zhEn("靜默等待", "Silent")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+        timerBadge.classList.remove("is-urgent");
+      } else if (scr.timeoutSec > 0 && !scr.isAutoAdvance && !scr.noSessionTimeout) {
         timerBadge.textContent = `⏱ ${Math.ceil(state.remainingSec)}${zhEn("秒", "s")}`;
         timerBadge.classList.toggle("is-urgent", state.remainingSec <= 5);
       } else if (scr.isAutoAdvance) {
@@ -5241,6 +6790,18 @@ window.ATM_ILLUSTRATIONS = {
       } else {
         timerBadge.textContent = `⏱ ${zhEn("無逾時", "No Timeout")}`;
         timerBadge.classList.remove("is-urgent");
+      }
+    }
+
+    if (isCollectWaitCd && state.collectPhase === "countdown") {
+      const cdNum = document.getElementById("collect-cd-num");
+      const cdEn = document.getElementById("collect-cd-en");
+      if (cdNum) cdNum.textContent = String(state.collectCountdownSec);
+      if (cdEn) {
+        cdEn.textContent =
+          scr.id === "S09_TAKE_CARD"
+            ? `Please take your card back in ${state.collectCountdownSec} seconds.`
+            : `Please take the notes in ${state.collectCountdownSec} seconds.`;
       }
     }
 
@@ -5260,13 +6821,38 @@ window.ATM_ILLUSTRATIONS = {
 
     const specFill = document.getElementById("spec-timeout-fill");
     const specVal = document.getElementById("spec-timeout-val");
-    if (specFill && specVal && state.totalSec > 0) {
-      const pct = Math.max(0, Math.min(100, (state.remainingSec / state.totalSec) * 100));
-      specFill.style.width = `${pct}%`;
-      specFill.classList.toggle("is-urgent", !scr.isAutoAdvance && state.remainingSec <= 5);
-      specVal.textContent = scr.isAutoAdvance
-        ? `${state.remainingSec.toFixed(1)} / ${state.totalSec}s`
-        : `${Math.ceil(state.remainingSec)} / ${state.totalSec}s`;
+    const specLabel = document.getElementById("spec-timeout-label");
+    if (specFill && specVal) {
+      if (isCollectWaitCd) {
+        if (state.collectPhase === "countdown") {
+          const total = scr.retentionCountdownSec || 30;
+          const pct = Math.max(0, Math.min(100, (state.collectCountdownSec / total) * 100));
+          specFill.style.width = `${pct}%`;
+          specFill.classList.toggle("is-urgent", state.collectCountdownSec <= 10);
+          specVal.textContent = `${state.collectCountdownSec} / ${total}s`;
+          if (specLabel) specLabel.textContent = zhEn("畫面回收倒數中", "Retention Countdown");
+        } else {
+          const total = scr.waitDelaySec || 10;
+          const pct = Math.max(0, Math.min(100, (state.collectWaitSec / total) * 100));
+          specFill.style.width = `${pct}%`;
+          specFill.classList.remove("is-urgent");
+          specVal.textContent = `${state.collectWaitSec} / ${total}s`;
+          if (specLabel) specLabel.textContent = zhEn("靜默等待（滿10秒跳倒數）", "Wait (then 30s cd)");
+        }
+      } else if (isReceiptSilent) {
+        const total = scr.silentAutoAdvanceSec || 10;
+        const pct = Math.max(0, Math.min(100, (state.collectWaitSec / total) * 100));
+        specFill.style.width = `${pct}%`;
+        specFill.classList.remove("is-urgent");
+        specVal.textContent = `${state.collectWaitSec} / ${total}s`;
+      } else if (state.totalSec > 0) {
+        const pct = Math.max(0, Math.min(100, (state.remainingSec / state.totalSec) * 100));
+        specFill.style.width = `${pct}%`;
+        specFill.classList.toggle("is-urgent", !scr.isAutoAdvance && state.remainingSec <= 5);
+        specVal.textContent = scr.isAutoAdvance
+          ? `${state.remainingSec.toFixed(1)} / ${state.totalSec}s`
+          : `${Math.ceil(state.remainingSec)} / ${state.totalSec}s`;
+      }
     }
   }
 
@@ -5312,7 +6898,17 @@ window.ATM_ILLUSTRATIONS = {
         </button>
         <span class="ctrl-divider"></span>
         <button type="button" class="ctrl-btn is-warn" data-action="sim-error">⚠ ${zhEn("模擬錯誤", "Sim Error")}</button>
-        <button type="button" class="ctrl-btn is-danger" data-action="sim-timeout">⏱ ${zhEn("模擬逾時", "Sim Timeout")}</button>
+        <button type="button" class="ctrl-btn is-danger" data-action="sim-timeout" ${
+          currentScreen().noSessionTimeout &&
+          currentScreen().id !== "S09_TAKE_CARD" &&
+          currentScreen().id !== "S10_TAKE_CASH"
+            ? "disabled"
+            : ""
+        }>⏱ ${
+          currentScreen().id === "S09_TAKE_CARD" || currentScreen().id === "S10_TAKE_CASH"
+            ? zhEn("觸發30秒回收倒數", "Trigger 30s Cd")
+            : zhEn("模擬逾時", "Sim Timeout")
+        }</button>
         <button type="button" class="ctrl-btn is-accent" data-action="speak-voice">🔊 ${zhEn("語音播報", "Speak")}</button>
       </div>
     `;
@@ -5398,9 +6994,52 @@ window.ATM_ILLUSTRATIONS = {
             <span>${zhEn("操作逾時設定", "Timeout Settings")}</span>
             <span>${t(scr.timeoutLabel)}</span>
           </div>
-          ${
-            scr.timeoutSec > 0
-              ? `<div class="timeout-row">
+          ${(() => {
+            if (scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH") {
+              const isCd = state.collectPhase === "countdown";
+              const total = isCd ? scr.retentionCountdownSec || 30 : scr.waitDelaySec || 10;
+              const val = isCd ? state.collectCountdownSec : state.collectWaitSec;
+              const pct = Math.max(0, Math.min(100, (val / total) * 100));
+              return `
+                <div class="timeout-row">
+                  <span id="spec-timeout-label">${isCd ? zhEn("畫面回收倒數中", "Retention Countdown") : zhEn("靜默等待（滿10秒跳倒數）", "Wait (then 30s cd)")}</span>
+                  <span class="timeout-val" id="spec-timeout-val">${val} / ${total}s</span>
+                </div>
+                <div class="timeout-bar">
+                  <div class="timeout-bar-fill ${isCd && val <= 10 ? "is-urgent" : ""}" id="spec-timeout-fill" style="width:${pct}%;"></div>
+                </div>
+                <div class="timeout-mini-actions" style="flex-wrap:wrap;">
+                  <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續倒數", "Resume") : "⏸ " + zhEn("暫停倒數", "Pause")}</button>
+                  <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置", "Reset")}</button>
+                  ${
+                    !isCd
+                      ? `<button type="button" class="mini-btn" style="color:#c2410c;border-color:#fdba74;background:#fff7ed;" data-action="skip-collect-wait">⏩ ${zhEn("立即跳至30秒回收倒數", "Jump to 30s Cd")}</button>`
+                      : ""
+                  }
+                </div>
+              `;
+            }
+            if (scr.id === "S11_TAKE_RECEIPT") {
+              const total = scr.silentAutoAdvanceSec || 10;
+              const val = state.collectWaitSec;
+              const pct = Math.max(0, Math.min(100, (val / total) * 100));
+              return `
+                <div class="timeout-row">
+                  <span id="spec-timeout-label">${zhEn("靜默等待（畫面不顯示倒數）", "Silent Wait (hidden)")}</span>
+                  <span class="timeout-val" id="spec-timeout-val">${val} / ${total}s</span>
+                </div>
+                <div class="timeout-bar">
+                  <div class="timeout-bar-fill" id="spec-timeout-fill" style="width:${pct}%;"></div>
+                </div>
+                <div class="timeout-mini-actions">
+                  <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續等待", "Resume") : "⏸ " + zhEn("暫停等待", "Pause")}</button>
+                  <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置 10 秒", "Reset 10s")}</button>
+                </div>
+              `;
+            }
+            if (scr.timeoutSec > 0 && !scr.noSessionTimeout) {
+              return `
+                <div class="timeout-row">
                   <span>${scr.isAutoAdvance ? zhEn("過場進度", "Auto-advance") : zhEn("剩餘操作時間", "Remaining Time")}</span>
                   <span class="timeout-val" id="spec-timeout-val">${scr.isAutoAdvance ? state.remainingSec.toFixed(1) : Math.ceil(state.remainingSec)} / ${state.totalSec}s</span>
                 </div>
@@ -5410,9 +7049,30 @@ window.ATM_ILLUSTRATIONS = {
                 <div class="timeout-mini-actions">
                   <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續倒數", "Resume") : "⏸ " + zhEn("暫停倒數", "Pause")}</button>
                   <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置秒數", "Reset")}</button>
-                </div>`
-              : `<div class="spec-note" style="margin-top:0;">${zhEn("待機畫面不觸發交易逾時。", "No session timeout on Standby.")}</div>`
-          }
+                </div>
+              `;
+            }
+            if (scr.timeoutSec > 0 && scr.isAutoAdvance && scr.noSessionTimeout) {
+              return `
+                <div class="timeout-row">
+                  <span>${zhEn("自動返回待機（無逾時彈窗）", "Auto-return (No Timeout)")}</span>
+                  <span class="timeout-val" id="spec-timeout-val">${state.remainingSec.toFixed(1)} / ${state.totalSec}s</span>
+                </div>
+                <div class="timeout-bar">
+                  <div class="timeout-bar-fill" id="spec-timeout-fill" style="width:${timerPct}%;"></div>
+                </div>
+                <div class="timeout-mini-actions">
+                  <button type="button" class="mini-btn" data-action="toggle-timer-pause">${state.timerPaused ? "▶ " + zhEn("繼續倒數", "Resume") : "⏸ " + zhEn("暫停倒數", "Pause")}</button>
+                  <button type="button" class="mini-btn" data-action="reset-timer">↺ ${zhEn("重置秒數", "Reset")}</button>
+                </div>
+              `;
+            }
+            return `<div class="spec-note" style="margin-top:0;">${
+              scr.noSessionTimeout
+                ? zhEn("交易成功頁（含）起無操作逾時彈窗。", "No session timeout from Transaction Successful onward.")
+                : zhEn("待機畫面不觸發交易逾時。", "No session timeout on Standby.")
+            }</div>`;
+          })()}
           <p class="spec-note">${t(scr.timeoutBehavior)}</p>
         </div>
 
@@ -5496,27 +7156,53 @@ window.ATM_ILLUSTRATIONS = {
     }
     if (ribbon) {
       ribbon.classList.toggle("is-hidden", !state.showHeaderRibbon);
-      const timerTxt =
-        scr.timeoutSec > 0 && !scr.isAutoAdvance
-          ? `⏱ ${Math.ceil(state.remainingSec)}${zhEn("秒", "s")}`
-          : scr.isAutoAdvance
-          ? `⏱ ${state.remainingSec.toFixed(1)}s`
-          : `⏱ ${zhEn("待機", "Idle")}`;
+      const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
+      const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
+      let timerTxt = `⏱ ${zhEn("待機", "Idle")}`;
+      let timerUrgent = false;
+      if (isCollectWaitCd) {
+        if (state.collectPhase === "countdown") {
+          timerTxt = `⏱ ${zhEn("回收倒數", "Collect")} ${state.collectCountdownSec}${zhEn("秒", "s")}`;
+          timerUrgent = state.collectCountdownSec <= 10;
+        } else {
+          timerTxt = `⏱ ${zhEn("等待取物", "Waiting")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+        }
+      } else if (isReceiptSilent) {
+        timerTxt = `⏱ ${zhEn("靜默等待", "Silent")} ${state.collectWaitSec}${zhEn("秒", "s")}`;
+      } else if (scr.timeoutSec > 0 && !scr.isAutoAdvance && !scr.noSessionTimeout) {
+        timerTxt = `⏱ ${Math.ceil(state.remainingSec)}${zhEn("秒", "s")}`;
+        timerUrgent = state.remainingSec <= 5;
+      } else if (scr.isAutoAdvance) {
+        timerTxt = `⏱ ${state.remainingSec.toFixed(1)}s`;
+      } else if (scr.noSessionTimeout) {
+        timerTxt = `⏱ ${zhEn("無逾時", "No Timeout")}`;
+      }
       ribbon.innerHTML = `
         <div class="ribbon-left">
           <span class="ribbon-code">${scr.voiceCode}</span>
           <span class="ribbon-text">${zhEn("語音：", "Voice: ")}${t(scr.voiceText)}</span>
         </div>
-        <span class="ribbon-timer ${scr.timeoutSec > 0 && !scr.isAutoAdvance && state.remainingSec <= 5 ? "is-urgent" : ""}" id="ribbon-timer">${timerTxt}</span>
+        <span class="ribbon-timer ${timerUrgent ? "is-urgent" : ""}" id="ribbon-timer">${timerTxt}</span>
       `;
     }
 
     const screenRoot = document.getElementById("atm-screen-root");
     if (screenRoot) {
-      screenRoot.classList.toggle(
-        "is-standby",
-        state.currentScreenId === "S01_IDLE" || state.currentScreenId === "S03_PIN_ENTRY"
-      );
+      const fullBleedScreens = [
+        "S01_IDLE",
+        "S03_PIN_ENTRY",
+        "S05_MAIN_MENU",
+        "S05B_WITHDRAW_AMOUNT",
+        "S05D_CHANGE_NOTES",
+        "S07_COUNTING_CASH",
+        "S08_RESULT",
+        "S08B_CONTINUE_TXN",
+        "S09_TAKE_CARD",
+        "S10_TAKE_CASH",
+        "S11_TAKE_RECEIPT",
+        "S12_THANK_YOU",
+      ];
+      screenRoot.classList.toggle("is-standby", fullBleedScreens.includes(state.currentScreenId));
       screenRoot.innerHTML = renderScreenBody() + renderAtmModal();
     }
 
@@ -5719,7 +7405,23 @@ window.ATM_ILLUSTRATIONS = {
         goToScreen("S04_VERIFYING");
         break;
       case "quick-withdraw":
-        attemptWithdraw(Number(btn.dataset.amount));
+        if (quickKeyTimer) {
+          clearTimeout(quickKeyTimer);
+          quickKeyTimer = null;
+        }
+        state.quickKeyPrefix = null;
+        attemptWithdraw(Number(btn.dataset.amount), true);
+        break;
+      case "change-notes":
+        state.wantsChangeNotes = btn.dataset.change === "yes";
+        state.balance -= state.withdrawAmount;
+        goToScreen("S06_PROCESSING");
+        break;
+      case "skip-collect-wait":
+        state.collectPhase = "countdown";
+        state.collectWaitSec = 0;
+        state.collectCountdownSec = currentScreen().retentionCountdownSec || 30;
+        renderAll();
         break;
       case "menu-service": {
         const svc = btn.dataset.service;
@@ -5745,6 +7447,7 @@ window.ATM_ILLUSTRATIONS = {
       case "timeout-exit":
         state.transactionType = "exit";
         state.wantsReceipt = false;
+        state.continueAfterCollect = false;
         goToScreen("S09_TAKE_CARD");
         break;
       case "toggle-mask":
@@ -5752,8 +7455,27 @@ window.ATM_ILLUSTRATIONS = {
         renderAll();
         break;
       case "finish-receipt":
+        if (btn.dataset.receipt === "yes" && state.activeErrorCode === "E-PRN-01") return;
         state.wantsReceipt = btn.dataset.receipt === "yes";
-        goToScreen("S09_TAKE_CARD");
+        if (state.isQuickWithdraw) {
+          // 快速提款不能連續交易，直接進入請取出卡片
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        } else if (state.transactionType === "withdrawal") {
+          goToScreen("S08B_CONTINUE_TXN");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
+        break;
+      case "continue-choice":
+        if (btn.dataset.choice === "yes") {
+          state.continueAfterCollect = true;
+          goToScreen("S10_TAKE_CASH");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
         break;
       case "collect-next": {
         if (e.target.closest("[data-action='open-receipt-preview']")) return;
@@ -5767,9 +7489,13 @@ window.ATM_ILLUSTRATIONS = {
             goToScreen("S12_THANK_YOU");
           }
         } else if (curr === "S10_TAKE_CASH") {
-          goToScreen(state.wantsReceipt ? "S11_TAKE_RECEIPT" : "S12_THANK_YOU");
+          if (state.wantsReceipt) {
+            goToScreen("S11_TAKE_RECEIPT");
+          } else {
+            goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+          }
         } else if (curr === "S11_TAKE_RECEIPT") {
-          goToScreen("S12_THANK_YOU");
+          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
         }
         break;
       }
@@ -5791,7 +7517,9 @@ window.ATM_ILLUSTRATIONS = {
   /* ---------------- Physical Keyboard Support ---------------- */
   function handleKeydown(e) {
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
-    if (state.currentScreenId === "S03_PIN_ENTRY" && state.activeErrorCode !== "E-PIN-03") {
+    const curr = state.currentScreenId;
+
+    if (curr === "S03_PIN_ENTRY" && state.activeErrorCode !== "E-PIN-03") {
       if (/^[0-9]$/.test(e.key) && state.pinInput.length < 12) {
         state.pinInput += e.key;
         clearError();
@@ -5801,7 +7529,39 @@ window.ATM_ILLUSTRATIONS = {
       } else if (e.key === "Enter") {
         handlePinConfirm();
       }
-    } else if (state.currentScreenId === "S05B_WITHDRAW_AMOUNT") {
+    } else if (curr === "S05_MAIN_MENU") {
+      if (state.quickKeyPrefix === "7") {
+        const quickMap = { "1": 1000, "3": 3000, "5": 5000, "6": 10000, "7": 20000 };
+        if (quickKeyTimer) {
+          clearTimeout(quickKeyTimer);
+          quickKeyTimer = null;
+        }
+        state.quickKeyPrefix = null;
+        if (quickMap[e.key]) {
+          attemptWithdraw(quickMap[e.key], true);
+          return;
+        }
+        renderAll();
+        if (e.key === "Escape") return;
+      }
+      if (e.key === "7") {
+        if (quickKeyTimer) clearTimeout(quickKeyTimer);
+        state.quickKeyPrefix = "7";
+        renderAll();
+        quickKeyTimer = setTimeout(() => {
+          state.quickKeyPrefix = null;
+          quickKeyTimer = null;
+          if (state.currentScreenId === "S05_MAIN_MENU") renderAll();
+        }, 2000);
+      } else if (e.key === "0") {
+        state.transactionType = "balance";
+        goToScreen("S05C_BALANCE_RESULT");
+      } else if (e.key === "1") {
+        goToScreen("S05B_WITHDRAW_AMOUNT");
+      } else if (/^[2-6]$/.test(e.key)) {
+        setError("E-SVC-01");
+      }
+    } else if (curr === "S05B_WITHDRAW_AMOUNT") {
       if (/^[0-9]$/.test(e.key) && state.amountInput.length < 6) {
         state.amountInput = (state.amountInput + e.key).replace(/^0+/, "");
         clearError();
@@ -5810,6 +7570,48 @@ window.ATM_ILLUSTRATIONS = {
         clearError();
       } else if (e.key === "Enter") {
         attemptWithdraw(state.amountInput);
+      }
+    } else if (curr === "S05D_CHANGE_NOTES") {
+      if (e.key === "8" || e.key === "9") {
+        state.wantsChangeNotes = e.key === "9";
+        state.balance -= state.withdrawAmount;
+        goToScreen("S06_PROCESSING");
+      }
+    } else if (curr === "S08_RESULT") {
+      if (e.key === "0") {
+        state.hideBalance = !state.hideBalance;
+        renderAll();
+      } else if (e.key === "8") {
+        if (state.activeErrorCode === "E-PRN-01") return;
+        state.wantsReceipt = true;
+        if (state.isQuickWithdraw) {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        } else if (state.transactionType === "withdrawal") {
+          goToScreen("S08B_CONTINUE_TXN");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
+      } else if (e.key === "9") {
+        state.wantsReceipt = false;
+        if (state.isQuickWithdraw) {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        } else if (state.transactionType === "withdrawal") {
+          goToScreen("S08B_CONTINUE_TXN");
+        } else {
+          state.continueAfterCollect = false;
+          goToScreen("S09_TAKE_CARD");
+        }
+      }
+    } else if (curr === "S08B_CONTINUE_TXN") {
+      if (e.key === "8") {
+        state.continueAfterCollect = true;
+        goToScreen("S10_TAKE_CASH");
+      } else if (e.key === "9") {
+        state.continueAfterCollect = false;
+        goToScreen("S09_TAKE_CARD");
       }
     } else if (e.key === "ArrowRight") {
       stepRelative(1);

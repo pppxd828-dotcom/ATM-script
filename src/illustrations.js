@@ -41,6 +41,95 @@ window.ATM_ILLUSTRATIONS = {
       `;
     }
 
+    if (pose === "dispense" || pose === "continue" || pose === "thankyou") {
+      const extras =
+        pose === "continue"
+          ? `<g>
+              <circle cx="48" cy="112" r="24" fill="#F5C04B"/>
+              <path d="M62 128 L72 134 L68 120 Z" fill="#F5C04B"/>
+              <text x="48" y="121" text-anchor="middle" font-size="28" font-weight="900" fill="#FFFFFF">!</text>
+              <circle cx="242" cy="86" r="28" fill="#F5C04B"/>
+              <path d="M222 104 L212 114 L228 110 Z" fill="#F5C04B"/>
+              <text x="242" y="96" text-anchor="middle" font-size="30" font-weight="900" fill="#FFFFFF">?</text>
+            </g>`
+          : pose === "thankyou"
+          ? `<g>
+              <path d="M84 52 C84 44, 72 44, 72 52 C72 60, 84 68, 84 68 C84 68, 96 60, 96 52 C96 44, 84 44, 84 52 Z" fill="#F472B6" transform="rotate(-14 84 56)"/>
+              <path d="M104 82 C104 72, 88 72, 88 82 C88 92, 104 102, 104 102 C104 102, 120 92, 120 82 C120 72, 104 72, 104 82 Z" fill="#EC4899" transform="rotate(-10 104 86)"/>
+            </g>`
+          : "";
+
+      const eyes =
+        pose === "thankyou"
+          ? `<path d="M126 112 Q132 103 138 112" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+             <path d="M158 108 Q164 99 170 108" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>`
+          : `<ellipse cx="131" cy="112" rx="5.5" ry="7.5" fill="#1E293B"/>
+             <circle cx="132" cy="109" r="2.2" fill="#F59E0B"/>
+             <ellipse cx="163" cy="108" rx="5.5" ry="7.5" fill="#1E293B"/>
+             <circle cx="164" cy="105" r="2.2" fill="#F59E0B"/>`;
+
+      const cashProp =
+        pose === "dispense"
+          ? `<g class="svg-cash-bob">
+              <rect x="28" y="138" width="128" height="68" rx="3" fill="#BFE0F9" stroke="#93C5FD" stroke-width="1.5"/>
+              <rect x="52" y="138" width="8" height="68" fill="#9AC7EC" opacity="0.7"/>
+              <rect x="28" y="196" width="128" height="10" fill="#A5CEF2" opacity="0.6"/>
+              <text x="128" y="187" text-anchor="middle" font-size="42" font-weight="900" fill="#1D4ED8">$</text>
+            </g>`
+          : "";
+
+      const wingLeft =
+        pose === "thankyou"
+          ? `<path d="M118 158 Q96 146 92 120 Q100 112 108 134 Q114 148 128 154 Z" fill="#15803D"/>`
+          : pose === "continue"
+          ? `<path d="M122 162 Q100 176 116 196 Q128 186 132 168 Z" fill="#15803D"/>`
+          : `<path d="M128 154 Q110 156 108 172 L132 170 Z" fill="#8C9398"/>`;
+
+      const wingRight =
+        pose === "continue"
+          ? `<path d="M180 158 Q202 142 204 114 Q194 110 186 132 Z" fill="#8C9398"/>`
+          : pose === "thankyou"
+          ? `<path d="M178 160 Q192 182 178 198 L168 176 Z" fill="#15803D"/>`
+          : `<path d="M176 160 Q196 172 190 190 L166 176 Z" fill="#15803D"/>`;
+
+      return `
+        <svg width="${size}" height="${Math.round(size * 0.85)}" viewBox="0 0 300 255" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Backdrop pale-green circle & grass oval -->
+          <circle cx="150" cy="128" r="102" fill="#D5F2B8"/>
+          <ellipse cx="150" cy="216" rx="126" ry="30" fill="#B6D448"/>
+          <ellipse cx="150" cy="212" rx="44" ry="8" fill="#8FA832" opacity="0.55"/>
+          ${extras}
+          <!-- Legs -->
+          <path d="M138 196 L136 212 M136 212 L126 214 M136 212 L144 214" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M164 196 L166 212 M166 212 L158 214 M166 212 L176 214" stroke="#64748B" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Tail -->
+          <path d="M180 176 L202 162 L192 188 Z" fill="#7D8489"/>
+          <!-- Green uniform body -->
+          <path d="M118 158 C116 142, 182 140, 184 160 C186 184, 174 202, 152 202 C128 202, 118 184, 118 158 Z" fill="#15803D"/>
+          <circle cx="152" cy="166" r="2.6" fill="#FFFFFF"/>
+          <circle cx="152" cy="180" r="2.6" fill="#FFFFFF"/>
+          <circle cx="152" cy="193" r="2.6" fill="#FFFFFF"/>
+          ${wingLeft}
+          ${wingRight}
+          <!-- Head -->
+          <ellipse cx="148" cy="108" rx="44" ry="38" fill="#8C9398"/>
+          <!-- White cheek puff & beak -->
+          <path d="M132 120 C128 112, 142 110, 148 118 C154 110, 168 112, 164 120 C162 128, 154 128, 148 124 C142 128, 134 128, 132 120 Z" fill="#F8FAFC"/>
+          <path d="M141 124 L155 124 L148 134 Z" fill="#64748B"/>
+          ${eyes}
+          <!-- Tilted white cap -->
+          <g transform="rotate(-6 148 76)">
+            <ellipse cx="150" cy="84" rx="52" ry="15" fill="#1E293B"/>
+            <ellipse cx="150" cy="76" rx="52" ry="16" fill="#E2E8F0"/>
+            <path d="M100 72 C104 38, 196 38, 200 72 Z" fill="#FFFFFF"/>
+            <ellipse cx="150" cy="60" rx="13" ry="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+            <rect x="143" y="58.5" width="14" height="3" rx="1.5" fill="#DC2626"/>
+          </g>
+          ${cashProp}
+        </svg>
+      `;
+    }
+
     const armLeft =
       pose === "wave"
         ? `<g class="svg-wave-arm"><path d="M36 74 Q16 56 20 34" stroke="#ffffff" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="20" cy="31" r="8" fill="#ffffff"/></g>`
@@ -529,106 +618,222 @@ window.ATM_ILLUSTRATIONS = {
     `;
   },
 
-  /** 步驟 1/3：請取回金融卡插圖 */
+  /** 是否換鈔：3 張扇形粉紅百元鈔插圖 */
+  changeNotesIllustration() {
+    return `
+      <svg width="260" height="190" viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="rotate(-18 130 130)">
+          <rect x="40" y="34" width="166" height="90" rx="4" fill="#FBCFE8" stroke="#F472B6" stroke-width="1"/>
+          <rect x="64" y="34" width="10" height="90" fill="#F9A8D4" opacity="0.65"/>
+          <text x="164" y="72" text-anchor="middle" font-size="30" font-weight="900" fill="#DC2626">100</text>
+        </g>
+        <g transform="rotate(-9 130 130)">
+          <rect x="42" y="54" width="166" height="90" rx="4" fill="#FCE7F3" stroke="#F472B6" stroke-width="1"/>
+          <rect x="66" y="54" width="10" height="90" fill="#FBCFE8" opacity="0.8"/>
+          <text x="166" y="92" text-anchor="middle" font-size="30" font-weight="900" fill="#DC2626">100</text>
+        </g>
+        <g>
+          <rect x="46" y="74" width="170" height="98" rx="4" fill="#FCD6E4"/>
+          <rect x="74" y="74" width="10" height="98" fill="#F5B8CE"/>
+          <rect x="46" y="156" width="170" height="16" fill="#F9C5D7"/>
+          <text x="168" y="122" text-anchor="middle" font-size="40" font-weight="900" fill="#E11D48" letter-spacing="-1">100</text>
+          <text x="192" y="154" text-anchor="middle" font-size="24" font-weight="900" fill="#E11D48">$</text>
+        </g>
+      </svg>
+    `;
+  },
+
+  /** 交易成功頁右上角環保嫩芽圖示 */
+  sproutIcon(size = 44) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 46 Q20 40 28 46 Q36 40 44 46 Q50 42 54 46" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+        <line x1="32" y1="44" x2="32" y2="24" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M32 30 C20 30, 14 22, 16 14 C25 14, 32 20, 32 30 Z" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+        <path d="M32 28 C44 28, 50 20, 48 12 C39 12, 32 18, 32 28 Z" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+      </svg>
+    `;
+  },
+
+  /** 金融卡首頁／感謝使用頁共用的黃底宣導橫幅 */
+  homePromoBanner(specText = "", sizeMode = "home") {
+    const isLarge = sizeMode === "thankyou";
+    return `
+      <div class="post-promo-banner ${isLarge ? "is-large" : ""}">
+        <div class="post-promo-copy">
+          <h3>郵局ATM也能用手機提款了</h3>
+          <p>快到「行動郵局」設定</p>
+          <div class="post-store-row">
+            <span class="post-store-btn">
+              <span class="store-tri">▶</span>
+              <span><small>GET IT ON</small><strong>Google Play</strong></span>
+            </span>
+            <span class="post-store-btn">
+              <span class="store-apple"></span>
+              <span><small>Download on the</small><strong>App Store</strong></span>
+            </span>
+          </div>
+        </div>
+        <div class="post-promo-art" aria-hidden="true">
+          <svg viewBox="0 0 380 180" width="100%" height="100%" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+            <!-- Diagonal soft cream stripe -->
+            <polygon points="80,0 240,0 130,180 -30,180" fill="#FDE896" opacity="0.55"/>
+            <!-- Tilted mint VISA card -->
+            <g transform="rotate(14 140 120)">
+              <rect x="44" y="34" width="190" height="122" rx="14" fill="url(#postMintCard)"/>
+              <defs>
+                <linearGradient id="postMintCard" x1="44" y1="34" x2="234" y2="156" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#86EFAC"/>
+                  <stop offset="1" stop-color="#34D399"/>
+                </linearGradient>
+              </defs>
+              <rect x="64" y="84" width="32" height="24" rx="4" fill="#D4A359"/>
+              <text x="190" y="138" font-size="24" font-weight="900" font-style="italic" fill="#FFFFFF">VISA</text>
+            </g>
+            <!-- White curved arrow -->
+            <path d="M168 38 C178 14, 198 44, 186 58 C176 68, 198 86, 224 84" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M214 76 L226 84 L214 92" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Green Post app square icon -->
+            <g transform="rotate(-14 252 68)">
+              <rect x="218" y="32" width="70" height="70" rx="12" fill="url(#postAppSq)" stroke="#A7F3D0" stroke-width="2"/>
+              <defs>
+                <linearGradient id="postAppSq" x1="218" y1="32" x2="288" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#15803D"/>
+                  <stop offset="1" stop-color="#65A30D"/>
+                </linearGradient>
+              </defs>
+              <path d="M244 48 C256 44, 266 50, 272 46 C268 58, 258 64, 246 60 Z" fill="#FFFFFF"/>
+              <text x="252" y="86" text-anchor="middle" font-size="21" font-weight="900" fill="#FFFFFF" letter-spacing="1">POST</text>
+            </g>
+            <!-- Yellow circle behind mascot -->
+            <circle cx="326" cy="128" r="56" fill="#FACC15" opacity="0.9"/>
+            <!-- Mascot peeking -->
+            <g transform="translate(274, 58) scale(0.86)">
+              <path d="M28 136 C28 96, 38 86, 60 86 C82 86, 92 96, 92 136 Z" fill="#15803D"/>
+              <path d="M46 88 L60 104 L74 88" fill="#FFFFFF"/>
+              <ellipse cx="60" cy="60" rx="34" ry="29" fill="#8C9398"/>
+              <path d="M36 62 C36 50, 52 48, 60 54 C68 48, 84 50, 84 62 C84 74, 72 82, 60 82 C48 82, 36 74, 36 62 Z" fill="#F8FAFC"/>
+              <circle cx="48" cy="59" r="3.8" fill="#0F172A"/>
+              <circle cx="72" cy="59" r="3.8" fill="#0F172A"/>
+              <path d="M54 66 L66 66 L60 74 Z" fill="#64748B"/>
+              <ellipse cx="60" cy="36" rx="38" ry="12" fill="#E2E8F0"/>
+              <path d="M24 34 C28 10, 92 10, 96 34 Z" fill="#FFFFFF"/>
+              <circle cx="60" cy="24" r="6.5" fill="#DC2626"/>
+              <rect x="55" y="22.5" width="10" height="3" rx="1.5" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        ${specText ? `<span class="post-spec-tag">${specText}</span>` : ""}
+      </div>
+    `;
+  },
+
+  /** 步驟 1/3：請取出卡片插圖（比照附圖） */
   takeCardIllustration() {
     return `
-      <svg width="310" height="320" viewBox="0 0 310 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- ATM Card Slot bezel -->
-        <rect x="86" y="34" width="168" height="44" rx="14" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
-        <rect x="104" y="50" width="132" height="12" rx="6" fill="#0F172A"/>
-        <rect x="114" y="54" width="112" height="4" rx="2" fill="#22C55E" class="svg-pulse-glow"/>
+      <svg width="310" height="310" viewBox="0 0 310 310" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Card slot bezel -->
+        <rect x="92" y="32" width="166" height="34" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="108" y="43" width="134" height="12" rx="6" fill="#475569"/>
         <!-- Yellow bouncing downward arrow -->
         <g class="svg-bounce-down">
-          <path d="M56 96 L56 172" stroke="#FACC15" stroke-width="18" stroke-linecap="round"/>
-          <path d="M32 152 L56 184 L80 152" fill="#FACC15"/>
+          <path d="M56 126 L56 184" stroke="#F5C84B" stroke-width="24" stroke-linecap="round"/>
+          <path d="M30 168 L56 202 L82 168 Z" fill="#F5C84B"/>
         </g>
-        <!-- Emerging card + hand -->
+        <!-- Emerging blue card + soft pink hand -->
         <g class="svg-eject-card">
-          <rect x="116" y="58" width="108" height="148" rx="14" fill="url(#takeBlueCard)" stroke="#E0F2FE" stroke-width="3"/>
+          <rect x="118" y="49" width="114" height="162" rx="10" fill="url(#takeBlueCardRef)"/>
           <defs>
-            <linearGradient id="takeBlueCard" x1="116" y1="58" x2="224" y2="206" gradientUnits="userSpaceOnUse">
+            <linearGradient id="takeBlueCardRef" x1="118" y1="49" x2="232" y2="211" gradientUnits="userSpaceOnUse">
               <stop stop-color="#38BDF8"/>
-              <stop offset="1" stop-color="#0284C7"/>
+              <stop offset="1" stop-color="#0B74E5"/>
             </linearGradient>
           </defs>
-          <rect x="136" y="96" width="32" height="24" rx="4" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
-          <path d="M136 108 H168 M152 96 V120" stroke="#CA8A04" stroke-width="1.2"/>
-          <rect x="136" y="138" width="68" height="8" rx="4" fill="#FFFFFF" opacity="0.85"/>
-          <rect x="136" y="156" width="46" height="6" rx="3" fill="#FFFFFF" opacity="0.55"/>
-          <!-- Hand pinching card -->
-          <path d="M150 184 C140 164, 152 152, 166 158 L178 164 C182 146, 198 148, 200 164 C208 156, 222 162, 222 178 C230 176, 240 188, 236 212 C232 240, 220 278, 212 296 L154 296 C152 268, 146 238, 140 218 C134 202, 142 190, 150 184 Z" fill="#FAD6B0" stroke="#D99B6F" stroke-width="3"/>
+          <path d="M122 54 H228 L166 156 H118 Z" fill="#FFFFFF" opacity="0.16"/>
+          <path d="M169 57 L175 51 L181 57 Z" fill="#FFFFFF"/>
+          <rect x="159" y="64" width="32" height="24" rx="4" fill="#F2C879" stroke="#C69546" stroke-width="1.4"/>
+          <path d="M159 72 H191 M159 80 H191 M169 64 V88 M181 64 V88" stroke="#B58338" stroke-width="1.2"/>
+          <!-- Soft pink hand holding card -->
+          <path d="M232 146 C244 156, 250 182, 244 210 C238 238, 224 256, 218 286 H156 C152 260, 146 238, 140 218 C134 198, 144 176, 156 168 L158 134 C160 116, 178 118, 180 136 L186 184 L208 202 C220 208, 232 204, 232 188 Z" fill="#F9CEC7"/>
         </g>
       </svg>
     `;
   },
 
-  /** 步驟 2/3：請取回鈔票插圖 */
+  /** 步驟 2/3：請取出鈔票插圖（比照附圖三疊藍鈔） */
   takeCashIllustration() {
     return `
-      <svg width="340" height="320" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Cash shutter frame -->
-        <rect x="76" y="88" width="212" height="148" rx="22" fill="#E2E8F0" stroke="#64748B" stroke-width="4"/>
-        <rect x="96" y="114" width="172" height="96" rx="12" fill="#0F172A"/>
-        <!-- Bouncing yellow up arrow -->
+      <svg width="340" height="300" viewBox="0 0 340 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Cash shutter bezel -->
+        <rect x="76" y="102" width="212" height="156" rx="18" fill="#E2E8F0"/>
+        <rect x="92" y="118" width="180" height="124" rx="10" fill="#64748B"/>
+        <!-- Yellow bouncing upward arrow -->
         <g class="svg-bounce-up">
-          <path d="M44 206 L44 128" stroke="#FACC15" stroke-width="18" stroke-linecap="round"/>
-          <path d="M20 148 L44 116 L68 148" fill="#FACC15"/>
+          <path d="M46 188 L46 130" stroke="#F5C84B" stroke-width="24" stroke-linecap="round"/>
+          <path d="M20 146 L46 112 L72 146 Z" fill="#F5C84B"/>
         </g>
-        <!-- Stack of NT$1000 blue notes -->
+        <!-- 3 stacked light-blue $ bills + hand -->
         <g class="svg-eject-cash">
-          <rect x="116" y="122" width="132" height="72" rx="6" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2.5"/>
-          <rect x="112" y="96" width="136" height="76" rx="6" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2.5"/>
-          <rect x="124" y="106" width="112" height="56" rx="4" fill="#BFDBFE"/>
-          <text x="180" y="142" text-anchor="middle" font-size="26" font-weight="900" fill="#1E3A8A">NT$</text>
-          <text x="136" y="122" font-size="11" font-weight="800" fill="#1E3A8A">1000</text>
-          <!-- Hand pulling cash upward -->
-          <path d="M206 118 C206 88, 224 72, 248 76 C268 78, 286 96, 306 118 L314 170 C286 168, 260 156, 244 142 C226 146, 206 138, 206 118 Z" fill="#FAD6B0" stroke="#D99B6F" stroke-width="3"/>
-          <path d="M214 108 H242 M212 122 H240" stroke="#D99B6F" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="122" y="76" width="128" height="60" rx="2" fill="#BFE0F9"/>
+          <rect x="148" y="76" width="7" height="60" fill="#9AC7EC" opacity="0.7"/>
+          <text x="218" y="120" text-anchor="middle" font-size="34" font-weight="900" fill="#1D4ED8">$</text>
+
+          <rect x="114" y="110" width="144" height="68" rx="2" fill="#BFE0F9"/>
+          <rect x="142" y="110" width="8" height="68" fill="#9AC7EC" opacity="0.7"/>
+          <text x="220" y="160" text-anchor="middle" font-size="40" font-weight="900" fill="#1D4ED8">$</text>
+
+          <rect x="108" y="148" width="156" height="82" rx="2" fill="#BFE0F9"/>
+          <rect x="138" y="148" width="9" height="82" fill="#9AC7EC" opacity="0.7"/>
+          <rect x="108" y="218" width="156" height="12" fill="#A5CEF2" opacity="0.6"/>
+          <text x="222" y="206" text-anchor="middle" font-size="48" font-weight="900" fill="#1D4ED8">$</text>
+
+          <!-- Hand gripping top bill -->
+          <path d="M324 148 L272 152 C254 152, 232 146, 224 134 C216 122, 200 120, 186 112 C180 100, 198 86, 222 86 C236 74, 266 72, 290 88 L324 90 Z" fill="#F9CEC7"/>
         </g>
-        <!-- Sparkle stars -->
-        <path d="M104 64 L108 74 L118 78 L108 82 L104 92 L100 82 L90 78 L100 74 Z" fill="#FDE047"/>
       </svg>
     `;
   },
 
-  /** 步驟 3/3：請取回交易明細表插圖 */
+  /** 步驟 3/3：請取出交易明細插圖（比照附圖） */
   takeReceiptIllustration() {
     return `
-      <svg width="310" height="320" viewBox="0 0 310 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Receipt dispenser slot -->
-        <rect x="86" y="34" width="168" height="44" rx="14" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
-        <rect x="104" y="50" width="132" height="12" rx="6" fill="#0F172A"/>
-        <rect x="114" y="54" width="112" height="4" rx="2" fill="#22C55E" class="svg-pulse-glow"/>
-        <!-- Bouncing yellow down arrow -->
+      <svg width="310" height="310" viewBox="0 0 310 310" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Receipt slot bezel -->
+        <rect x="92" y="32" width="166" height="34" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="108" y="43" width="134" height="12" rx="6" fill="#475569"/>
+        <!-- Yellow bouncing downward arrow -->
         <g class="svg-bounce-down">
-          <path d="M56 96 L56 172" stroke="#FACC15" stroke-width="18" stroke-linecap="round"/>
-          <path d="M32 152 L56 184 L80 152" fill="#FACC15"/>
+          <path d="M56 126 L56 184" stroke="#F5C84B" stroke-width="24" stroke-linecap="round"/>
+          <path d="M30 168 L56 202 L82 168 Z" fill="#F5C84B"/>
         </g>
-        <!-- Thermal paper receipt -->
+        <!-- Clean white receipt + soft pink hand -->
         <g class="svg-eject-card">
-          <path d="M118 58 H222 V196 L210 188 L198 196 L186 188 L174 196 L162 188 L150 196 L138 188 L126 196 L118 188 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
-          <rect x="136" y="80" width="68" height="8" rx="4" fill="#16A34A"/>
-          <rect x="136" y="100" width="52" height="6" rx="3" fill="#94A3B8"/>
-          <rect x="136" y="116" width="64" height="6" rx="3" fill="#CBD5E1"/>
-          <rect x="136" y="132" width="44" height="6" rx="3" fill="#CBD5E1"/>
-          <rect x="136" y="148" width="58" height="6" rx="3" fill="#CBD5E1"/>
-          <!-- Hand holding receipt -->
-          <path d="M150 192 C142 172, 154 160, 168 166 L178 172 C182 154, 198 156, 200 172 C208 164, 222 170, 222 186 C230 184, 240 196, 236 220 C232 246, 220 280, 212 296 L154 296 C152 270, 146 242, 140 222 C134 206, 142 198, 150 192 Z" fill="#FAD6B0" stroke="#D99B6F" stroke-width="3"/>
+          <rect x="118" y="49" width="114" height="162" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <rect x="128" y="60" width="94" height="30" fill="#F1F5F9"/>
+          <rect x="128" y="102" width="22" height="5" fill="#94A3B8"/>
+          <rect x="128" y="112" width="94" height="4" fill="#E2E8F0"/>
+          <rect x="128" y="128" width="18" height="5" fill="#94A3B8"/>
+          <rect x="172" y="128" width="18" height="5" fill="#CBD5E1"/>
+          <rect x="128" y="138" width="94" height="4" fill="#E2E8F0"/>
+          <rect x="128" y="156" width="22" height="5" fill="#94A3B8"/>
+          <rect x="128" y="166" width="94" height="4" fill="#E2E8F0"/>
+          <!-- Soft pink hand holding receipt -->
+          <path d="M232 146 C244 156, 250 182, 244 210 C238 238, 224 256, 218 286 H156 C152 260, 146 238, 140 218 C134 198, 144 176, 156 168 L158 134 C160 116, 178 118, 180 136 L186 184 L208 202 C220 208, 232 204, 232 188 Z" fill="#F9CEC7"/>
         </g>
       </svg>
     `;
   },
 
-  /** 主選單 2×3 服務圖示 */
+  /** 金融卡首頁 2×3 服務圖示（比照附圖細線綠色圖示） */
   serviceIcon(type) {
-    const common = `width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+    const common = `width="56" height="52" viewBox="0 0 56 52" fill="none" stroke="rgba(217,249,157,0.72)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`;
     const icons = {
-      withdraw: `<svg ${common}><rect x="4" y="9" width="32" height="22" rx="4"/><circle cx="20" cy="20" r="5"/><path d="M9 15h1M30 25h1"/></svg>`,
-      deposit: `<svg ${common}><rect x="6" y="18" width="28" height="16" rx="3"/><path d="M20 4v14m-6-5l6 6 6-6"/><path d="M13 26h14"/></svg>`,
-      transfer: `<svg ${common}><path d="M6 14h24m-6-6l6 6-6 6"/><path d="M34 26H10m6-6l-6 6 6 6"/></svg>`,
-      balance: `<svg ${common}><rect x="6" y="7" width="28" height="26" rx="4"/><path d="M12 15h16M12 21h10M12 27h6"/><circle cx="27" cy="25" r="3"/></svg>`,
-      pin: `<svg ${common}><rect x="8" y="18" width="24" height="16" rx="3"/><path d="M13 18v-5a7 7 0 0 1 14 0v5"/><circle cx="20" cy="26" r="2"/></svg>`,
-      more: `<svg ${common}><circle cx="12" cy="12" r="4"/><circle cx="28" cy="12" r="4"/><circle cx="12" cy="28" r="4"/><circle cx="28" cy="28" r="4"/></svg>`,
+      withdraw: `<svg ${common}><rect x="6" y="18" width="40" height="24" rx="2"/><path d="M12 18 V12 H48 V36 H46"/><path d="M16 12 V7 H52 V30 H48"/><text x="26" y="36" text-anchor="middle" font-size="16" font-weight="800" fill="rgba(217,249,157,0.72)" stroke="none">$</text><line x1="12" y1="30" x2="15" y2="30"/><line x1="37" y1="30" x2="40" y2="30"/></svg>`,
+      deposit: `<svg ${common}><ellipse cx="29" cy="29" rx="17" ry="13"/><path d="M14 25 H8 V32 H13"/><path d="M18 40 V46 M38 40 V46"/><path d="M22 17 C22 11, 28 11, 29 16"/><circle cx="29" cy="11" r="4"/><circle cx="20" cy="27" r="1.4" fill="rgba(217,249,157,0.72)"/></svg>`,
+      transfer: `<svg ${common}><path d="M8 18 H46 M36 9 L46 18 L36 27"/><path d="M48 34 H10 M20 25 L10 34 L20 43"/></svg>`,
+      payment: `<svg ${common}><path d="M10 8 H38 V44 L33 40 L28 44 L24 40 L19 44 L14 40 L10 44 Z"/><line x1="16" y1="18" x2="31" y2="18"/><line x1="16" y1="26" x2="28" y2="26"/><line x1="16" y1="33" x2="24" y2="33"/><circle cx="40" cy="30" r="9" fill="#0d741a"/><text x="40" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="rgba(217,249,157,0.85)" stroke="none">$</text></svg>`,
+      settings: `<svg ${common}><line x1="8" y1="14" x2="48" y2="14"/><line x1="8" y1="26" x2="48" y2="26"/><line x1="8" y1="38" x2="48" y2="38"/><circle cx="34" cy="14" r="4" fill="#0d741a"/><circle cx="22" cy="26" r="4" fill="#0d741a"/><circle cx="36" cy="38" r="4" fill="#0d741a"/></svg>`,
+      more: `<svg ${common}><path d="M10 6 H34 V44 H10 Z"/><line x1="16" y1="16" x2="28" y2="16"/><line x1="16" y1="24" x2="26" y2="24"/><line x1="16" y1="32" x2="23" y2="32"/><circle cx="36" cy="34" r="8" fill="#0d741a"/><line x1="42" y1="40" x2="49" y2="47"/></svg>`,
     };
     return icons[type] || icons.more;
   },
