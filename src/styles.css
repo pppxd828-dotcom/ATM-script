@@ -1330,9 +1330,9 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   text-align: center;
-  padding-bottom: 12px;
+  padding-bottom: 6px;
 }
 
 .pin-display-bar {
@@ -1355,16 +1355,63 @@ input {
   border-color: #f59e0b;
 }
 
-.pin-display-bar.is-warning {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  animation: shakeX 0.35s ease;
+/* ==========================================================================
+   Unified Input Validation Error Pattern (Project Standard)
+   All input fields use: pink-red fill + coral-red border + orange bilingual
+   inline text directly beneath the field (no top alert banner box).
+   ========================================================================== */
+.pin-display-bar.is-field-error,
+.amount-box.is-field-error,
+.atm-input-field.is-field-error {
+  background: #fde4e6;
+  border-color: #f25c66;
+  box-shadow:
+    inset 0 2px 6px rgba(242, 92, 102, 0.12),
+    0 0 0 2px rgba(242, 92, 102, 0.25),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+  animation: shakeX 0.36s ease;
 }
 
-.pin-display-bar.is-error {
-  border-color: #ef4444;
-  background: #fef2f2;
-  animation: shakeX 0.4s ease;
+.pin-display-bar.is-field-error .pin-dot-placeholder {
+  color: transparent;
+}
+
+.amount-box.is-field-error .value {
+  color: #b91c1c;
+}
+
+.input-error-slot {
+  min-height: 48px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+}
+
+.input-error-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: fadeSlideDown 0.2s ease;
+}
+
+.input-error-zh {
+  color: #ffa726;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.input-error-en {
+  color: #ffb74d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
 }
 
 .pin-dot {
@@ -1384,17 +1431,17 @@ input {
 }
 
 .pin-instruction-main {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
   color: #ffffff;
   letter-spacing: 0.03em;
 }
 
 .pin-hint-text {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: rgba(236, 253, 245, 0.88);
-  margin-top: -8px;
+  margin-top: -6px;
 }
 
 .s03-keypad-wrap {
@@ -1780,7 +1827,7 @@ input {
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
-  margin-top: 14px;
+  margin-top: 6px;
 }
 
 .amt-chip {

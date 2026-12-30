@@ -34,6 +34,10 @@ ATM-script/
 python3 build_standalone.py
 ```
 
+## 介面規範
+
+- **輸入框檢核錯誤統一格式**：所有輸入欄位檢核錯誤皆採用「輸入框轉為淡紅底紅框（`#FDE4E6` / `#F25C66`）＋ 欄位正下方無外框橘色中英提示文字」，已套用至 `S03_PIN_ENTRY` 與 `S05B_WITHDRAW_AMOUNT`，並抽成共用樣式（`.is-field-error`、`.input-error-slot`、`.input-error-msg`）與渲染函式（`renderInlineFieldError()`），供後續所有輸入頁沿用。
+
 ## 後續可討論擴充項目
 
 - 真實銀行品牌識別、Logo 與正式語音編號／錄音檔串接

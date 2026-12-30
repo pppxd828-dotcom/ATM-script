@@ -1338,9 +1338,9 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   text-align: center;
-  padding-bottom: 12px;
+  padding-bottom: 6px;
 }
 
 .pin-display-bar {
@@ -1363,16 +1363,63 @@ input {
   border-color: #f59e0b;
 }
 
-.pin-display-bar.is-warning {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  animation: shakeX 0.35s ease;
+/* ==========================================================================
+   Unified Input Validation Error Pattern (Project Standard)
+   All input fields use: pink-red fill + coral-red border + orange bilingual
+   inline text directly beneath the field (no top alert banner box).
+   ========================================================================== */
+.pin-display-bar.is-field-error,
+.amount-box.is-field-error,
+.atm-input-field.is-field-error {
+  background: #fde4e6;
+  border-color: #f25c66;
+  box-shadow:
+    inset 0 2px 6px rgba(242, 92, 102, 0.12),
+    0 0 0 2px rgba(242, 92, 102, 0.25),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+  animation: shakeX 0.36s ease;
 }
 
-.pin-display-bar.is-error {
-  border-color: #ef4444;
-  background: #fef2f2;
-  animation: shakeX 0.4s ease;
+.pin-display-bar.is-field-error .pin-dot-placeholder {
+  color: transparent;
+}
+
+.amount-box.is-field-error .value {
+  color: #b91c1c;
+}
+
+.input-error-slot {
+  min-height: 48px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+}
+
+.input-error-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: fadeSlideDown 0.2s ease;
+}
+
+.input-error-zh {
+  color: #ffa726;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.input-error-en {
+  color: #ffb74d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
 }
 
 .pin-dot {
@@ -1392,17 +1439,17 @@ input {
 }
 
 .pin-instruction-main {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
   color: #ffffff;
   letter-spacing: 0.03em;
 }
 
 .pin-hint-text {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
   color: rgba(236, 253, 245, 0.88);
-  margin-top: -8px;
+  margin-top: -6px;
 }
 
 .s03-keypad-wrap {
@@ -1788,7 +1835,7 @@ input {
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
-  margin-top: 14px;
+  margin-top: 6px;
 }
 
 .amt-chip {
@@ -2735,6 +2782,17 @@ input {
  * 後續與廠商討論定案後，直接修改本檔即可同步更新所有畫面與說明框。
  */
 window.ATM_CONFIG = {
+  /** 專案共用介面規範（後續所有輸入欄位檢核錯誤皆沿用此格式） */
+  UI_CONVENTIONS: {
+    inputValidationError: {
+      inputFill: "#FDE4E6",
+      inputBorder: "#F25C66",
+      textColorZh: "#FFA726",
+      textColorEn: "#FFB74D",
+      rule: "所有輸入框檢核錯誤統一呈現：輸入框轉為淡紅底紅框（.is-field-error）並震動，錯誤訊息以無外框橘色中英文字直接顯示於欄位正下方（.input-error-slot / .input-error-msg）。",
+    },
+  },
+
   DEMO_DATA: {
     validPin: "123456", // 預設測試密碼（後續可調整）
     maxPinAttempts: 3,
@@ -2924,8 +2982,8 @@ window.ATM_CONFIG = {
           code: "E-PIN-01",
           trigger: { zh: "未滿 6 碼按下確認", en: "Confirm pressed with < 6 digits" },
           uiChange: {
-            zh: "密碼輸入框外框轉琥珀色並左右震動，下方出現黃底警告條（不扣除錯誤次數）。",
-            en: "PIN input box shakes with amber border and inline warning (does not consume attempts).",
+            zh: "密碼輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示錯誤（不扣除錯誤次數）。",
+            en: "PIN box turns soft pink-red with red border and shakes; orange bilingual text appears directly below the field.",
           },
           text: {
             zh: "請輸入 6-12 位數晶片金融卡密碼。",
@@ -2937,12 +2995,12 @@ window.ATM_CONFIG = {
           code: "E-PIN-02",
           trigger: { zh: "密碼錯誤（第 1～2 次）", en: "Incorrect PIN (Attempt 1–2)" },
           uiChange: {
-            zh: "輸入欄震動並自動清空，顯示紅色警示框與「剩餘可輸入次數」。",
-            en: "PIN box clears and shakes; red alert banner displays remaining attempts.",
+            zh: "密碼輸入框清空並轉為淡紅底紅框，欄位下方以橘色中英文字顯示錯誤與鎖卡提醒。",
+            en: "PIN box clears and turns soft pink-red with red border; orange bilingual error & card-block notice appears below the field.",
           },
           text: {
-            zh: "密碼輸入錯誤，請重新輸入。（剩餘 2 次機會）",
-            en: "Incorrect PIN. Please try again. (2 attempts remaining)",
+            zh: "密碼錯誤，請重新輸入，如連續3次輸入錯誤將鎖卡",
+            en: "PIN error, please try again. If you enter your PIN incorrectly 3 times in a row, the card will be blocked.",
           },
           severity: "error",
         },
@@ -3131,8 +3189,8 @@ window.ATM_CONFIG = {
           code: "E-AMT-01",
           trigger: { zh: "金額非 1,000 元倍數或為 0", en: "Amount not a multiple of 1,000" },
           uiChange: {
-            zh: "金額框轉琥珀色震動，限制提示文字轉為醒目黃底警告。",
-            en: "Amount box shakes with amber border and highlights denomination rule.",
+            zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示錯誤訊息。",
+            en: "Amount box turns soft pink-red with red border and shakes; orange bilingual error text appears below the field.",
           },
           text: {
             zh: "本機台僅提供千元鈔，請輸入 1,000 的整數倍金額。",
@@ -3144,8 +3202,8 @@ window.ATM_CONFIG = {
           code: "E-AMT-02",
           trigger: { zh: "超過單筆上限 NT$20,000", en: "Exceeds single limit (NT$20,000)" },
           uiChange: {
-            zh: "金額框轉紅框並顯示「單筆上限 NT$20,000」錯誤條。",
-            en: "Amount box turns red with single-transaction limit alert.",
+            zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示超過上限。",
+            en: "Amount box turns soft pink-red with red border and shakes; orange bilingual limit error appears below the field.",
           },
           text: {
             zh: "已超過本行單筆提款上限 NT$20,000，請重新輸入。",
@@ -3157,8 +3215,8 @@ window.ATM_CONFIG = {
           code: "E-AMT-03",
           trigger: { zh: "帳戶可用餘額不足", en: "Insufficient account balance" },
           uiChange: {
-            zh: "金額框轉紅框，提示餘額不足並引導修改金額或回主選單。",
-            en: "Amount box turns red and displays insufficient-balance alert.",
+            zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示餘額不足。",
+            en: "Amount box turns soft pink-red with red border and shakes; orange bilingual balance error appears below the field.",
           },
           text: {
             zh: "帳戶可用餘額不足，請重新輸入較小金額。",
@@ -4390,12 +4448,7 @@ window.ATM_ILLUSTRATIONS = {
       if (state.pinErrorAttempts >= CFG.DEMO_DATA.maxPinAttempts) {
         setError("E-PIN-03");
       } else {
-        const left = CFG.DEMO_DATA.maxPinAttempts - state.pinErrorAttempts;
-        const msg = zhEn(
-          `密碼輸入錯誤，請重新輸入。（剩餘 ${left} 次機會）`,
-          `Incorrect PIN. Please try again. (${left} attempt${left > 1 ? "s" : ""} remaining)`
-        );
-        setError("E-PIN-02", msg, "error");
+        setError("E-PIN-02");
       }
       return;
     }
@@ -4476,6 +4529,39 @@ window.ATM_ILLUSTRATIONS = {
         <span>${icon}</span>
         <span class="atm-alert-code">${spec.code}</span>
         <span style="flex:1;">${text}</span>
+      </div>
+    `;
+  }
+
+  /**
+   * 專案共用：輸入框檢核錯誤提示（欄位正下方無外框橘色中英文字）
+   * 後續所有輸入欄位檢核錯誤統一搭配 `.is-field-error` 使用此函式。
+   */
+  function renderInlineFieldError(allowedCodes = null) {
+    const spec = activeErrorSpec();
+    if (!spec || spec.code === "E-PIN-03") return "";
+    if (Array.isArray(allowedCodes) && !allowedCodes.includes(spec.code)) return "";
+
+    const primaryZh = state.activeErrorTextOverride
+      ? state.activeErrorTextOverride
+      : (spec.text && spec.text.zh) || t(spec.text);
+    const secondaryEn = state.activeErrorTextOverride
+      ? ""
+      : (spec.text && spec.text.en) || "";
+
+    if (state.lang === "en" && secondaryEn) {
+      return `
+        <div class="input-error-msg" role="alert">
+          <div class="input-error-zh">${secondaryEn}</div>
+          <div class="input-error-en">${primaryZh}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="input-error-msg" role="alert">
+        <div class="input-error-zh">${primaryZh}</div>
+        ${secondaryEn ? `<div class="input-error-en">${secondaryEn}</div>` : ""}
       </div>
     `;
   }
@@ -4678,18 +4764,18 @@ window.ATM_ILLUSTRATIONS = {
     if (id === "S03_PIN_ENTRY") {
       const scr = currentScreen();
       const notice = state.enableFaceCheck ? scr.pinNotices.withFace : scr.pinNotices.withoutFace;
+      const isFieldError = err && (err.code === "E-PIN-01" || err.code === "E-PIN-02");
       const dotsHtml =
         state.pinInput.length > 0
           ? Array.from({ length: state.pinInput.length }, () => `<span class="pin-dot"></span>`).join("")
+          : isFieldError
+          ? ""
           : `<span class="pin-dot-placeholder">${zhEn("● 請輸入密碼", "● Enter PIN")}</span>`;
-      const pinBoxClass =
-        err && err.code === "E-PIN-01"
-          ? "is-warning"
-          : err && (err.code === "E-PIN-02" || err.code === "E-PIN-03")
-          ? "is-error"
-          : state.enableFaceCheck
-          ? "is-face-mode"
-          : "";
+      const pinBoxClass = isFieldError
+        ? "is-field-error"
+        : state.enableFaceCheck
+        ? "is-face-mode"
+        : "";
       return `
         <div class="s03-screen">
           <div class="s03-top-meta">
@@ -4714,12 +4800,14 @@ window.ATM_ILLUSTRATIONS = {
               <h1>${zhEn("請輸入晶片金融卡密碼", "Please Enter the PIN of Your Card")}</h1>
               <p>${zhEn("Please Enter the PIN of Your Card", "請輸入晶片金融卡密碼")}</p>
             </div>
-            ${renderActiveErrorBanner()}
             <div class="pin-layout">
               <div class="pin-left">
                 ${ILL.handCoverKeypad()}
                 <div class="pin-display-bar ${pinBoxClass}" aria-label="PIN display">
                   ${dotsHtml}
+                </div>
+                <div class="input-error-slot">
+                  ${renderInlineFieldError(["E-PIN-01", "E-PIN-02"])}
                 </div>
                 <div class="pin-instruction-main">
                   ${zhEn("輸入6-12位數字，輸入完畢請按「確認」鍵", "Enter 6–12 digits and press Confirm")}
@@ -4813,12 +4901,8 @@ window.ATM_ILLUSTRATIONS = {
     }
 
     if (id === "S05B_WITHDRAW_AMOUNT") {
-      const boxCls =
-        err && err.code === "E-AMT-01"
-          ? "is-warning"
-          : err && (err.code === "E-AMT-02" || err.code === "E-AMT-03")
-          ? "is-error"
-          : "";
+      const isFieldError = err && ["E-AMT-01", "E-AMT-02", "E-AMT-03"].includes(err.code);
+      const boxCls = isFieldError ? "is-field-error" : "";
       const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "0";
       return `
         ${renderTopBar()}
@@ -4826,12 +4910,14 @@ window.ATM_ILLUSTRATIONS = {
           <h1>${zhEn("請輸入提款金額", "Enter Withdrawal Amount")}</h1>
           <p>${zhEn("限千元鈔，輸入完畢請按「確認」鍵", "NT$1,000 notes only. Press Confirm when done.")}</p>
         </div>
-        ${renderActiveErrorBanner()}
         <div class="amount-layout">
           <div style="display:flex;flex-direction:column;align-items:center;">
             <div class="amount-box ${boxCls}">
               <span class="currency">NT$</span>
               <span class="value">${displayVal}</span>
+            </div>
+            <div class="input-error-slot">
+              ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
             </div>
             <div class="amount-chips">
               ${[1000, 3000, 5000, 10000, 20000]

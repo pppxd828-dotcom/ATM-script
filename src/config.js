@@ -5,6 +5,17 @@
  * 後續與廠商討論定案後，直接修改本檔即可同步更新所有畫面與說明框。
  */
 window.ATM_CONFIG = {
+  /** 專案共用介面規範（後續所有輸入欄位檢核錯誤皆沿用此格式） */
+  UI_CONVENTIONS: {
+    inputValidationError: {
+      inputFill: "#FDE4E6",
+      inputBorder: "#F25C66",
+      textColorZh: "#FFA726",
+      textColorEn: "#FFB74D",
+      rule: "所有輸入框檢核錯誤統一呈現：輸入框轉為淡紅底紅框（.is-field-error）並震動，錯誤訊息以無外框橘色中英文字直接顯示於欄位正下方（.input-error-slot / .input-error-msg）。",
+    },
+  },
+
   DEMO_DATA: {
     validPin: "123456", // 預設測試密碼（後續可調整）
     maxPinAttempts: 3,
@@ -194,8 +205,8 @@ window.ATM_CONFIG = {
           code: "E-PIN-01",
           trigger: { zh: "未滿 6 碼按下確認", en: "Confirm pressed with < 6 digits" },
           uiChange: {
-            zh: "密碼輸入框外框轉琥珀色並左右震動，下方出現黃底警告條（不扣除錯誤次數）。",
-            en: "PIN input box shakes with amber border and inline warning (does not consume attempts).",
+            zh: "密碼輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示錯誤（不扣除錯誤次數）。",
+            en: "PIN box turns soft pink-red with red border and shakes; orange bilingual text appears directly below the field.",
           },
           text: {
             zh: "請輸入 6-12 位數晶片金融卡密碼。",
@@ -207,12 +218,12 @@ window.ATM_CONFIG = {
           code: "E-PIN-02",
           trigger: { zh: "密碼錯誤（第 1～2 次）", en: "Incorrect PIN (Attempt 1–2)" },
           uiChange: {
-            zh: "輸入欄震動並自動清空，顯示紅色警示框與「剩餘可輸入次數」。",
-            en: "PIN box clears and shakes; red alert banner displays remaining attempts.",
+            zh: "密碼輸入框清空並轉為淡紅底紅框，欄位下方以橘色中英文字顯示錯誤與鎖卡提醒。",
+            en: "PIN box clears and turns soft pink-red with red border; orange bilingual error & card-block notice appears below the field.",
           },
           text: {
-            zh: "密碼輸入錯誤，請重新輸入。（剩餘 2 次機會）",
-            en: "Incorrect PIN. Please try again. (2 attempts remaining)",
+            zh: "密碼錯誤，請重新輸入，如連續3次輸入錯誤將鎖卡",
+            en: "PIN error, please try again. If you enter your PIN incorrectly 3 times in a row, the card will be blocked.",
           },
           severity: "error",
         },
@@ -401,8 +412,8 @@ window.ATM_CONFIG = {
           code: "E-AMT-01",
           trigger: { zh: "金額非 1,000 元倍數或為 0", en: "Amount not a multiple of 1,000" },
           uiChange: {
-            zh: "金額框轉琥珀色震動，限制提示文字轉為醒目黃底警告。",
-            en: "Amount box shakes with amber border and highlights denomination rule.",
+            zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示錯誤訊息。",
+            en: "Amount box turns soft pink-red with red border and shakes; orange bilingual error text appears below the field.",
           },
           text: {
             zh: "本機台僅提供千元鈔，請輸入 1,000 的整數倍金額。",
@@ -414,8 +425,8 @@ window.ATM_CONFIG = {
           code: "E-AMT-02",
           trigger: { zh: "超過單筆上限 NT$20,000", en: "Exceeds single limit (NT$20,000)" },
           uiChange: {
-            zh: "金額框轉紅框並顯示「單筆上限 NT$20,000」錯誤條。",
-            en: "Amount box turns red with single-transaction limit alert.",
+            zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示超過上限。",
+            en: "Amount box turns soft pink-red with red border and shakes; orange bilingual limit error appears below the field.",
           },
           text: {
             zh: "已超過本行單筆提款上限 NT$20,000，請重新輸入。",
@@ -427,8 +438,8 @@ window.ATM_CONFIG = {
           code: "E-AMT-03",
           trigger: { zh: "帳戶可用餘額不足", en: "Insufficient account balance" },
           uiChange: {
-            zh: "金額框轉紅框，提示餘額不足並引導修改金額或回主選單。",
-            en: "Amount box turns red and displays insufficient-balance alert.",
+            zh: "金額輸入框轉為淡紅底紅框並左右震動，欄位下方以橘色中英文字提示餘額不足。",
+            en: "Amount box turns soft pink-red with red border and shakes; orange bilingual balance error appears below the field.",
           },
           text: {
             zh: "帳戶可用餘額不足，請重新輸入較小金額。",

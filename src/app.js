@@ -272,12 +272,7 @@
       if (state.pinErrorAttempts >= CFG.DEMO_DATA.maxPinAttempts) {
         setError("E-PIN-03");
       } else {
-        const left = CFG.DEMO_DATA.maxPinAttempts - state.pinErrorAttempts;
-        const msg = zhEn(
-          `密碼輸入錯誤，請重新輸入。（剩餘 ${left} 次機會）`,
-          `Incorrect PIN. Please try again. (${left} attempt${left > 1 ? "s" : ""} remaining)`
-        );
-        setError("E-PIN-02", msg, "error");
+        setError("E-PIN-02");
       }
       return;
     }
@@ -358,6 +353,39 @@
         <span>${icon}</span>
         <span class="atm-alert-code">${spec.code}</span>
         <span style="flex:1;">${text}</span>
+      </div>
+    `;
+  }
+
+  /**
+   * 專案共用：輸入框檢核錯誤提示（欄位正下方無外框橘色中英文字）
+   * 後續所有輸入欄位檢核錯誤統一搭配 `.is-field-error` 使用此函式。
+   */
+  function renderInlineFieldError(allowedCodes = null) {
+    const spec = activeErrorSpec();
+    if (!spec || spec.code === "E-PIN-03") return "";
+    if (Array.isArray(allowedCodes) && !allowedCodes.includes(spec.code)) return "";
+
+    const primaryZh = state.activeErrorTextOverride
+      ? state.activeErrorTextOverride
+      : (spec.text && spec.text.zh) || t(spec.text);
+    const secondaryEn = state.activeErrorTextOverride
+      ? ""
+      : (spec.text && spec.text.en) || "";
+
+    if (state.lang === "en" && secondaryEn) {
+      return `
+        <div class="input-error-msg" role="alert">
+          <div class="input-error-zh">${secondaryEn}</div>
+          <div class="input-error-en">${primaryZh}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="input-error-msg" role="alert">
+        <div class="input-error-zh">${primaryZh}</div>
+        ${secondaryEn ? `<div class="input-error-en">${secondaryEn}</div>` : ""}
       </div>
     `;
   }
@@ -560,18 +588,18 @@
     if (id === "S03_PIN_ENTRY") {
       const scr = currentScreen();
       const notice = state.enableFaceCheck ? scr.pinNotices.withFace : scr.pinNotices.withoutFace;
+      const isFieldError = err && (err.code === "E-PIN-01" || err.code === "E-PIN-02");
       const dotsHtml =
         state.pinInput.length > 0
           ? Array.from({ length: state.pinInput.length }, () => `<span class="pin-dot"></span>`).join("")
+          : isFieldError
+          ? ""
           : `<span class="pin-dot-placeholder">${zhEn("● 請輸入密碼", "● Enter PIN")}</span>`;
-      const pinBoxClass =
-        err && err.code === "E-PIN-01"
-          ? "is-warning"
-          : err && (err.code === "E-PIN-02" || err.code === "E-PIN-03")
-          ? "is-error"
-          : state.enableFaceCheck
-          ? "is-face-mode"
-          : "";
+      const pinBoxClass = isFieldError
+        ? "is-field-error"
+        : state.enableFaceCheck
+        ? "is-face-mode"
+        : "";
       return `
         <div class="s03-screen">
           <div class="s03-top-meta">
@@ -596,12 +624,14 @@
               <h1>${zhEn("請輸入晶片金融卡密碼", "Please Enter the PIN of Your Card")}</h1>
               <p>${zhEn("Please Enter the PIN of Your Card", "請輸入晶片金融卡密碼")}</p>
             </div>
-            ${renderActiveErrorBanner()}
             <div class="pin-layout">
               <div class="pin-left">
                 ${ILL.handCoverKeypad()}
                 <div class="pin-display-bar ${pinBoxClass}" aria-label="PIN display">
                   ${dotsHtml}
+                </div>
+                <div class="input-error-slot">
+                  ${renderInlineFieldError(["E-PIN-01", "E-PIN-02"])}
                 </div>
                 <div class="pin-instruction-main">
                   ${zhEn("輸入6-12位數字，輸入完畢請按「確認」鍵", "Enter 6–12 digits and press Confirm")}
@@ -695,12 +725,8 @@
     }
 
     if (id === "S05B_WITHDRAW_AMOUNT") {
-      const boxCls =
-        err && err.code === "E-AMT-01"
-          ? "is-warning"
-          : err && (err.code === "E-AMT-02" || err.code === "E-AMT-03")
-          ? "is-error"
-          : "";
+      const isFieldError = err && ["E-AMT-01", "E-AMT-02", "E-AMT-03"].includes(err.code);
+      const boxCls = isFieldError ? "is-field-error" : "";
       const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "0";
       return `
         ${renderTopBar()}
@@ -708,12 +734,14 @@
           <h1>${zhEn("請輸入提款金額", "Enter Withdrawal Amount")}</h1>
           <p>${zhEn("限千元鈔，輸入完畢請按「確認」鍵", "NT$1,000 notes only. Press Confirm when done.")}</p>
         </div>
-        ${renderActiveErrorBanner()}
         <div class="amount-layout">
           <div style="display:flex;flex-direction:column;align-items:center;">
             <div class="amount-box ${boxCls}">
               <span class="currency">NT$</span>
               <span class="value">${displayVal}</span>
+            </div>
+            <div class="input-error-slot">
+              ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
             </div>
             <div class="amount-chips">
               ${[1000, 3000, 5000, 10000, 20000]
