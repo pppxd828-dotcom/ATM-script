@@ -1043,8 +1043,8 @@ window.ATM_CONFIG = {
         en: "No timeout popup; waits 10s, then displays orange 30s card-retention countdown.",
       },
       systemNote: {
-        zh: "左側 3 步驟導引高亮 ①；右側卡片退卡插畫點擊即可模擬取回卡片。等待 10 秒後自動跳出橘字 30 秒回收倒數。",
-        en: "Step 1 highlighted; click card illustration to simulate pickup. 30s retention countdown appears after 10s wait.",
+        zh: "依交易與是否列印明細動態顯示步驟（若選「不列印明細表」僅顯示 ① 取卡、② 取鈔兩步驟）；點擊左側高亮步驟文字或右側插畫，皆可模擬取回卡片並進入下一步。等待 10 秒後自動跳出橘字 30 秒回收倒數。",
+        en: "Dynamically shows only required steps (shows 2 steps—Card & Notes—when 'No Receipt' is selected). Click either the highlighted step on the left or the illustration on the right to advance. 30s retention countdown appears after 10s wait.",
       },
       errorSpecs: [
         {
@@ -1177,8 +1177,8 @@ window.ATM_CONFIG = {
         en: "No timeout popup; waits 10s, then displays orange 30s note-retention countdown.",
       },
       systemNote: {
-        zh: "左側 3 步驟導引高亮 ②；右側取鈔插畫點擊即可模擬取回鈔票。等待 10 秒後自動跳出橘字 30 秒回收倒數。",
-        en: "Step 2 highlighted; click notes illustration to simulate pickup. 30s retention countdown appears after 10s wait.",
+        zh: "依交易與是否列印明細動態顯示步驟（若選「不列印明細表」僅顯示 ① 取卡、② 取鈔兩步驟）；點擊左側高亮步驟文字或右側插畫，皆可模擬取回鈔票並進入下一步。等待 10 秒後自動跳出橘字 30 秒回收倒數。",
+        en: "Dynamically shows only required steps (2 steps when 'No Receipt' is selected). Click either the highlighted step on the left or the illustration on the right to advance. 30s retention countdown appears after 10s wait.",
       },
       errorSpecs: [
         {

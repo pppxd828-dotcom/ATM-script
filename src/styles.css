@@ -3484,16 +3484,29 @@ input {
   gap: 54px;
 }
 
+.collect-ref-steps.is-two-steps {
+  gap: 72px;
+}
+
 .collect-ref-item {
   display: flex;
   align-items: flex-start;
   gap: 16px;
   opacity: 0.42;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, background 0.14s ease, transform 0.12s ease;
 }
 
 .collect-ref-item.is-active {
   opacity: 1;
+  cursor: pointer;
+  padding: 12px 16px;
+  margin: -12px -16px;
+  border-radius: 14px;
+}
+
+.collect-ref-item.is-active:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateX(3px);
 }
 
 .collect-ref-item.is-skipped {

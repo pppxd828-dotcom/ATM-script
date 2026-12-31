@@ -525,8 +525,12 @@
       state.wantsReceipt = true;
     }
     if (screenId === "S05B_WITHDRAW_AMOUNT") {
+      state.transactionType = "withdrawal";
       state.amountInput = "";
       state.voiceEventNote = zhEn("初次進入輸入頁：欄位清空、Focus 停於欄位 1、播報標題語音", "Initial entry: cleared, Focus on Field 1, title voice played");
+    }
+    if (screenId === "S05D_CHANGE_NOTES" || screenId === "S07_COUNTING_CASH") {
+      state.transactionType = "withdrawal";
     }
     if (screenId === "S05E_TRANSFER_INPUT") {
       if (opts.fromLookupSelect) {
@@ -1949,13 +1953,49 @@
     }
 
     if (id === "S09_TAKE_CARD" || id === "S10_TAKE_CASH" || id === "S11_TAKE_RECEIPT") {
-      const needCard = !state.continueAfterCollect;
-      const needCash = state.transactionType === "withdrawal";
-      const needReceipt = state.transactionType !== "exit" && state.wantsReceipt;
+      const needCard = !state.continueAfterCollect || id === "S09_TAKE_CARD";
+      const needCash = state.transactionType === "withdrawal" || id === "S10_TAKE_CASH";
+      const needReceipt =
+        (state.transactionType !== "exit" && state.wantsReceipt) || id === "S11_TAKE_RECEIPT";
 
-      const s1Class = !needCard ? "is-skipped" : id === "S09_TAKE_CARD" ? "is-active" : "";
-      const s2Class = !needCash ? "is-skipped" : id === "S10_TAKE_CASH" ? "is-active" : "";
-      const s3Class = !needReceipt ? "is-skipped" : id === "S11_TAKE_RECEIPT" ? "is-active" : "";
+      const showCardCd = id === "S09_TAKE_CARD" && state.collectPhase === "countdown";
+      const showCashCd = id === "S10_TAKE_CASH" && state.collectPhase === "countdown";
+
+      const steps = [];
+      if (needCard) {
+        steps.push({
+          id: "S09_TAKE_CARD",
+          title: zhEn("請取出卡片", "Please Take Your Card"),
+          sub: state.lang === "zh" ? "Please Take Your Card" : "請取出卡片",
+          countdownHtml: showCardCd
+            ? `<div class="collect-ref-countdown" id="collect-cd-box">
+                <div class="cd-zh">${zhEn("機器將在", "Please take back in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收卡片", "sec")}</div>
+                <div class="cd-en" id="collect-cd-en">Please take your card back in ${state.collectCountdownSec} seconds.</div>
+              </div>`
+            : "",
+        });
+      }
+      if (needCash) {
+        steps.push({
+          id: "S10_TAKE_CASH",
+          title: zhEn("請取出鈔票", "Please Take Your Notes"),
+          sub: state.lang === "zh" ? "Please Take Your Notes" : "請取出鈔票",
+          countdownHtml: showCashCd
+            ? `<div class="collect-ref-countdown" id="collect-cd-box">
+                <div class="cd-zh">${zhEn("機器將在", "Please take notes in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收鈔票", "sec")}</div>
+                <div class="cd-en" id="collect-cd-en">Please take the notes in ${state.collectCountdownSec} seconds.</div>
+              </div>`
+            : "",
+        });
+      }
+      if (needReceipt) {
+        steps.push({
+          id: "S11_TAKE_RECEIPT",
+          title: zhEn("請取出交易明細", "Please Take Your Receipt"),
+          sub: state.lang === "zh" ? "Please Take Your Receipt" : "請取出交易明細",
+          countdownHtml: "",
+        });
+      }
 
       const rightSvg =
         id === "S09_TAKE_CARD"
@@ -1966,59 +2006,36 @@
 
       const hintTxt =
         id === "S09_TAKE_CARD"
-          ? zhEn("點擊插圖模擬：取出卡片", "Click illustration to take card")
+          ? zhEn("點擊步驟或插圖模擬：取出卡片", "Click step or illustration to take card")
           : id === "S10_TAKE_CASH"
-          ? zhEn("點擊插圖模擬：取出鈔票", "Click illustration to take notes")
-          : zhEn("點擊插圖模擬：取出明細", "Click illustration to take receipt");
+          ? zhEn("點擊步驟或插圖模擬：取出鈔票", "Click step or illustration to take notes")
+          : zhEn("點擊步驟或插圖模擬：取出明細", "Click step or illustration to take receipt");
 
-      const showCardCd = id === "S09_TAKE_CARD" && state.collectPhase === "countdown";
-      const showCashCd = id === "S10_TAKE_CASH" && state.collectPhase === "countdown";
+      const stepsHtml = steps
+        .map((step, idx) => {
+          const isActive = step.id === id;
+          return `
+            <div class="collect-ref-item ${isActive ? "is-active" : ""}" ${
+              isActive ? 'data-action="collect-next" role="button" tabindex="0"' : ""
+            }>
+              <div class="collect-ref-num">${idx + 1}</div>
+              <div class="collect-ref-text">
+                <h3>${step.title}</h3>
+                <div class="sub">${step.sub}</div>
+                ${step.countdownHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
 
       return `
         <div class="ref-screen">
           <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
           <div class="ref-frame is-tall">
             <div class="collect-ref-grid">
-              <div class="collect-ref-steps">
-                <div class="collect-ref-item ${s1Class}">
-                  <div class="collect-ref-num">1</div>
-                  <div class="collect-ref-text">
-                    <h3>${zhEn("請取出卡片", "Please Take Your Card")}</h3>
-                    <div class="sub">${state.lang === "zh" ? "Please Take Your Card" : "請取出卡片"}</div>
-                    ${
-                      showCardCd
-                        ? `<div class="collect-ref-countdown" id="collect-cd-box">
-                            <div class="cd-zh">${zhEn("機器將在", "Please take back in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收卡片", "sec")}</div>
-                            <div class="cd-en" id="collect-cd-en">Please take your card back in ${state.collectCountdownSec} seconds.</div>
-                          </div>`
-                        : ""
-                    }
-                  </div>
-                </div>
-
-                <div class="collect-ref-item ${s2Class}">
-                  <div class="collect-ref-num">2</div>
-                  <div class="collect-ref-text">
-                    <h3>${zhEn("請取出鈔票", "Please Take Your Notes")}</h3>
-                    <div class="sub">${state.lang === "zh" ? "Please Take Your Notes" : "請取出鈔票"}</div>
-                    ${
-                      showCashCd
-                        ? `<div class="collect-ref-countdown" id="collect-cd-box">
-                            <div class="cd-zh">${zhEn("機器將在", "Please take notes in")} <span class="cd-num" id="collect-cd-num">${state.collectCountdownSec}</span> ${zhEn("秒後回收鈔票", "sec")}</div>
-                            <div class="cd-en" id="collect-cd-en">Please take the notes in ${state.collectCountdownSec} seconds.</div>
-                          </div>`
-                        : ""
-                    }
-                  </div>
-                </div>
-
-                <div class="collect-ref-item ${s3Class}">
-                  <div class="collect-ref-num">3</div>
-                  <div class="collect-ref-text">
-                    <h3>${zhEn("請取出交易明細", "Please Take Your Receipt")}</h3>
-                    <div class="sub">${state.lang === "zh" ? "Please Take Your Receipt" : "請取出交易明細"}</div>
-                  </div>
-                </div>
+              <div class="collect-ref-steps ${steps.length === 2 ? "is-two-steps" : ""}">
+                ${stepsHtml}
               </div>
 
               <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
@@ -3756,6 +3773,36 @@
       } else if (e.key === "9") {
         state.continueAfterCollect = false;
         goToScreen("S09_TAKE_CARD");
+      }
+    } else if (
+      (curr === "S09_TAKE_CARD" ||
+        curr === "S10_TAKE_CASH" ||
+        curr === "S11_TAKE_RECEIPT" ||
+        curr === "S09D_RETAIN_RECEIPT") &&
+      e.key === "Enter"
+    ) {
+      e.preventDefault();
+      if (curr === "S09_TAKE_CARD") {
+        if (state.transactionType === "withdrawal") {
+          goToScreen("S10_TAKE_CASH");
+        } else if (
+          (state.transactionType === "balance" || state.transactionType === "transfer") &&
+          state.wantsReceipt
+        ) {
+          goToScreen("S11_TAKE_RECEIPT");
+        } else {
+          goToScreen("S12_THANK_YOU");
+        }
+      } else if (curr === "S10_TAKE_CASH") {
+        if (state.wantsReceipt) {
+          goToScreen("S11_TAKE_RECEIPT");
+        } else {
+          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+        }
+      } else if (curr === "S11_TAKE_RECEIPT") {
+        goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+      } else if (curr === "S09D_RETAIN_RECEIPT") {
+        goToScreen("S01_IDLE");
       }
     } else if (e.key === "ArrowRight") {
       stepRelative(1);
