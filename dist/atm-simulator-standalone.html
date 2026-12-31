@@ -3075,6 +3075,7 @@ input {
   color: #ffffff;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -3828,41 +3829,104 @@ input {
 
 .s05-quick-btn.is-mod-disabled,
 .s05-quick-btn:disabled {
-  opacity: 0.42;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
   cursor: not-allowed;
-  filter: grayscale(0.55);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
 }
 
 .s05-quick-btn.is-mod-disabled:hover,
 .s05-quick-btn:disabled:hover {
   transform: none;
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.s05-quick-btn.is-mod-disabled .s05-key-circle,
+.s05-quick-btn:disabled .s05-key-circle {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.s05-quick-btn.is-mod-disabled .s05-quick-amt,
+.s05-quick-btn:disabled .s05-quick-amt {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.ref-slanted-tab.is-mod-disabled,
+.ref-slanted-tab:disabled {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.36);
+  cursor: not-allowed;
+}
+
+.ref-slanted-tab.is-mod-disabled:hover,
+.ref-slanted-tab:disabled:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ref-slanted-tab.is-mod-disabled strong,
+.ref-slanted-tab:disabled strong {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.ref-slanted-tab.is-mod-disabled span,
+.ref-slanted-tab:disabled span {
+  color: rgba(255, 255, 255, 0.32);
+  opacity: 1;
 }
 
 .s05-tile.is-mod-disabled,
 .s05-tile:disabled {
-  opacity: 0.42;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+  filter: none;
   cursor: not-allowed;
-  filter: grayscale(0.55);
 }
 
 .s05-tile.is-mod-disabled:hover,
 .s05-tile:disabled:hover {
   transform: none;
-  border-color: rgba(255, 255, 255, 0.35);
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
 }
 
-.s05-mod-badge {
-  font-size: 12px;
-  font-weight: 800;
-  color: #fef2f2;
-  background: #dc2626;
-  border-radius: 999px;
-  padding: 2px 8px;
-  margin-left: 2px;
-  white-space: nowrap;
+.s05-tile.is-mod-disabled .s05-tile-num,
+.s05-tile:disabled .s05-tile-num,
+.s05-tile.is-mod-disabled .s05-tile-title,
+.s05-tile:disabled .s05-tile-title {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.s05-tile.is-mod-disabled .s05-tile-sub,
+.s05-tile:disabled .s05-tile-sub {
+  color: rgba(255, 255, 255, 0.32);
+  opacity: 1;
+}
+
+.s05-tile.is-mod-disabled .s05-tile-icon,
+.s05-tile:disabled .s05-tile-icon {
+  opacity: 0.32;
+}
+
+.s05-suspended-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 6px 16px 6px 14px;
+  border-radius: 0 12px 0 0;
+  background: rgba(20, 62, 22, 0.58);
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .s08-mod-warn {
@@ -4679,6 +4743,10 @@ window.ATM_CONFIG = {
       bankLookup: "查詢代號頁點選 [0 回上一頁] → 退回欄位 1 並播報標題語音；選取金融機構 → 代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
       passwordSetup: "設定密碼、使用者代號類輸入頁禁止退回上一個設定步驟。",
     },
+    suspendedButtonStyle: {
+      mainTiles: "主功能鍵（1 提款～6 其他服務及無卡交易 1／2）暫停使用時採半透明霧化停用底色，並於左下角顯示深綠底白字「暫停使用」（Unavailable）角標，隱藏右上角標籤（如「供換鈔」），不使用紅色「暫停」膠囊。",
+      compactButtons: "左側快速提款鍵（71～77）與左下角斜角頁籤（0 帳戶餘額/切換）暫停使用時僅採半透明霧化停用外觀，不顯示「暫停使用」文字角標。",
+    },
   },
 
   DEMO_DATA: {
@@ -5265,8 +5333,8 @@ window.ATM_CONFIG = {
         en: "Shows 10-second continuation prompt after 45s idle; ejects card if unanswered.",
       },
       systemNote: {
-        zh: "招呼語與語音依「明細故障 > 存提故障 > 節慶 > 預設招呼語」優先順序動態切換（選單1～5／選單34），可於右側「硬體模組狀態模擬」即時切換驗證。",
-        en: "Greeting and voice prompt dynamically follow priority: Receipt Fault > WD/Dep Fault > Festival > Default (選單1–5 / 選單34). Test combinations in the Spec Box module panel.",
+        zh: "招呼語與語音依「明細故障 > 存提故障 > 節慶 > 預設招呼語」優先順序動態切換（選單1～5／選單34）。暫停服務時，主功能鍵（1～6）採霧化底色並於左下角加註「暫停使用」角標（隱藏原標籤、不用紅底膠囊）；左側快速提款（71～77）與「0 帳戶餘額/切換」僅霧化停用不加文字角標。可於右側勾選「全部按鈕暫停預覽」檢視整頁停用效果。",
+        en: "Greeting and voice prompt follow priority: Receipt Fault > WD/Dep Fault > Festival > Default (選單1–5 / 選單34). When suspended, main tiles (1–6) use a frosted muted surface with a bottom-left dark-green 'Unavailable' corner badge (no red pill); quick-cash buttons (71–77) and the bottom-left '0 A/C Balance/Switch' tab show only the muted surface without the badge. Toggle 'Preview All Suspended' in the Spec Box to inspect all buttons.",
       },
       errorSpecs: [
         {
@@ -6876,6 +6944,7 @@ window.ATM_ILLUSTRATIONS = {
     cardContext: "passbook", // 'passbook' | 'giro' | 'interbank' | 'cardless'
     machineType: "deposit_withdraw", // 'deposit_withdraw' | 'withdraw_only'
     festivalMode: false,
+    previewAllSuspended: false,
     activeModulePreset: "all_ok",
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
@@ -7224,6 +7293,7 @@ window.ATM_ILLUSTRATIONS = {
     state.modules = { ...preset.modules };
     state.cardContext = preset.cardContext;
     state.activeModulePreset = preset.id;
+    state.previewAllSuspended = false;
     renderAll();
   }
 
@@ -7927,6 +7997,7 @@ window.ATM_ILLUSTRATIONS = {
       const wdFault = mv.wdFault;
       const depFault = mv.depFault;
       const onlyThousand = state.modules.withdrawModule === "no_100";
+      const allSusp = state.previewAllSuspended;
 
       const tiles = [
         {
@@ -7935,8 +8006,8 @@ window.ATM_ILLUSTRATIONS = {
           icon: "withdraw",
           zh: "提款",
           en: "Cash Withdrawal",
-          pill: wdFault ? zhEn("暫停", "Off") : onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
-          isFault: wdFault,
+          pill: wdFault || allSusp || onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
+          isFault: wdFault || allSusp,
         },
         ...(!isWithdrawOnly
           ? [
@@ -7946,8 +8017,8 @@ window.ATM_ILLUSTRATIONS = {
                 icon: "deposit",
                 zh: "存款",
                 en: "Cash Deposit",
-                pill: depFault ? zhEn("暫停", "Off") : "",
-                isFault: depFault,
+                pill: "",
+                isFault: depFault || allSusp,
               },
             ]
           : []),
@@ -8014,10 +8085,11 @@ window.ATM_ILLUSTRATIONS = {
                         <div class="s05-tile-head">
                           <span class="s05-tile-num">${item.num}</span>
                           <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
-                          ${item.pill ? `<span class="${item.isFault ? "s05-mod-badge" : "s05-tile-pill"}">${item.pill}</span>` : ""}
+                          ${!item.isFault && item.pill ? `<span class="s05-tile-pill">${item.pill}</span>` : ""}
                         </div>
                         <div class="s05-tile-sub">${state.lang === "zh" ? item.en : item.zh}</div>
                         <div class="s05-tile-icon">${ILL.serviceIcon(item.icon)}</div>
+                        ${item.isFault ? `<span class="s05-suspended-tag">${zhEn("暫停使用", "Unavailable")}</span>` : ""}
                       </button>`
                     )
                     .join("")}
@@ -8216,6 +8288,9 @@ window.ATM_ILLUSTRATIONS = {
       const wdFault = mv.wdFault;
       const depFault = mv.depFault;
       const onlyThousand = state.modules.withdrawModule === "no_100";
+      const allSusp = state.previewAllSuspended;
+      const quickDisabled = wdFault || allSusp;
+      const balDisabled = allSusp;
 
       const quickList = d.quickWithdrawOptions || [
         { key: "71", subKey: "1", amount: 1000 },
@@ -8227,7 +8302,7 @@ window.ATM_ILLUSTRATIONS = {
       const quickButtons = quickList
         .map(
           (item) => `
-          <button type="button" class="s05-quick-btn ${wdFault ? "is-mod-disabled" : ""} ${!wdFault && state.quickKeyPrefix === "7" ? "is-combo-hl" : ""} ${!wdFault && err && err.code === "E-AMT-03" && item.amount > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${item.amount}" data-key="${item.key}" ${wdFault ? "disabled" : ""}>
+          <button type="button" class="s05-quick-btn ${quickDisabled ? "is-mod-disabled" : ""} ${!quickDisabled && state.quickKeyPrefix === "7" ? "is-combo-hl" : ""} ${!quickDisabled && err && err.code === "E-AMT-03" && item.amount > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${item.amount}" data-key="${item.key}" ${quickDisabled ? "disabled" : ""}>
             <span class="s05-key-circle">${item.key}</span>
             <span class="s05-quick-amt">${fmtMoney(item.amount)}</span>
           </button>`
@@ -8241,8 +8316,8 @@ window.ATM_ILLUSTRATIONS = {
           icon: "withdraw",
           zh: "提款",
           en: "Cash Withdrawal",
-          pill: wdFault ? zhEn("暫停", "Off") : onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
-          isFault: wdFault,
+          pill: wdFault || allSusp || onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
+          isFault: wdFault || allSusp,
           isWide: state.machineType === "withdraw_only",
         },
         ...(state.machineType === "deposit_withdraw"
@@ -8253,15 +8328,15 @@ window.ATM_ILLUSTRATIONS = {
                 icon: "deposit",
                 zh: "存款",
                 en: "Cash Deposit",
-                pill: depFault ? zhEn("暫停", "Off") : "",
-                isFault: depFault,
+                pill: "",
+                isFault: depFault || allSusp,
               },
             ]
           : []),
-        { num: "3", key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer" },
-        { num: "4", key: "payment", icon: "payment", zh: "繳費稅", en: "Payment" },
-        { num: "5", key: "settings", icon: "settings", zh: "設定", en: "Settings" },
-        { num: "6", key: "more", icon: "more", zh: "其他服務", en: "Other Services" },
+        { num: "3", key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer", pill: "", isFault: allSusp },
+        { num: "4", key: "payment", icon: "payment", zh: "繳費稅", en: "Payment", pill: "", isFault: allSusp },
+        { num: "5", key: "settings", icon: "settings", zh: "設定", en: "Settings", pill: "", isFault: allSusp },
+        { num: "6", key: "more", icon: "more", zh: "其他服務", en: "Other Services", pill: "", isFault: allSusp },
       ];
 
       const alertHtml = renderActiveErrorBanner();
@@ -8286,7 +8361,7 @@ window.ATM_ILLUSTRATIONS = {
             <span class="s01-machine-id">${d.atmId}</span>
           </div>
 
-          ${!wdFault && state.quickKeyPrefix === "7" ? `<div class="s05-combo-pill">⌨ ${zhEn("已按 7 → 請再按 1 / 3 / 5 / 6 / 7 快速提款", "Pressed 7 → Press 1/3/5/6/7")}</div>` : ""}
+          ${!quickDisabled && state.quickKeyPrefix === "7" ? `<div class="s05-combo-pill">⌨ ${zhEn("已按 7 → 請再按 1 / 3 / 5 / 6 / 7 快速提款", "Pressed 7 → Press 1/3/5/6/7")}</div>` : ""}
           ${alertHtml ? `<div class="s01-alert-overlay">${alertHtml}</div>` : ""}
 
           <div class="s05-body">
@@ -8307,10 +8382,11 @@ window.ATM_ILLUSTRATIONS = {
                       <div class="s05-tile-head">
                         <span class="s05-tile-num">${item.num}</span>
                         <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
-                        ${item.pill ? `<span class="${item.isFault ? "s05-mod-badge" : "s05-tile-pill"}">${item.pill}</span>` : ""}
+                        ${!item.isFault && item.pill ? `<span class="s05-tile-pill">${item.pill}</span>` : ""}
                       </div>
                       <div class="s05-tile-sub">${state.lang === "zh" ? item.en : item.zh}</div>
                       <div class="s05-tile-icon">${ILL.serviceIcon(item.icon)}</div>
+                      ${item.isFault ? `<span class="s05-suspended-tag">${zhEn("暫停使用", "Unavailable")}</span>` : ""}
                     </button>`
                   )
                   .join("")}
@@ -8320,7 +8396,7 @@ window.ATM_ILLUSTRATIONS = {
           </div>
 
           <div class="s05-bottom-tab-wrap">
-            <button type="button" class="ref-slanted-tab" data-action="menu-service" data-service="balance">
+            <button type="button" class="ref-slanted-tab ${balDisabled ? "is-mod-disabled" : ""}" data-action="menu-service" data-service="balance" ${balDisabled ? "disabled" : ""}>
               <strong>0 ${zhEn("帳戶餘額/切換", "A/C Balance/Switch")}</strong>
               <span>${state.lang === "zh" ? "A/C Balance/Switch" : "帳戶餘額/切換"}</span>
             </button>
@@ -9361,6 +9437,10 @@ window.ATM_ILLUSTRATIONS = {
               <input type="checkbox" id="mod-festival-toggle" ${state.festivalMode ? "checked" : ""} />
               <span>${zhEn("節慶招呼語", "Festival Greeting")}</span>
             </label>
+            <label class="module-festival-toggle">
+              <input type="checkbox" id="mod-all-suspended-toggle" ${state.previewAllSuspended ? "checked" : ""} />
+              <span>${zhEn("全部按鈕暫停預覽", "Preview All Suspended")}</span>
+            </label>
             <button type="button" class="mini-btn" data-action="reset-modules">${zhEn("全部正常", "Reset OK")}</button>
           </div>
           <div class="module-priority-note">
@@ -9593,6 +9673,13 @@ window.ATM_ILLUSTRATIONS = {
     if (festToggle) {
       festToggle.addEventListener("change", (e) => {
         state.festivalMode = e.target.checked;
+        renderAll();
+      });
+    }
+    const allSuspToggle = document.getElementById("mod-all-suspended-toggle");
+    if (allSuspToggle) {
+      allSuspToggle.addEventListener("change", (e) => {
+        state.previewAllSuspended = e.target.checked;
         renderAll();
       });
     }
@@ -9829,6 +9916,7 @@ window.ATM_ILLUSTRATIONS = {
         break;
       case "reset-modules":
         state.festivalMode = false;
+        state.previewAllSuspended = false;
         applyModulePreset("all_ok");
         break;
       case "autofill-pin":
@@ -9843,6 +9931,7 @@ window.ATM_ILLUSTRATIONS = {
         goToScreen("S01B_CARDLESS_MENU");
         break;
       case "cardless-service": {
+        if (state.previewAllSuspended) return;
         const svc = btn.dataset.service;
         const mv = resolveMenuGreetingAndVoice({ forceCardless: true });
         if (svc === "withdraw" && mv.wdFault) return;
@@ -9952,6 +10041,7 @@ window.ATM_ILLUSTRATIONS = {
         goToScreen("S04_VERIFYING");
         break;
       case "quick-withdraw":
+        if (state.previewAllSuspended || resolveMenuGreetingAndVoice().wdFault) return;
         if (quickKeyTimer) {
           clearTimeout(quickKeyTimer);
           quickKeyTimer = null;
@@ -9971,6 +10061,7 @@ window.ATM_ILLUSTRATIONS = {
         renderAll();
         break;
       case "menu-service": {
+        if (state.previewAllSuspended) return;
         const svc = btn.dataset.service;
         const mv = resolveMenuGreetingAndVoice();
         if (svc === "withdraw") {
@@ -10359,7 +10450,7 @@ window.ATM_ILLUSTRATIONS = {
       const mv = resolveMenuGreetingAndVoice({ forceCardless: true });
       if (e.key === "0") {
         goToScreen("S01_IDLE");
-      } else if (e.key === "1" && !mv.wdFault) {
+      } else if (e.key === "1" && !mv.wdFault && !state.previewAllSuspended) {
         setError(
           "E-SVC-01",
           zhEn(
@@ -10368,7 +10459,12 @@ window.ATM_ILLUSTRATIONS = {
           ),
           "info"
         );
-      } else if (e.key === "2" && state.machineType === "deposit_withdraw" && !mv.depFault) {
+      } else if (
+        e.key === "2" &&
+        state.machineType === "deposit_withdraw" &&
+        !mv.depFault &&
+        !state.previewAllSuspended
+      ) {
         setError(
           "E-SVC-01",
           zhEn(
@@ -10410,6 +10506,7 @@ window.ATM_ILLUSTRATIONS = {
         handlePinConfirm();
       }
     } else if (curr === "S05_MAIN_MENU") {
+      if (state.previewAllSuspended) return;
       const mv = resolveMenuGreetingAndVoice();
       if (state.quickKeyPrefix === "7") {
         const quickMap = { "1": 1000, "3": 3000, "5": 5000, "6": 10000, "7": 20000 };

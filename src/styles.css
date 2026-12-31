@@ -3067,6 +3067,7 @@ input {
   color: #ffffff;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -3820,41 +3821,104 @@ input {
 
 .s05-quick-btn.is-mod-disabled,
 .s05-quick-btn:disabled {
-  opacity: 0.42;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
   cursor: not-allowed;
-  filter: grayscale(0.55);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
 }
 
 .s05-quick-btn.is-mod-disabled:hover,
 .s05-quick-btn:disabled:hover {
   transform: none;
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.s05-quick-btn.is-mod-disabled .s05-key-circle,
+.s05-quick-btn:disabled .s05-key-circle {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.s05-quick-btn.is-mod-disabled .s05-quick-amt,
+.s05-quick-btn:disabled .s05-quick-amt {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.ref-slanted-tab.is-mod-disabled,
+.ref-slanted-tab:disabled {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.36);
+  cursor: not-allowed;
+}
+
+.ref-slanted-tab.is-mod-disabled:hover,
+.ref-slanted-tab:disabled:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ref-slanted-tab.is-mod-disabled strong,
+.ref-slanted-tab:disabled strong {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.ref-slanted-tab.is-mod-disabled span,
+.ref-slanted-tab:disabled span {
+  color: rgba(255, 255, 255, 0.32);
+  opacity: 1;
 }
 
 .s05-tile.is-mod-disabled,
 .s05-tile:disabled {
-  opacity: 0.42;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+  filter: none;
   cursor: not-allowed;
-  filter: grayscale(0.55);
 }
 
 .s05-tile.is-mod-disabled:hover,
 .s05-tile:disabled:hover {
   transform: none;
-  border-color: rgba(255, 255, 255, 0.35);
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
 }
 
-.s05-mod-badge {
-  font-size: 12px;
-  font-weight: 800;
-  color: #fef2f2;
-  background: #dc2626;
-  border-radius: 999px;
-  padding: 2px 8px;
-  margin-left: 2px;
-  white-space: nowrap;
+.s05-tile.is-mod-disabled .s05-tile-num,
+.s05-tile:disabled .s05-tile-num,
+.s05-tile.is-mod-disabled .s05-tile-title,
+.s05-tile:disabled .s05-tile-title {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.s05-tile.is-mod-disabled .s05-tile-sub,
+.s05-tile:disabled .s05-tile-sub {
+  color: rgba(255, 255, 255, 0.32);
+  opacity: 1;
+}
+
+.s05-tile.is-mod-disabled .s05-tile-icon,
+.s05-tile:disabled .s05-tile-icon {
+  opacity: 0.32;
+}
+
+.s05-suspended-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 6px 16px 6px 14px;
+  border-radius: 0 12px 0 0;
+  background: rgba(20, 62, 22, 0.58);
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .s08-mod-warn {

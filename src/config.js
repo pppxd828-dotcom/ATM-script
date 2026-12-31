@@ -23,6 +23,10 @@ window.ATM_CONFIG = {
       bankLookup: "查詢代號頁點選 [0 回上一頁] → 退回欄位 1 並播報標題語音；選取金融機構 → 代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
       passwordSetup: "設定密碼、使用者代號類輸入頁禁止退回上一個設定步驟。",
     },
+    suspendedButtonStyle: {
+      mainTiles: "主功能鍵（1 提款～6 其他服務及無卡交易 1／2）暫停使用時採半透明霧化停用底色，並於左下角顯示深綠底白字「暫停使用」（Unavailable）角標，隱藏右上角標籤（如「供換鈔」），不使用紅色「暫停」膠囊。",
+      compactButtons: "左側快速提款鍵（71～77）與左下角斜角頁籤（0 帳戶餘額/切換）暫停使用時僅採半透明霧化停用外觀，不顯示「暫停使用」文字角標。",
+    },
   },
 
   DEMO_DATA: {
@@ -609,8 +613,8 @@ window.ATM_CONFIG = {
         en: "Shows 10-second continuation prompt after 45s idle; ejects card if unanswered.",
       },
       systemNote: {
-        zh: "招呼語與語音依「明細故障 > 存提故障 > 節慶 > 預設招呼語」優先順序動態切換（選單1～5／選單34），可於右側「硬體模組狀態模擬」即時切換驗證。",
-        en: "Greeting and voice prompt dynamically follow priority: Receipt Fault > WD/Dep Fault > Festival > Default (選單1–5 / 選單34). Test combinations in the Spec Box module panel.",
+        zh: "招呼語與語音依「明細故障 > 存提故障 > 節慶 > 預設招呼語」優先順序動態切換（選單1～5／選單34）。暫停服務時，主功能鍵（1～6）採霧化底色並於左下角加註「暫停使用」角標（隱藏原標籤、不用紅底膠囊）；左側快速提款（71～77）與「0 帳戶餘額/切換」僅霧化停用不加文字角標。可於右側勾選「全部按鈕暫停預覽」檢視整頁停用效果。",
+        en: "Greeting and voice prompt follow priority: Receipt Fault > WD/Dep Fault > Festival > Default (選單1–5 / 選單34). When suspended, main tiles (1–6) use a frosted muted surface with a bottom-left dark-green 'Unavailable' corner badge (no red pill); quick-cash buttons (71–77) and the bottom-left '0 A/C Balance/Switch' tab show only the muted surface without the badge. Toggle 'Preview All Suspended' in the Spec Box to inspect all buttons.",
       },
       errorSpecs: [
         {
