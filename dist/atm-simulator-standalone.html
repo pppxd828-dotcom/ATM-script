@@ -4590,81 +4590,232 @@ input {
   color: #0f172a;
 }
 
-/* Balance Drawer (右靠對齊 per 資料編排規則) */
+/* Balance Drawer (左下方綠色抽屜 + 上方白色半透明遮罩) */
+@keyframes drawerSlideUp {
+  from {
+    transform: translateY(36px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 .balance-drawer-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.46);
+  background: rgba(255, 255, 255, 0.48);
   z-index: 60;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  animation: fadeSlideDown 0.18s ease;
+  justify-content: stretch;
+  cursor: pointer;
 }
 
-.balance-drawer {
+.balance-drawer-sheet {
+  position: relative;
   width: 100%;
-  background: #f8fafc;
-  color: #0f172a;
-  border-radius: 22px 22px 0 0;
-  border-top: 4px solid #16a34a;
-  padding: 24px 48px 28px;
-  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.32);
+  animation: drawerSlideUp 0.2s ease;
+  cursor: default;
 }
 
-.balance-drawer-head {
+.balance-drawer-top-strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  pointer-events: none;
+}
+
+.balance-drawer-tab {
+  pointer-events: auto;
+  min-width: 192px;
+  height: 64px;
+  padding: 10px 40px 8px 28px;
+  background: linear-gradient(180deg, #0b6b28 0%, #0a6e22 100%);
+  border-radius: 0 22px 0 0;
+  clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: -1px;
+}
+
+.balance-drawer-tab strong {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.balance-drawer-tab span {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.92;
+  margin-top: 1px;
+}
+
+.balance-drawer-x {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  margin: 0 46px 14px 0;
+  background: rgba(66, 79, 71, 0.86);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
-  border-bottom: 1.5px solid #cbd5e1;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: background 0.14s ease, transform 0.12s ease;
 }
 
-.balance-drawer-head h2 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 900;
-  color: #0b5d34;
+.balance-drawer-x:hover {
+  background: rgba(45, 56, 50, 0.96);
+  transform: scale(1.04);
+}
+
+.balance-drawer-body {
+  width: 100%;
+  height: 244px;
+  padding: 30px 48px 34px;
+  background:
+    radial-gradient(circle at 90% 56%, rgba(163, 230, 53, 0.72) 0%, rgba(163, 230, 53, 0) 24%),
+    radial-gradient(circle at 10% 82%, rgba(132, 204, 22, 0.45) 0%, rgba(132, 204, 22, 0) 26%),
+    linear-gradient(135deg, #0b6b28 0%, #0d7a22 52%, #085c1b 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.16);
+}
+
+.balance-drawer-card {
+  width: 442px;
+  height: 180px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 18px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .balance-drawer-row {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  align-items: baseline;
-  padding: 10px 0;
-  border-bottom: 1px dashed #cbd5e1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.balance-drawer-row .lbl {
-  font-size: 19px;
-  font-weight: 700;
-  color: #475569;
+.balance-drawer-lbl {
+  display: flex;
+  flex-direction: column;
   text-align: left;
 }
 
+.balance-drawer-lbl strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.balance-drawer-lbl span {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 2px;
+}
+
 .balance-drawer-val {
-  font-size: 30px;
-  font-weight: 900;
-  color: #0f172a;
-  text-align: right; /* 資料編排規則：餘額查詢帳號與餘額齊右 */
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: right;
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
 }
 
-.balance-drawer-val.is-money {
-  color: #0b6b23;
-}
-
-.balance-drawer-foot {
-  margin-top: 18px;
+.balance-drawer-bal-col {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 13.5px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.balance-drawer-show-btn {
+  border: none;
+  border-radius: 4px;
+  background: #f5f7be;
+  color: #14532d;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 5px 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.balance-drawer-show-btn:hover {
+  background: #fef9c3;
+  transform: translateY(-1px);
+}
+
+.balance-drawer-close-btn {
+  width: 218px;
+  height: 78px;
+  border: none;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.balance-drawer-close-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.balance-drawer-close-btn .bd-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: #15803d;
+  line-height: 1.25;
+}
+
+.balance-drawer-close-btn .bd-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.balance-drawer-close-btn .bd-copy strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.balance-drawer-close-btn .bd-copy span {
+  font-size: 15px;
   font-weight: 600;
-  color: #64748b;
+  color: #4b5563;
+  margin-top: 2px;
 }
 
 .voice-event-note {
@@ -4739,7 +4890,7 @@ window.ATM_CONFIG = {
       numberFormat: "金額依《資料編排規則》顯示千分位（如 999,999,999，最大 9 位）；輸入框內帳號不加空格；餘額查詢抽屜之存簿帳號採 7+7 並與餘額齊右對齊。",
       emptyConfirm: "輸入框未輸入即按確認鍵（特殊欄位如手機門號轉帳銀行代碼除外）視為無效動作：無提示、無語音、重置逾時秒數。",
       fieldSwitching: "僅可透過 [回上一頁]／[上一步] 與 [○ 確認並下一步]／[○ 確認] 相鄰逐格切換，禁止點擊輸入框跳格；上一步清空目前欄與前一欄（回到欄位 1 重播語音）；按 [更正/Backspace] 逐字刪除，清空後再按則退回上一欄並清空。",
-      balanceDrawer: "輸入框頁開啟帳戶餘額抽屜時立即清除錯誤訊息、恢復目前欄位 Focus、保留已輸入資料且不重播語音。",
+      balanceDrawer: "輸入框頁開啟左下角綠色帳戶餘額抽屜時立即清除錯誤訊息、恢復目前欄位 Focus、保留已輸入資料且不重播語音；餘額預設遮蔽（*********，可點「顯示餘額 Show」切換），點擊上方白色半透明遮罩、右側「✕」圓鈕、「0 關閉畫面 Hide」或按鍵盤「0／Esc」皆會關閉抽屜回到原輸入頁。",
       bankLookup: "查詢代號頁點選 [0 回上一頁] → 退回欄位 1 並播報標題語音；選取金融機構 → 代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
       passwordSetup: "設定密碼、使用者代號類輸入頁禁止退回上一個設定步驟。",
     },
@@ -6949,6 +7100,7 @@ window.ATM_ILLUSTRATIONS = {
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
     balanceDrawerOpen: false,
+    drawerHideBalance: true,
     voiceEventNote: "",
     transfer: {
       focusIdx: 0, // 0: bankCode, 1: account, 2: amount
@@ -9053,27 +9205,46 @@ window.ATM_ILLUSTRATIONS = {
 
     if (state.balanceDrawerOpen) {
       const d = CFG.DEMO_DATA;
+      const balDisplay = state.drawerHideBalance ? "*********" : `NT$${fmtMoney(state.balance)}`;
       return `
-        <div class="balance-drawer-backdrop" id="atm-modal-root" data-action="close-balance-drawer">
-          <div class="balance-drawer" role="dialog" aria-label="${zhEn("帳戶餘額查詢抽屜", "Balance Drawer")}">
-            <div class="balance-drawer-head">
-              <h2>${zhEn("帳戶餘額查詢", "Account Balance Drawer")}</h2>
-              <button type="button" class="atm-btn atm-btn-gold" style="height:44px;padding:0 24px;font-size:18px;" data-action="close-balance-drawer">${zhEn("關閉抽屜", "Close")}</button>
+        <div class="balance-drawer-backdrop" id="atm-modal-root" data-action="close-balance-drawer" aria-label="${zhEn("點擊空白處關閉抽屜", "Click overlay to close drawer")}">
+          <div class="balance-drawer-sheet" role="dialog" aria-label="${zhEn("帳戶餘額查詢抽屜", "Balance Drawer")}">
+            <div class="balance-drawer-top-strip">
+              <div class="balance-drawer-tab">
+                <strong>${zhEn("帳戶餘額", "Balance Inquiry")}</strong>
+                <span>${state.lang === "zh" ? "Balance Inquiry" : "帳戶餘額"}</span>
+              </div>
+              <button type="button" class="balance-drawer-x" data-action="close-balance-drawer" aria-label="${zhEn("關閉抽屜", "Close Drawer")}">✕</button>
             </div>
-            <div class="balance-drawer-row">
-              <span class="lbl">${zhEn("金融機構", "Bank Code")}</span>
-              <span class="balance-drawer-val">${d.bankCode} ${t(d.bankName)}</span>
-            </div>
-            <div class="balance-drawer-row">
-              <span class="lbl">${zhEn("存簿帳號 (7+7)", "Account (7+7)")}</span>
-              <span class="balance-drawer-val">${formatPassbookAccount77(d.passbookAccountNo)}</span>
-            </div>
-            <div class="balance-drawer-row" style="border-bottom:none;">
-              <span class="lbl">${zhEn("可用餘額", "Available Balance")}</span>
-              <span class="balance-drawer-val is-money">NT$${fmtMoney(state.balance)}</span>
-            </div>
-            <div class="balance-drawer-foot">
-              <span>${zhEn("註：開啟抽屜時已自動清除欄位錯誤並維持原欄位 Focus（保留已輸入資料、不重播語音）。", "Note: Cleared active field error, kept typed values & Focus without replaying voice.")}</span>
+            <div class="balance-drawer-body">
+              <div class="balance-drawer-card">
+                <div class="balance-drawer-row">
+                  <div class="balance-drawer-lbl">
+                    <strong>${zhEn("帳號", "A/C No.")}</strong>
+                    <span>${state.lang === "zh" ? "A/C No." : "帳號"}</span>
+                  </div>
+                  <span class="balance-drawer-val">${d.maskedAccountNo}</span>
+                </div>
+                <div class="balance-drawer-row">
+                  <div class="balance-drawer-lbl">
+                    <strong>${zhEn("餘額", "Balance")}</strong>
+                    <span>${state.lang === "zh" ? "Balance" : "餘額"}</span>
+                  </div>
+                  <div class="balance-drawer-bal-col">
+                    <span class="balance-drawer-val">${balDisplay}</span>
+                    <button type="button" class="balance-drawer-show-btn" data-action="toggle-drawer-balance">
+                      ${state.drawerHideBalance ? zhEn("顯示餘額 Show", "Show 顯示餘額") : zhEn("隱藏餘額 Hide", "Hide 隱藏餘額")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="balance-drawer-close-btn" data-action="close-balance-drawer">
+                <span class="bd-num">0</span>
+                <span class="bd-copy">
+                  <strong>${zhEn("關閉畫面", "Hide")}</strong>
+                  <span>${state.lang === "zh" ? "Hide" : "關閉畫面"}</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -10083,11 +10254,17 @@ window.ATM_ILLUSTRATIONS = {
         state.activeErrorCode = null;
         state.activeErrorTextOverride = null;
         state.activeErrorSeverityOverride = null;
+        state.drawerHideBalance = true;
         state.balanceDrawerOpen = true;
         state.voiceEventNote = zhEn(
           "開啟帳戶餘額抽屜：已清除錯誤並恢復目前欄位 Focus（保留已輸入資料、不重播語音）",
           "Balance Drawer opened: cleared error, kept values & Focus (no voice replay)"
         );
+        renderAll();
+        break;
+      case "toggle-drawer-balance":
+        e.stopPropagation();
+        state.drawerHideBalance = !state.drawerHideBalance;
         renderAll();
         break;
       case "close-balance-drawer":
@@ -10413,7 +10590,8 @@ window.ATM_ILLUSTRATIONS = {
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
 
     if (state.balanceDrawerOpen) {
-      if (e.key === "Escape") {
+      if (e.key === "0" || e.key === "Escape") {
+        e.preventDefault();
         state.balanceDrawerOpen = false;
         state.voiceEventNote = zhEn(
           "關閉帳戶餘額抽屜：停留原欄位並保留資料（不重播語音）",

@@ -55,6 +55,7 @@
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
     balanceDrawerOpen: false,
+    drawerHideBalance: true,
     voiceEventNote: "",
     transfer: {
       focusIdx: 0, // 0: bankCode, 1: account, 2: amount
@@ -2159,27 +2160,46 @@
 
     if (state.balanceDrawerOpen) {
       const d = CFG.DEMO_DATA;
+      const balDisplay = state.drawerHideBalance ? "*********" : `NT$${fmtMoney(state.balance)}`;
       return `
-        <div class="balance-drawer-backdrop" id="atm-modal-root" data-action="close-balance-drawer">
-          <div class="balance-drawer" role="dialog" aria-label="${zhEn("帳戶餘額查詢抽屜", "Balance Drawer")}">
-            <div class="balance-drawer-head">
-              <h2>${zhEn("帳戶餘額查詢", "Account Balance Drawer")}</h2>
-              <button type="button" class="atm-btn atm-btn-gold" style="height:44px;padding:0 24px;font-size:18px;" data-action="close-balance-drawer">${zhEn("關閉抽屜", "Close")}</button>
+        <div class="balance-drawer-backdrop" id="atm-modal-root" data-action="close-balance-drawer" aria-label="${zhEn("點擊空白處關閉抽屜", "Click overlay to close drawer")}">
+          <div class="balance-drawer-sheet" role="dialog" aria-label="${zhEn("帳戶餘額查詢抽屜", "Balance Drawer")}">
+            <div class="balance-drawer-top-strip">
+              <div class="balance-drawer-tab">
+                <strong>${zhEn("帳戶餘額", "Balance Inquiry")}</strong>
+                <span>${state.lang === "zh" ? "Balance Inquiry" : "帳戶餘額"}</span>
+              </div>
+              <button type="button" class="balance-drawer-x" data-action="close-balance-drawer" aria-label="${zhEn("關閉抽屜", "Close Drawer")}">✕</button>
             </div>
-            <div class="balance-drawer-row">
-              <span class="lbl">${zhEn("金融機構", "Bank Code")}</span>
-              <span class="balance-drawer-val">${d.bankCode} ${t(d.bankName)}</span>
-            </div>
-            <div class="balance-drawer-row">
-              <span class="lbl">${zhEn("存簿帳號 (7+7)", "Account (7+7)")}</span>
-              <span class="balance-drawer-val">${formatPassbookAccount77(d.passbookAccountNo)}</span>
-            </div>
-            <div class="balance-drawer-row" style="border-bottom:none;">
-              <span class="lbl">${zhEn("可用餘額", "Available Balance")}</span>
-              <span class="balance-drawer-val is-money">NT$${fmtMoney(state.balance)}</span>
-            </div>
-            <div class="balance-drawer-foot">
-              <span>${zhEn("註：開啟抽屜時已自動清除欄位錯誤並維持原欄位 Focus（保留已輸入資料、不重播語音）。", "Note: Cleared active field error, kept typed values & Focus without replaying voice.")}</span>
+            <div class="balance-drawer-body">
+              <div class="balance-drawer-card">
+                <div class="balance-drawer-row">
+                  <div class="balance-drawer-lbl">
+                    <strong>${zhEn("帳號", "A/C No.")}</strong>
+                    <span>${state.lang === "zh" ? "A/C No." : "帳號"}</span>
+                  </div>
+                  <span class="balance-drawer-val">${d.maskedAccountNo}</span>
+                </div>
+                <div class="balance-drawer-row">
+                  <div class="balance-drawer-lbl">
+                    <strong>${zhEn("餘額", "Balance")}</strong>
+                    <span>${state.lang === "zh" ? "Balance" : "餘額"}</span>
+                  </div>
+                  <div class="balance-drawer-bal-col">
+                    <span class="balance-drawer-val">${balDisplay}</span>
+                    <button type="button" class="balance-drawer-show-btn" data-action="toggle-drawer-balance">
+                      ${state.drawerHideBalance ? zhEn("顯示餘額 Show", "Show 顯示餘額") : zhEn("隱藏餘額 Hide", "Hide 隱藏餘額")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="balance-drawer-close-btn" data-action="close-balance-drawer">
+                <span class="bd-num">0</span>
+                <span class="bd-copy">
+                  <strong>${zhEn("關閉畫面", "Hide")}</strong>
+                  <span>${state.lang === "zh" ? "Hide" : "關閉畫面"}</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -3189,11 +3209,17 @@
         state.activeErrorCode = null;
         state.activeErrorTextOverride = null;
         state.activeErrorSeverityOverride = null;
+        state.drawerHideBalance = true;
         state.balanceDrawerOpen = true;
         state.voiceEventNote = zhEn(
           "開啟帳戶餘額抽屜：已清除錯誤並恢復目前欄位 Focus（保留已輸入資料、不重播語音）",
           "Balance Drawer opened: cleared error, kept values & Focus (no voice replay)"
         );
+        renderAll();
+        break;
+      case "toggle-drawer-balance":
+        e.stopPropagation();
+        state.drawerHideBalance = !state.drawerHideBalance;
         renderAll();
         break;
       case "close-balance-drawer":
@@ -3519,7 +3545,8 @@
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
 
     if (state.balanceDrawerOpen) {
-      if (e.key === "Escape") {
+      if (e.key === "0" || e.key === "Escape") {
+        e.preventDefault();
         state.balanceDrawerOpen = false;
         state.voiceEventNote = zhEn(
           "關閉帳戶餘額抽屜：停留原欄位並保留資料（不重播語音）",
