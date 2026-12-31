@@ -508,7 +508,7 @@
       state.collectPhase = "wait";
       state.collectWaitSec = scr.waitDelaySec || 10;
       state.collectCountdownSec = scr.retentionCountdownSec || 30;
-    } else if (screenId === "S11_TAKE_RECEIPT") {
+    } else if (screenId === "S11_TAKE_RECEIPT" || screenId === "S09D_RETAIN_RECEIPT") {
       state.collectPhase = "silent_wait";
       state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
     }
@@ -537,21 +537,34 @@
           state.collectCountdownSec = Math.max(0, state.collectCountdownSec - 1);
           updateLiveTimerUI();
           if (state.collectCountdownSec <= 0) {
-            goToScreen("S01_IDLE");
+            if (scr.id === "S09_TAKE_CARD") {
+              // 退卡失敗：提款交易先回收鈔券，其餘交易直接跳至退卡失敗頁
+              goToScreen(
+                state.transactionType === "withdrawal"
+                  ? "S09B_RETAIN_PROCESSING"
+                  : "S09C_CARD_RETURN_FAILED"
+              );
+            } else {
+              goToScreen("S01_IDLE");
+            }
           }
         }
       }, 1000);
       return;
     }
 
-    // S11: 等待 10 秒不顯示倒數 -> 直接跳感謝使用（若連續交易則回金融卡首頁）
-    if (scr.id === "S11_TAKE_RECEIPT") {
+    // S11 / S09D: 等待 10 秒不顯示倒數 -> 直接跳下一頁
+    if (scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT") {
       tickTimer = setInterval(() => {
         if (state.timerPaused) return;
         state.collectWaitSec = Math.max(0, state.collectWaitSec - 1);
         updateLiveTimerUI();
         if (state.collectWaitSec <= 0) {
-          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+          if (scr.id === "S09D_RETAIN_RECEIPT") {
+            goToScreen("S01_IDLE");
+          } else {
+            goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+          }
         }
       }, 1000);
       return;
@@ -620,7 +633,7 @@
       renderAll();
       return;
     }
-    if (scr.id === "S11_TAKE_RECEIPT") {
+    if (scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT") {
       state.collectPhase = "silent_wait";
       state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
       state.timerPaused = false;
@@ -637,6 +650,8 @@
   function visibleScreenOrder() {
     return CFG.SCREEN_ORDER.filter((id) => {
       if (id === "S03B_FACE_CHECK" && !state.enableFaceCheck) return false;
+      const scr = CFG.SCREENS[id];
+      if (scr && scr.isExceptionBranch && id !== state.currentScreenId) return false;
       return true;
     });
   }
@@ -977,17 +992,17 @@
               }
             </div>
 
-            <button type="button" class="s01-insert-bare ${cardDisabled ? "is-disabled" : ""}" data-action="insert-card" ${cardDisabled ? "disabled" : ""} aria-label="${zhEn("請插入卡片", "Insert Card")}">
-              <span class="s01-insert-title">${outOfService ? zhEn("暫停服務", "Unavailable") : mod.insertCardDisabled ? zhEn("讀卡機故障", "Card Error") : zhEn("請插入卡片", "Insert Card")}</span>
-              <span class="s01-insert-sub">${outOfService ? zhEn("維護中", "Out of Service") : mod.insertCardDisabled ? zhEn("Card Reader Error", "讀卡機故障") : zhEn("Insert Card", "Tap to simulate")}</span>
-              ${ILL.insertCardSlot(162)}
+            <button type="button" class="s01-insert-bare ${outOfService ? "is-disabled" : mod.insertCardDisabled ? "is-card-fault" : ""}" data-action="insert-card" ${cardDisabled ? "disabled" : ""} aria-label="${zhEn("請插入卡片", "Insert Card")}">
+              <span class="s01-insert-title">${outOfService ? zhEn("暫停服務", "Unavailable") : mod.insertCardDisabled ? "暫時無法插卡" : zhEn("請插入卡片", "Insert Card")}</span>
+              <span class="s01-insert-sub">${outOfService ? zhEn("維護中", "Out of Service") : mod.insertCardDisabled ? "Do Not Insert Card" : zhEn("Insert Card", "Tap to simulate")}</span>
+              ${ILL.insertCardSlot(162, mod.insertCardDisabled && !outOfService)}
             </button>
           </div>
 
           <div class="s01-bottom-bar">
             ${
               mod.bottomMode === "card_reader_error"
-                ? `<div class="s01-cardreader-err">讀卡機暫時故障，僅提供無卡交易 Card reader error. Cardless transactions only.</div>`
+                ? `<div class="s01-cardreader-err"><span class="cr-zh">讀卡機暫時故障，僅提供無卡交易</span><span class="cr-en">Card reader error. Cardless transactions only.</span></div>`
                 : mod.showDenomBlock
                 ? `<div class="s01-denom-group">
                     <span>${zhEn("本機可提領面額", "Available Notes")}</span>
@@ -1122,6 +1137,27 @@
 
               ${ILL.homePromoBanner(state.showHeaderRibbon ? "720*160" : "", "home")}
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S01C_VOICE_CARD_ERROR") {
+      return `
+        <div class="s01c-voice-screen" data-action="return-idle" role="button" tabindex="0" aria-label="${zhEn("返回待機頁", "Return to Standby")}">
+          <div class="ref-top-id-row" style="position:absolute;top:16px;right:48px;width:auto;">
+            <span>${CFG.DEMO_DATA.atmId}</span>
+          </div>
+          <div class="s01c-voice-text">
+            親愛的客戶您好<br/>
+            本 ATM 目前讀卡模組故障，<br/>
+            暫時無法提供服務，<br/>
+            請在營業時間內逕洽營業窗口辦理，<br/>
+            或改用鄰近自動櫃員機，<br/>
+            不便之處，敬請見諒。
+          </div>
+          <div class="s01c-voice-hint">
+            🎧 ${zhEn("點擊畫面或按 0／Esc 返回待機頁（8 秒後自動返回）", "Click or press 0 / Esc to return (auto-returns in 8s)")}
           </div>
         </div>
       `;
@@ -1777,6 +1813,72 @@
       `;
     }
 
+    if (id === "S09B_RETAIN_PROCESSING") {
+      return `
+        <div class="ref-screen" data-action="skip-auto" style="cursor:pointer;">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center">
+            <div class="s09-fail-center">
+              <div>
+                <h1 class="s09-fail-title">${zhEn("處理中", "Processing")}</h1>
+                <p class="s09-fail-sub">${state.lang === "zh" ? "Processing" : "處理中"}</p>
+              </div>
+              <div style="margin:18px 0;">
+                ${ILL.radialSpinner(116)}
+              </div>
+              ${state.showHeaderRibbon ? `<div class="s09-reclaim-pill">${zhEn("回收鈔券", "Reclaiming Notes")}</div>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S09C_CARD_RETURN_FAILED") {
+      return `
+        <div class="ref-screen" data-action="skip-auto" style="cursor:pointer;">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center">
+            <div class="s09-fail-center" style="gap:24px;">
+              <div>
+                <h1 class="s09-fail-title">${zhEn("退卡失敗", "Card Return Failed")}</h1>
+                <p class="s09-fail-sub">${state.lang === "zh" ? "Card Return Failed" : "退卡失敗"}</p>
+              </div>
+              <div style="margin:12px 0;">
+                ${ILL.cardReturnFailedIcon(128)}
+              </div>
+              <div>
+                <p class="s09-fail-msg">${zhEn("卡片已回收，請向櫃檯辦理", "The card has been collected, please contact branch counter.")}</p>
+                <p class="s09-fail-msg-en">${state.lang === "zh" ? "The card has been collected, please contact branch counter." : "卡片已回收，請向櫃檯辦理"}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S09D_RETAIN_RECEIPT") {
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall">
+            <div class="s09d-receipt-grid">
+              <div class="s09d-receipt-copy">
+                <h1>${zhEn("請取出交易明細", "Please Take Your Receipt")}</h1>
+                <p>${state.lang === "zh" ? "Please Take Your Receipt" : "請取出交易明細"}</p>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <button type="button" class="collect-ref-visual" data-action="collect-next">
+                  ${ILL.takeReceiptIllustration()}
+                  <span class="collect-ref-hint">${zhEn("點擊插圖模擬：取出明細並回待機頁", "Click illustration to finish")}</span>
+                </button>
+                <button type="button" class="receipt-preview-btn" data-action="open-receipt-preview">🔍 ${zhEn("檢視明細表內容", "Preview Receipt Slip")}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     if (id === "S12_THANK_YOU") {
       return `
         <div class="ref-screen" data-action="return-idle" style="cursor:pointer;padding-bottom:44px;justify-content:space-between;align-items:center;">
@@ -1834,6 +1936,7 @@
     if (state.receiptPreviewOpen) {
       const txnLabel = state.transactionType === "balance" ? zhEn("餘額查詢", "Balance Inquiry") : zhEn("現金提款", "Cash Withdrawal");
       const amtLine = state.transactionType === "balance" ? "-" : `NT$${fmtMoney(state.withdrawAmount)}`;
+      const isRetained = state.currentScreenId === "S09D_RETAIN_RECEIPT";
       return `
         <div class="atm-modal-backdrop" id="atm-modal-root" data-action="close-receipt-preview">
           <div class="receipt-slip">
@@ -1846,6 +1949,12 @@
             <div class="receipt-slip-row"><span>${zhEn("交易金額", "AMOUNT")}</span><strong>${amtLine}</strong></div>
             <div class="receipt-slip-row"><span>${zhEn("手續費", "FEE")}</span><span>NT$${fmtMoney(CFG.DEMO_DATA.fee)}</span></div>
             <div class="receipt-slip-row"><span>${zhEn("可用餘額", "BALANCE")}</span><strong>${state.hideBalance ? "*****" : "NT$" + fmtMoney(state.balance)}</strong></div>
+            ${
+              isRetained
+                ? `<div class="receipt-slip-row" style="color:#b91c1c;font-weight:800;"><span>${zhEn("異常狀態", "STATUS")}</span><span>${zhEn("退卡失敗（卡片已回收）", "Card Retained")}</span></div>
+                   ${state.transactionType === "withdrawal" ? `<div class="receipt-slip-row" style="color:#b45309;font-weight:800;"><span>${zhEn("鈔券處理", "NOTES")}</span><span>${zhEn("鈔券已回收沖正", "Reclaimed & Reversed")}</span></div>` : ""}`
+                : ""
+            }
             <div class="receipt-slip-foot">
               ${zhEn("客服專線：", "Hotline: ")}${CFG.DEMO_DATA.hotline}<br/>
               ${zhEn("請妥善保管本明細表（點擊任意處關閉）", "Keep this receipt safe (Click anywhere to close)")}
@@ -1886,7 +1995,7 @@
   function updateLiveTimerUI() {
     const scr = currentScreen();
     const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
-    const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
+    const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT";
     const timerBadge = document.getElementById("ribbon-timer");
     if (timerBadge) {
       if (isCollectWaitCd) {
@@ -1984,7 +2093,12 @@
     const idx = order.indexOf(state.currentScreenId);
     const options = CFG.SCREEN_ORDER.map((id) => {
       const s = CFG.SCREENS[id];
-      const hiddenMark = id === "S03B_FACE_CHECK" && !state.enableFaceCheck ? zhEn(" (已隱藏)", " (off)") : "";
+      const hiddenMark =
+        id === "S03B_FACE_CHECK" && !state.enableFaceCheck
+          ? zhEn(" (已隱藏)", " (off)")
+          : s.isExceptionBranch
+          ? zhEn(" (異常)", " (exc)")
+          : "";
       return `<option value="${id}" ${id === state.currentScreenId ? "selected" : ""}>${s.id} · ${t(s.title)}${hiddenMark}</option>`;
     }).join("");
 
@@ -2175,6 +2289,13 @@
             ${zhEn("優先順序：", "Priority: ")}<strong>${(CFG.MODULE_RULES && CFG.MODULE_RULES.priorityOrder) || "明細故障 > 存提故障 > 節慶 > 預設招呼語"}</strong>
             ${activeGreetingReason ? `<br/>${zhEn("目前命中：", "Active Rule: ")}<strong>${activeGreetingReason}</strong>` : ""}
           </div>
+          ${
+            scr.id === "S01_IDLE" && m.cardReader === "fault"
+              ? `<button type="button" class="mini-btn" style="width:100%;color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:800;" data-action="sim-voice-card-error">
+                  🎧 ${zhEn("模擬視障按「5」進入語音模式", "Sim Key '5' Voice Mode Error")}
+                </button>`
+              : ""
+          }
         </div>
       </div>
     `;
@@ -2245,10 +2366,16 @@
                       ? `<button type="button" class="mini-btn" style="color:#c2410c;border-color:#fdba74;background:#fff7ed;" data-action="skip-collect-wait">⏩ ${zhEn("立即跳至30秒回收倒數", "Jump to 30s Cd")}</button>`
                       : ""
                   }
+                  ${
+                    scr.id === "S09_TAKE_CARD"
+                      ? `<button type="button" class="mini-btn" style="width:100%;color:#991b1b;border-color:#fca5a5;background:#fef2f2;font-weight:800;" data-action="sim-eject-fail-wd">⚠ ${zhEn("模擬退卡失敗（提款→回收鈔券）", "Sim Eject Fail (Withdraw → Reclaim)")}</button>
+                         <button type="button" class="mini-btn" style="width:100%;color:#9a3412;border-color:#fdba74;background:#fff7ed;font-weight:800;" data-action="sim-eject-fail-other">⚠ ${zhEn("模擬退卡失敗（其他交易）", "Sim Eject Fail (Other Txn)")}</button>`
+                      : ""
+                  }
                 </div>
               `;
             }
-            if (scr.id === "S11_TAKE_RECEIPT") {
+            if (scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT") {
               const total = scr.silentAutoAdvanceSec || 10;
               const val = state.collectWaitSec;
               const pct = Math.max(0, Math.min(100, (val / total) * 100));
@@ -2424,7 +2551,7 @@
     if (ribbon) {
       ribbon.classList.toggle("is-hidden", !state.showHeaderRibbon);
       const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
-      const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
+      const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT";
       let timerTxt = `⏱ ${zhEn("待機", "Idle")}`;
       let timerUrgent = false;
       if (isCollectWaitCd) {
@@ -2459,6 +2586,7 @@
       const fullBleedScreens = [
         "S01_IDLE",
         "S01B_CARDLESS_MENU",
+        "S01C_VOICE_CARD_ERROR",
         "S03_PIN_ENTRY",
         "S05_MAIN_MENU",
         "S05B_WITHDRAW_AMOUNT",
@@ -2467,6 +2595,9 @@
         "S08_RESULT",
         "S08B_CONTINUE_TXN",
         "S09_TAKE_CARD",
+        "S09B_RETAIN_PROCESSING",
+        "S09C_CARD_RETURN_FAILED",
+        "S09D_RETAIN_RECEIPT",
         "S10_TAKE_CASH",
         "S11_TAKE_RECEIPT",
         "S12_THANK_YOU",
@@ -2780,6 +2911,17 @@
           goToScreen("S09_TAKE_CARD");
         }
         break;
+      case "sim-voice-card-error":
+        goToScreen("S01C_VOICE_CARD_ERROR");
+        break;
+      case "sim-eject-fail-wd":
+        state.transactionType = "withdrawal";
+        goToScreen("S09B_RETAIN_PROCESSING");
+        break;
+      case "sim-eject-fail-other":
+        state.transactionType = "balance";
+        goToScreen("S09C_CARD_RETURN_FAILED");
+        break;
       case "collect-next": {
         if (e.target.closest("[data-action='open-receipt-preview']")) return;
         const curr = state.currentScreenId;
@@ -2799,6 +2941,8 @@
           }
         } else if (curr === "S11_TAKE_RECEIPT") {
           goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+        } else if (curr === "S09D_RETAIN_RECEIPT") {
+          goToScreen("S01_IDLE");
         }
         break;
       }
@@ -2825,10 +2969,19 @@
     if (curr === "S01_IDLE") {
       if (e.key === "1") {
         goToScreen("S01B_CARDLESS_MENU");
+      } else if (e.key === "5" && state.modules.cardReader === "fault") {
+        goToScreen("S01C_VOICE_CARD_ERROR");
       } else if (e.key === "ArrowRight") {
         stepRelative(1);
       } else if (e.key === "ArrowLeft") {
         stepRelative(-1);
+      }
+      return;
+    }
+
+    if (curr === "S01C_VOICE_CARD_ERROR") {
+      if (e.key === "0" || e.key === "Escape") {
+        goToScreen("S01_IDLE");
       }
       return;
     }

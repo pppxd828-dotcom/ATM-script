@@ -4119,6 +4119,175 @@ input {
   height: 164px;
 }
 
+/* ---------------- Card Reader Error Spec (S01 Static / S01C / S09B-D) ---------------- */
+.s01-insert-bare.is-card-fault {
+  opacity: 1;
+  filter: none;
+  cursor: not-allowed;
+}
+
+.s01-insert-bare.is-card-fault:hover,
+.s01-insert-bare.is-card-fault:active {
+  transform: none;
+  filter: none;
+}
+
+.s01-insert-bare.is-card-fault .s01-insert-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.s01-insert-bare.is-card-fault .s01-insert-sub {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.s01-cardreader-err {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.s01-cardreader-err .cr-zh {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.s01-cardreader-err .cr-en {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  margin-left: 6px;
+}
+
+/* S01C Visually-Impaired Key-5 Voice Error Screen */
+.s01c-voice-screen {
+  width: 1024px;
+  height: 768px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #007a00;
+  color: #ffff00;
+  padding: 56px 56px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.s01c-voice-text {
+  text-align: center;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.72;
+  letter-spacing: 0.04em;
+  color: #fde047;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.s01c-voice-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.26);
+  padding: 6px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* S09B / S09C / S09D Card Eject Failure Screens */
+.s09-fail-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  text-align: center;
+  padding: 20px 40px 56px;
+}
+
+.s09-fail-title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.s09-fail-sub {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.s09-fail-msg {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.s09-fail-msg-en {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.s09-reclaim-pill {
+  font-size: 14px;
+  font-weight: 800;
+  color: #14360b;
+  background: #fde047;
+  padding: 5px 16px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.s09d-receipt-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 36px 20px 56px;
+}
+
+.s09d-receipt-copy h1 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.s09d-receipt-copy p {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.radial-spinner-svg {
+  animation: spin 1.2s steps(10, end) infinite;
+}
+
+
 
 
 </style>
@@ -4375,6 +4544,7 @@ window.ATM_CONFIG = {
   SCREEN_ORDER: [
     "S01_IDLE",
     "S01B_CARDLESS_MENU",
+    "S01C_VOICE_CARD_ERROR",
     "S02_READING_CARD",
     "S03_PIN_ENTRY",
     "S03B_FACE_CHECK",
@@ -4388,6 +4558,9 @@ window.ATM_CONFIG = {
     "S08_RESULT",
     "S08B_CONTINUE_TXN",
     "S09_TAKE_CARD",
+    "S09B_RETAIN_PROCESSING",
+    "S09C_CARD_RETURN_FAILED",
+    "S09D_RETAIN_RECEIPT",
     "S10_TAKE_CASH",
     "S11_TAKE_RECEIPT",
     "S12_THANK_YOU",
@@ -4485,6 +4658,36 @@ window.ATM_CONFIG = {
       ],
       transitions: [
         { label: { zh: "0 回待機頁", en: "0 Back to Standby" }, target: "S01_IDLE" },
+      ],
+    },
+
+    S01C_VOICE_CARD_ERROR: {
+      id: "S01C_VOICE_CARD_ERROR",
+      stepIndex: 1,
+      isExceptionBranch: true,
+      stageLabel: { zh: "讀卡異常分支", en: "Card Reader Fault" },
+      title: { zh: "視障語音：讀卡機故障提示", en: "Voice Mode: Card Reader Error" },
+      voiceCode: "語音-讀卡異常",
+      voiceText: {
+        zh: "親愛的客戶您好本ATM目前讀卡模組故障，暫時無法提供服務，請在營業時間內逕洽營業窗口辦理，或改用鄰近自動櫃員機，不便之處，敬請見諒。",
+        en: "Dear customer, this ATM's card reader is currently out of order. Please visit a branch counter during business hours or use a nearby ATM. We apologize for the inconvenience.",
+      },
+      timeoutSec: 8,
+      noSessionTimeout: true,
+      isAutoAdvance: true,
+      autoTarget: "S01_IDLE",
+      timeoutLabel: { zh: "8 秒（自動回待機頁）", en: "8s (Return to Standby)" },
+      timeoutBehavior: {
+        zh: "播報完畢後自動返回待機頁（點擊畫面或按 0／Esc 可立即返回）。",
+        en: "Returns to Standby after voice announcement (click or press 0/Esc to return immediately).",
+      },
+      systemNote: {
+        zh: "待機頁顯示讀卡模組故障時，客戶仍插入耳機並按實體鍵「5」進入視障語音模式時顯示此提示頁。",
+        en: "Displayed when the user plugs in headphones and presses key '5' for voice guidance while the card reader is faulted on Standby.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "返回待機頁", en: "Back to Standby" }, target: "S01_IDLE" },
       ],
     },
 
@@ -5062,6 +5265,97 @@ window.ATM_CONFIG = {
       ],
       transitions: [
         { label: { zh: "已取卡 → 取鈔", en: "Card Taken → Cash" }, target: "S10_TAKE_CASH" },
+        { label: { zh: "提款退卡失敗 → 回收鈔券", en: "WD Eject Fail → Reclaim" }, target: "S09B_RETAIN_PROCESSING" },
+        { label: { zh: "其他交易退卡失敗 → 退卡失敗", en: "Other Eject Fail" }, target: "S09C_CARD_RETURN_FAILED" },
+      ],
+    },
+
+    S09B_RETAIN_PROCESSING: {
+      id: "S09B_RETAIN_PROCESSING",
+      stepIndex: 12,
+      isExceptionBranch: true,
+      stageLabel: { zh: "退卡異常 1/3", en: "Eject Fault 1/3" },
+      title: { zh: "退卡失敗：處理中（回收鈔券）", en: "Card Return Failed: Reclaiming Notes" },
+      voiceCode: "V-ERR-09B",
+      voiceText: {
+        zh: "交易異常處理中，正在回收鈔券，請稍候。",
+        en: "Processing error. Reclaiming banknotes, please wait.",
+      },
+      timeoutSec: 2.5,
+      noSessionTimeout: true,
+      isAutoAdvance: true,
+      autoTarget: "S09C_CARD_RETURN_FAILED",
+      timeoutLabel: { zh: "自動跳轉（2.5 秒）", en: "Auto-advance (2.5s)" },
+      timeoutBehavior: {
+        zh: "回收鈔券完成後自動進入「退卡失敗」畫面（點擊畫面可立即略過）。",
+        en: "Automatically proceeds to Card Return Failed once notes are reclaimed.",
+      },
+      systemNote: {
+        zh: "僅「提款交易」退卡失敗（30 秒倒數歸零並回收卡片）時執行此步驟以回收鈔券；其他非提款交易退卡失敗會略過回收鈔券，直接跳至「退卡失敗」。",
+        en: "Executed ONLY when a withdrawal transaction encounters card-eject failure (reclaims staged banknotes). Other transactions skip directly to Card Return Failed.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "回收完成 → 退卡失敗", en: "Done → Card Return Failed" }, target: "S09C_CARD_RETURN_FAILED" },
+      ],
+    },
+
+    S09C_CARD_RETURN_FAILED: {
+      id: "S09C_CARD_RETURN_FAILED",
+      stepIndex: 12,
+      isExceptionBranch: true,
+      stageLabel: { zh: "退卡異常 2/3", en: "Eject Fault 2/3" },
+      title: { zh: "退卡失敗", en: "Card Return Failed" },
+      voiceCode: "V-ERR-09C",
+      voiceText: {
+        zh: "退卡失敗，卡片已回收，請向櫃檯辦理。",
+        en: "Card return failed. Your card has been collected, please contact branch counter.",
+      },
+      timeoutSec: 5,
+      noSessionTimeout: true,
+      isAutoAdvance: true,
+      autoTarget: "S09D_RETAIN_RECEIPT",
+      timeoutLabel: { zh: "5 秒（自動跳至取明細）", en: "5s (Auto → Receipt)" },
+      timeoutBehavior: {
+        zh: "無操作逾時；顯示 5 秒後自動跳轉至「請取出交易明細」（點擊畫面可立即略過）。",
+        en: "No timeout popup; advances automatically to Take Receipt after 5s.",
+      },
+      systemNote: {
+        zh: "卡片已被機器回收，畫面顯示紅圈叉叉與「卡片已回收，請向櫃檯辦理」，5 秒後出明細表。",
+        en: "Displays red cross icon and branch counter guidance for 5 seconds before dispensing the receipt.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "5 秒後 → 請取出交易明細", en: "Next → Take Receipt" }, target: "S09D_RETAIN_RECEIPT" },
+      ],
+    },
+
+    S09D_RETAIN_RECEIPT: {
+      id: "S09D_RETAIN_RECEIPT",
+      stepIndex: 12,
+      isExceptionBranch: true,
+      stageLabel: { zh: "退卡異常 3/3", en: "Eject Fault 3/3" },
+      title: { zh: "退卡失敗：請取出交易明細", en: "Card Retained: Take Receipt" },
+      voiceCode: "V-ERR-09D",
+      voiceText: {
+        zh: "請取出交易明細。",
+        en: "Please take your receipt.",
+      },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      silentAutoAdvanceSec: 10,
+      timeoutLabel: { zh: "等待 10 秒（不倒數）→ 待機頁", en: "Wait 10s (No Countdown) → Standby" },
+      timeoutBehavior: {
+        zh: "畫面不顯示倒數；等待 10 秒後自動返回待機頁（點擊插圖可立即返回）。",
+        en: "No visible countdown; returns automatically to Standby after 10s.",
+      },
+      systemNote: {
+        zh: "退卡失敗專屬取明細頁（不顯示 ① ② ③ 步驟導引），可點擊下方按鈕預覽含「卡片已回收」註記之明細表。",
+        en: "Dedicated receipt pickup screen for card-eject failure (no numbered ①②③ list). Click button below to inspect the slip.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "已取明細 → 待機頁", en: "Receipt Taken → Standby" }, target: "S01_IDLE" },
       ],
     },
 
@@ -5548,7 +5842,16 @@ window.ATM_ILLUSTRATIONS = {
   },
 
   /** 待機頁右下角插入卡片動態圖示（參考圖透視藍卡＋金屬卡槽＋黃色箭頭） */
-  insertCardSlot(width = 162) {
+  insertCardSlot(width = 162, cardFault = false) {
+    const cardGroupCls = cardFault ? "" : ` class="svg-insert-card"`;
+    const arrowGroupCls = cardFault ? "" : ` class="svg-bounce-up"`;
+    const forbiddenOverlay = cardFault
+      ? `<!-- Red forbidden symbol at top-left card/slot intersection -->
+         <g aria-hidden="true">
+           <circle cx="46" cy="40" r="19" fill="none" stroke="#EF5350" stroke-width="6.5"/>
+           <line x1="33" y1="53" x2="59" y2="27" stroke="#EF5350" stroke-width="6.5" stroke-linecap="round"/>
+         </g>`
+      : "";
     return `
       <svg width="${width}" height="${Math.round(width * 0.96)}" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
@@ -5567,7 +5870,7 @@ window.ATM_ILLUSTRATIONS = {
         <rect x="26" y="21" width="128" height="10" rx="5" fill="#475569"/>
         <rect x="30" y="24" width="120" height="4" rx="2" fill="#0F172A"/>
         <!-- Perspective blue IC card -->
-        <g class="svg-insert-card">
+        <g${cardGroupCls}>
           <path d="M40 27 H140 L156 122 Q157 134 145 134 H35 Q23 134 24 122 Z" fill="url(#refBlueCard)" stroke="#0284C7" stroke-width="1.2"/>
           <!-- Small top sheen -->
           <path d="M42 29 H138 L142 52 H38 Z" fill="#FFFFFF" opacity="0.16"/>
@@ -5577,8 +5880,9 @@ window.ATM_ILLUSTRATIONS = {
           <rect x="75" y="38" width="30" height="22" rx="4" fill="#F2C879" stroke="#C69546" stroke-width="1.4"/>
           <path d="M75 46 H105 M75 53 H105 M85 38 V60 M95 38 V60" stroke="#B58338" stroke-width="1.2"/>
         </g>
+        ${forbiddenOverlay}
         <!-- Golden yellow upward triangle cue -->
-        <g class="svg-bounce-up">
+        <g${arrowGroupCls}>
           <path d="M74 170 Q90 152 106 170 Q90 173 74 170 Z" fill="#FACC15"/>
         </g>
       </svg>
@@ -6037,6 +6341,32 @@ window.ATM_ILLUSTRATIONS = {
           <text x="15" y="45" font-size="22" font-weight="900" font-style="italic" fill="#ffffff">P</text>
           <text x="29" y="45" font-size="11.5" font-weight="800" fill="#fef08a" letter-spacing="0.4">OST</text>
         </g>
+      </svg>
+    `;
+  },
+
+  /** 退卡失敗「處理中（回收鈔券）」10 條放射狀轉圈動畫 */
+  radialSpinner(size = 112) {
+    const bars = Array.from({ length: 10 }, (_, i) => {
+      const angle = i * 36;
+      const opacity = (0.22 + (i / 9) * 0.78).toFixed(2);
+      return `<rect x="46" y="8" width="8" height="22" rx="4" fill="#FFFFFF" fill-opacity="${opacity}" transform="rotate(${angle} 50 50)"/>`;
+    }).join("");
+    return `
+      <svg class="radial-spinner-svg" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        ${bars}
+      </svg>
+    `;
+  },
+
+  /** 退卡失敗頁深綠光暈＋紅框叉叉圖示 */
+  cardReturnFailedIcon(size = 128) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <circle cx="64" cy="64" r="56" fill="#0B5E22" fill-opacity="0.55"/>
+        <circle cx="64" cy="64" r="36" fill="none" stroke="#EF5350" stroke-width="6.5"/>
+        <line x1="50" y1="50" x2="78" y2="78" stroke="#EF5350" stroke-width="6.5" stroke-linecap="round"/>
+        <line x1="78" y1="50" x2="50" y2="78" stroke="#EF5350" stroke-width="6.5" stroke-linecap="round"/>
       </svg>
     `;
   },
@@ -6554,7 +6884,7 @@ window.ATM_ILLUSTRATIONS = {
       state.collectPhase = "wait";
       state.collectWaitSec = scr.waitDelaySec || 10;
       state.collectCountdownSec = scr.retentionCountdownSec || 30;
-    } else if (screenId === "S11_TAKE_RECEIPT") {
+    } else if (screenId === "S11_TAKE_RECEIPT" || screenId === "S09D_RETAIN_RECEIPT") {
       state.collectPhase = "silent_wait";
       state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
     }
@@ -6583,21 +6913,34 @@ window.ATM_ILLUSTRATIONS = {
           state.collectCountdownSec = Math.max(0, state.collectCountdownSec - 1);
           updateLiveTimerUI();
           if (state.collectCountdownSec <= 0) {
-            goToScreen("S01_IDLE");
+            if (scr.id === "S09_TAKE_CARD") {
+              // 退卡失敗：提款交易先回收鈔券，其餘交易直接跳至退卡失敗頁
+              goToScreen(
+                state.transactionType === "withdrawal"
+                  ? "S09B_RETAIN_PROCESSING"
+                  : "S09C_CARD_RETURN_FAILED"
+              );
+            } else {
+              goToScreen("S01_IDLE");
+            }
           }
         }
       }, 1000);
       return;
     }
 
-    // S11: 等待 10 秒不顯示倒數 -> 直接跳感謝使用（若連續交易則回金融卡首頁）
-    if (scr.id === "S11_TAKE_RECEIPT") {
+    // S11 / S09D: 等待 10 秒不顯示倒數 -> 直接跳下一頁
+    if (scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT") {
       tickTimer = setInterval(() => {
         if (state.timerPaused) return;
         state.collectWaitSec = Math.max(0, state.collectWaitSec - 1);
         updateLiveTimerUI();
         if (state.collectWaitSec <= 0) {
-          goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+          if (scr.id === "S09D_RETAIN_RECEIPT") {
+            goToScreen("S01_IDLE");
+          } else {
+            goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+          }
         }
       }, 1000);
       return;
@@ -6666,7 +7009,7 @@ window.ATM_ILLUSTRATIONS = {
       renderAll();
       return;
     }
-    if (scr.id === "S11_TAKE_RECEIPT") {
+    if (scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT") {
       state.collectPhase = "silent_wait";
       state.collectWaitSec = scr.silentAutoAdvanceSec || 10;
       state.timerPaused = false;
@@ -6683,6 +7026,8 @@ window.ATM_ILLUSTRATIONS = {
   function visibleScreenOrder() {
     return CFG.SCREEN_ORDER.filter((id) => {
       if (id === "S03B_FACE_CHECK" && !state.enableFaceCheck) return false;
+      const scr = CFG.SCREENS[id];
+      if (scr && scr.isExceptionBranch && id !== state.currentScreenId) return false;
       return true;
     });
   }
@@ -7023,17 +7368,17 @@ window.ATM_ILLUSTRATIONS = {
               }
             </div>
 
-            <button type="button" class="s01-insert-bare ${cardDisabled ? "is-disabled" : ""}" data-action="insert-card" ${cardDisabled ? "disabled" : ""} aria-label="${zhEn("請插入卡片", "Insert Card")}">
-              <span class="s01-insert-title">${outOfService ? zhEn("暫停服務", "Unavailable") : mod.insertCardDisabled ? zhEn("讀卡機故障", "Card Error") : zhEn("請插入卡片", "Insert Card")}</span>
-              <span class="s01-insert-sub">${outOfService ? zhEn("維護中", "Out of Service") : mod.insertCardDisabled ? zhEn("Card Reader Error", "讀卡機故障") : zhEn("Insert Card", "Tap to simulate")}</span>
-              ${ILL.insertCardSlot(162)}
+            <button type="button" class="s01-insert-bare ${outOfService ? "is-disabled" : mod.insertCardDisabled ? "is-card-fault" : ""}" data-action="insert-card" ${cardDisabled ? "disabled" : ""} aria-label="${zhEn("請插入卡片", "Insert Card")}">
+              <span class="s01-insert-title">${outOfService ? zhEn("暫停服務", "Unavailable") : mod.insertCardDisabled ? "暫時無法插卡" : zhEn("請插入卡片", "Insert Card")}</span>
+              <span class="s01-insert-sub">${outOfService ? zhEn("維護中", "Out of Service") : mod.insertCardDisabled ? "Do Not Insert Card" : zhEn("Insert Card", "Tap to simulate")}</span>
+              ${ILL.insertCardSlot(162, mod.insertCardDisabled && !outOfService)}
             </button>
           </div>
 
           <div class="s01-bottom-bar">
             ${
               mod.bottomMode === "card_reader_error"
-                ? `<div class="s01-cardreader-err">讀卡機暫時故障，僅提供無卡交易 Card reader error. Cardless transactions only.</div>`
+                ? `<div class="s01-cardreader-err"><span class="cr-zh">讀卡機暫時故障，僅提供無卡交易</span><span class="cr-en">Card reader error. Cardless transactions only.</span></div>`
                 : mod.showDenomBlock
                 ? `<div class="s01-denom-group">
                     <span>${zhEn("本機可提領面額", "Available Notes")}</span>
@@ -7168,6 +7513,27 @@ window.ATM_ILLUSTRATIONS = {
 
               ${ILL.homePromoBanner(state.showHeaderRibbon ? "720*160" : "", "home")}
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S01C_VOICE_CARD_ERROR") {
+      return `
+        <div class="s01c-voice-screen" data-action="return-idle" role="button" tabindex="0" aria-label="${zhEn("返回待機頁", "Return to Standby")}">
+          <div class="ref-top-id-row" style="position:absolute;top:16px;right:48px;width:auto;">
+            <span>${CFG.DEMO_DATA.atmId}</span>
+          </div>
+          <div class="s01c-voice-text">
+            親愛的客戶您好<br/>
+            本 ATM 目前讀卡模組故障，<br/>
+            暫時無法提供服務，<br/>
+            請在營業時間內逕洽營業窗口辦理，<br/>
+            或改用鄰近自動櫃員機，<br/>
+            不便之處，敬請見諒。
+          </div>
+          <div class="s01c-voice-hint">
+            🎧 ${zhEn("點擊畫面或按 0／Esc 返回待機頁（8 秒後自動返回）", "Click or press 0 / Esc to return (auto-returns in 8s)")}
           </div>
         </div>
       `;
@@ -7823,6 +8189,72 @@ window.ATM_ILLUSTRATIONS = {
       `;
     }
 
+    if (id === "S09B_RETAIN_PROCESSING") {
+      return `
+        <div class="ref-screen" data-action="skip-auto" style="cursor:pointer;">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center">
+            <div class="s09-fail-center">
+              <div>
+                <h1 class="s09-fail-title">${zhEn("處理中", "Processing")}</h1>
+                <p class="s09-fail-sub">${state.lang === "zh" ? "Processing" : "處理中"}</p>
+              </div>
+              <div style="margin:18px 0;">
+                ${ILL.radialSpinner(116)}
+              </div>
+              ${state.showHeaderRibbon ? `<div class="s09-reclaim-pill">${zhEn("回收鈔券", "Reclaiming Notes")}</div>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S09C_CARD_RETURN_FAILED") {
+      return `
+        <div class="ref-screen" data-action="skip-auto" style="cursor:pointer;">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall is-center">
+            <div class="s09-fail-center" style="gap:24px;">
+              <div>
+                <h1 class="s09-fail-title">${zhEn("退卡失敗", "Card Return Failed")}</h1>
+                <p class="s09-fail-sub">${state.lang === "zh" ? "Card Return Failed" : "退卡失敗"}</p>
+              </div>
+              <div style="margin:12px 0;">
+                ${ILL.cardReturnFailedIcon(128)}
+              </div>
+              <div>
+                <p class="s09-fail-msg">${zhEn("卡片已回收，請向櫃檯辦理", "The card has been collected, please contact branch counter.")}</p>
+                <p class="s09-fail-msg-en">${state.lang === "zh" ? "The card has been collected, please contact branch counter." : "卡片已回收，請向櫃檯辦理"}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S09D_RETAIN_RECEIPT") {
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-tall">
+            <div class="s09d-receipt-grid">
+              <div class="s09d-receipt-copy">
+                <h1>${zhEn("請取出交易明細", "Please Take Your Receipt")}</h1>
+                <p>${state.lang === "zh" ? "Please Take Your Receipt" : "請取出交易明細"}</p>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <button type="button" class="collect-ref-visual" data-action="collect-next">
+                  ${ILL.takeReceiptIllustration()}
+                  <span class="collect-ref-hint">${zhEn("點擊插圖模擬：取出明細並回待機頁", "Click illustration to finish")}</span>
+                </button>
+                <button type="button" class="receipt-preview-btn" data-action="open-receipt-preview">🔍 ${zhEn("檢視明細表內容", "Preview Receipt Slip")}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     if (id === "S12_THANK_YOU") {
       return `
         <div class="ref-screen" data-action="return-idle" style="cursor:pointer;padding-bottom:44px;justify-content:space-between;align-items:center;">
@@ -7880,6 +8312,7 @@ window.ATM_ILLUSTRATIONS = {
     if (state.receiptPreviewOpen) {
       const txnLabel = state.transactionType === "balance" ? zhEn("餘額查詢", "Balance Inquiry") : zhEn("現金提款", "Cash Withdrawal");
       const amtLine = state.transactionType === "balance" ? "-" : `NT$${fmtMoney(state.withdrawAmount)}`;
+      const isRetained = state.currentScreenId === "S09D_RETAIN_RECEIPT";
       return `
         <div class="atm-modal-backdrop" id="atm-modal-root" data-action="close-receipt-preview">
           <div class="receipt-slip">
@@ -7892,6 +8325,12 @@ window.ATM_ILLUSTRATIONS = {
             <div class="receipt-slip-row"><span>${zhEn("交易金額", "AMOUNT")}</span><strong>${amtLine}</strong></div>
             <div class="receipt-slip-row"><span>${zhEn("手續費", "FEE")}</span><span>NT$${fmtMoney(CFG.DEMO_DATA.fee)}</span></div>
             <div class="receipt-slip-row"><span>${zhEn("可用餘額", "BALANCE")}</span><strong>${state.hideBalance ? "*****" : "NT$" + fmtMoney(state.balance)}</strong></div>
+            ${
+              isRetained
+                ? `<div class="receipt-slip-row" style="color:#b91c1c;font-weight:800;"><span>${zhEn("異常狀態", "STATUS")}</span><span>${zhEn("退卡失敗（卡片已回收）", "Card Retained")}</span></div>
+                   ${state.transactionType === "withdrawal" ? `<div class="receipt-slip-row" style="color:#b45309;font-weight:800;"><span>${zhEn("鈔券處理", "NOTES")}</span><span>${zhEn("鈔券已回收沖正", "Reclaimed & Reversed")}</span></div>` : ""}`
+                : ""
+            }
             <div class="receipt-slip-foot">
               ${zhEn("客服專線：", "Hotline: ")}${CFG.DEMO_DATA.hotline}<br/>
               ${zhEn("請妥善保管本明細表（點擊任意處關閉）", "Keep this receipt safe (Click anywhere to close)")}
@@ -7932,7 +8371,7 @@ window.ATM_ILLUSTRATIONS = {
   function updateLiveTimerUI() {
     const scr = currentScreen();
     const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
-    const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
+    const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT";
     const timerBadge = document.getElementById("ribbon-timer");
     if (timerBadge) {
       if (isCollectWaitCd) {
@@ -8030,7 +8469,12 @@ window.ATM_ILLUSTRATIONS = {
     const idx = order.indexOf(state.currentScreenId);
     const options = CFG.SCREEN_ORDER.map((id) => {
       const s = CFG.SCREENS[id];
-      const hiddenMark = id === "S03B_FACE_CHECK" && !state.enableFaceCheck ? zhEn(" (已隱藏)", " (off)") : "";
+      const hiddenMark =
+        id === "S03B_FACE_CHECK" && !state.enableFaceCheck
+          ? zhEn(" (已隱藏)", " (off)")
+          : s.isExceptionBranch
+          ? zhEn(" (異常)", " (exc)")
+          : "";
       return `<option value="${id}" ${id === state.currentScreenId ? "selected" : ""}>${s.id} · ${t(s.title)}${hiddenMark}</option>`;
     }).join("");
 
@@ -8221,6 +8665,13 @@ window.ATM_ILLUSTRATIONS = {
             ${zhEn("優先順序：", "Priority: ")}<strong>${(CFG.MODULE_RULES && CFG.MODULE_RULES.priorityOrder) || "明細故障 > 存提故障 > 節慶 > 預設招呼語"}</strong>
             ${activeGreetingReason ? `<br/>${zhEn("目前命中：", "Active Rule: ")}<strong>${activeGreetingReason}</strong>` : ""}
           </div>
+          ${
+            scr.id === "S01_IDLE" && m.cardReader === "fault"
+              ? `<button type="button" class="mini-btn" style="width:100%;color:#166534;border-color:#86efac;background:#f0fdf4;font-weight:800;" data-action="sim-voice-card-error">
+                  🎧 ${zhEn("模擬視障按「5」進入語音模式", "Sim Key '5' Voice Mode Error")}
+                </button>`
+              : ""
+          }
         </div>
       </div>
     `;
@@ -8291,10 +8742,16 @@ window.ATM_ILLUSTRATIONS = {
                       ? `<button type="button" class="mini-btn" style="color:#c2410c;border-color:#fdba74;background:#fff7ed;" data-action="skip-collect-wait">⏩ ${zhEn("立即跳至30秒回收倒數", "Jump to 30s Cd")}</button>`
                       : ""
                   }
+                  ${
+                    scr.id === "S09_TAKE_CARD"
+                      ? `<button type="button" class="mini-btn" style="width:100%;color:#991b1b;border-color:#fca5a5;background:#fef2f2;font-weight:800;" data-action="sim-eject-fail-wd">⚠ ${zhEn("模擬退卡失敗（提款→回收鈔券）", "Sim Eject Fail (Withdraw → Reclaim)")}</button>
+                         <button type="button" class="mini-btn" style="width:100%;color:#9a3412;border-color:#fdba74;background:#fff7ed;font-weight:800;" data-action="sim-eject-fail-other">⚠ ${zhEn("模擬退卡失敗（其他交易）", "Sim Eject Fail (Other Txn)")}</button>`
+                      : ""
+                  }
                 </div>
               `;
             }
-            if (scr.id === "S11_TAKE_RECEIPT") {
+            if (scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT") {
               const total = scr.silentAutoAdvanceSec || 10;
               const val = state.collectWaitSec;
               const pct = Math.max(0, Math.min(100, (val / total) * 100));
@@ -8470,7 +8927,7 @@ window.ATM_ILLUSTRATIONS = {
     if (ribbon) {
       ribbon.classList.toggle("is-hidden", !state.showHeaderRibbon);
       const isCollectWaitCd = scr.id === "S09_TAKE_CARD" || scr.id === "S10_TAKE_CASH";
-      const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT";
+      const isReceiptSilent = scr.id === "S11_TAKE_RECEIPT" || scr.id === "S09D_RETAIN_RECEIPT";
       let timerTxt = `⏱ ${zhEn("待機", "Idle")}`;
       let timerUrgent = false;
       if (isCollectWaitCd) {
@@ -8505,6 +8962,7 @@ window.ATM_ILLUSTRATIONS = {
       const fullBleedScreens = [
         "S01_IDLE",
         "S01B_CARDLESS_MENU",
+        "S01C_VOICE_CARD_ERROR",
         "S03_PIN_ENTRY",
         "S05_MAIN_MENU",
         "S05B_WITHDRAW_AMOUNT",
@@ -8513,6 +8971,9 @@ window.ATM_ILLUSTRATIONS = {
         "S08_RESULT",
         "S08B_CONTINUE_TXN",
         "S09_TAKE_CARD",
+        "S09B_RETAIN_PROCESSING",
+        "S09C_CARD_RETURN_FAILED",
+        "S09D_RETAIN_RECEIPT",
         "S10_TAKE_CASH",
         "S11_TAKE_RECEIPT",
         "S12_THANK_YOU",
@@ -8826,6 +9287,17 @@ window.ATM_ILLUSTRATIONS = {
           goToScreen("S09_TAKE_CARD");
         }
         break;
+      case "sim-voice-card-error":
+        goToScreen("S01C_VOICE_CARD_ERROR");
+        break;
+      case "sim-eject-fail-wd":
+        state.transactionType = "withdrawal";
+        goToScreen("S09B_RETAIN_PROCESSING");
+        break;
+      case "sim-eject-fail-other":
+        state.transactionType = "balance";
+        goToScreen("S09C_CARD_RETURN_FAILED");
+        break;
       case "collect-next": {
         if (e.target.closest("[data-action='open-receipt-preview']")) return;
         const curr = state.currentScreenId;
@@ -8845,6 +9317,8 @@ window.ATM_ILLUSTRATIONS = {
           }
         } else if (curr === "S11_TAKE_RECEIPT") {
           goToScreen(state.continueAfterCollect ? "S05_MAIN_MENU" : "S12_THANK_YOU");
+        } else if (curr === "S09D_RETAIN_RECEIPT") {
+          goToScreen("S01_IDLE");
         }
         break;
       }
@@ -8871,10 +9345,19 @@ window.ATM_ILLUSTRATIONS = {
     if (curr === "S01_IDLE") {
       if (e.key === "1") {
         goToScreen("S01B_CARDLESS_MENU");
+      } else if (e.key === "5" && state.modules.cardReader === "fault") {
+        goToScreen("S01C_VOICE_CARD_ERROR");
       } else if (e.key === "ArrowRight") {
         stepRelative(1);
       } else if (e.key === "ArrowLeft") {
         stepRelative(-1);
+      }
+      return;
+    }
+
+    if (curr === "S01C_VOICE_CARD_ERROR") {
+      if (e.key === "0" || e.key === "Escape") {
+        goToScreen("S01_IDLE");
       }
       return;
     }

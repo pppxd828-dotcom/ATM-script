@@ -217,6 +217,7 @@ window.ATM_CONFIG = {
   SCREEN_ORDER: [
     "S01_IDLE",
     "S01B_CARDLESS_MENU",
+    "S01C_VOICE_CARD_ERROR",
     "S02_READING_CARD",
     "S03_PIN_ENTRY",
     "S03B_FACE_CHECK",
@@ -230,6 +231,9 @@ window.ATM_CONFIG = {
     "S08_RESULT",
     "S08B_CONTINUE_TXN",
     "S09_TAKE_CARD",
+    "S09B_RETAIN_PROCESSING",
+    "S09C_CARD_RETURN_FAILED",
+    "S09D_RETAIN_RECEIPT",
     "S10_TAKE_CASH",
     "S11_TAKE_RECEIPT",
     "S12_THANK_YOU",
@@ -327,6 +331,36 @@ window.ATM_CONFIG = {
       ],
       transitions: [
         { label: { zh: "0 回待機頁", en: "0 Back to Standby" }, target: "S01_IDLE" },
+      ],
+    },
+
+    S01C_VOICE_CARD_ERROR: {
+      id: "S01C_VOICE_CARD_ERROR",
+      stepIndex: 1,
+      isExceptionBranch: true,
+      stageLabel: { zh: "讀卡異常分支", en: "Card Reader Fault" },
+      title: { zh: "視障語音：讀卡機故障提示", en: "Voice Mode: Card Reader Error" },
+      voiceCode: "語音-讀卡異常",
+      voiceText: {
+        zh: "親愛的客戶您好本ATM目前讀卡模組故障，暫時無法提供服務，請在營業時間內逕洽營業窗口辦理，或改用鄰近自動櫃員機，不便之處，敬請見諒。",
+        en: "Dear customer, this ATM's card reader is currently out of order. Please visit a branch counter during business hours or use a nearby ATM. We apologize for the inconvenience.",
+      },
+      timeoutSec: 8,
+      noSessionTimeout: true,
+      isAutoAdvance: true,
+      autoTarget: "S01_IDLE",
+      timeoutLabel: { zh: "8 秒（自動回待機頁）", en: "8s (Return to Standby)" },
+      timeoutBehavior: {
+        zh: "播報完畢後自動返回待機頁（點擊畫面或按 0／Esc 可立即返回）。",
+        en: "Returns to Standby after voice announcement (click or press 0/Esc to return immediately).",
+      },
+      systemNote: {
+        zh: "待機頁顯示讀卡模組故障時，客戶仍插入耳機並按實體鍵「5」進入視障語音模式時顯示此提示頁。",
+        en: "Displayed when the user plugs in headphones and presses key '5' for voice guidance while the card reader is faulted on Standby.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "返回待機頁", en: "Back to Standby" }, target: "S01_IDLE" },
       ],
     },
 
@@ -904,6 +938,97 @@ window.ATM_CONFIG = {
       ],
       transitions: [
         { label: { zh: "已取卡 → 取鈔", en: "Card Taken → Cash" }, target: "S10_TAKE_CASH" },
+        { label: { zh: "提款退卡失敗 → 回收鈔券", en: "WD Eject Fail → Reclaim" }, target: "S09B_RETAIN_PROCESSING" },
+        { label: { zh: "其他交易退卡失敗 → 退卡失敗", en: "Other Eject Fail" }, target: "S09C_CARD_RETURN_FAILED" },
+      ],
+    },
+
+    S09B_RETAIN_PROCESSING: {
+      id: "S09B_RETAIN_PROCESSING",
+      stepIndex: 12,
+      isExceptionBranch: true,
+      stageLabel: { zh: "退卡異常 1/3", en: "Eject Fault 1/3" },
+      title: { zh: "退卡失敗：處理中（回收鈔券）", en: "Card Return Failed: Reclaiming Notes" },
+      voiceCode: "V-ERR-09B",
+      voiceText: {
+        zh: "交易異常處理中，正在回收鈔券，請稍候。",
+        en: "Processing error. Reclaiming banknotes, please wait.",
+      },
+      timeoutSec: 2.5,
+      noSessionTimeout: true,
+      isAutoAdvance: true,
+      autoTarget: "S09C_CARD_RETURN_FAILED",
+      timeoutLabel: { zh: "自動跳轉（2.5 秒）", en: "Auto-advance (2.5s)" },
+      timeoutBehavior: {
+        zh: "回收鈔券完成後自動進入「退卡失敗」畫面（點擊畫面可立即略過）。",
+        en: "Automatically proceeds to Card Return Failed once notes are reclaimed.",
+      },
+      systemNote: {
+        zh: "僅「提款交易」退卡失敗（30 秒倒數歸零並回收卡片）時執行此步驟以回收鈔券；其他非提款交易退卡失敗會略過回收鈔券，直接跳至「退卡失敗」。",
+        en: "Executed ONLY when a withdrawal transaction encounters card-eject failure (reclaims staged banknotes). Other transactions skip directly to Card Return Failed.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "回收完成 → 退卡失敗", en: "Done → Card Return Failed" }, target: "S09C_CARD_RETURN_FAILED" },
+      ],
+    },
+
+    S09C_CARD_RETURN_FAILED: {
+      id: "S09C_CARD_RETURN_FAILED",
+      stepIndex: 12,
+      isExceptionBranch: true,
+      stageLabel: { zh: "退卡異常 2/3", en: "Eject Fault 2/3" },
+      title: { zh: "退卡失敗", en: "Card Return Failed" },
+      voiceCode: "V-ERR-09C",
+      voiceText: {
+        zh: "退卡失敗，卡片已回收，請向櫃檯辦理。",
+        en: "Card return failed. Your card has been collected, please contact branch counter.",
+      },
+      timeoutSec: 5,
+      noSessionTimeout: true,
+      isAutoAdvance: true,
+      autoTarget: "S09D_RETAIN_RECEIPT",
+      timeoutLabel: { zh: "5 秒（自動跳至取明細）", en: "5s (Auto → Receipt)" },
+      timeoutBehavior: {
+        zh: "無操作逾時；顯示 5 秒後自動跳轉至「請取出交易明細」（點擊畫面可立即略過）。",
+        en: "No timeout popup; advances automatically to Take Receipt after 5s.",
+      },
+      systemNote: {
+        zh: "卡片已被機器回收，畫面顯示紅圈叉叉與「卡片已回收，請向櫃檯辦理」，5 秒後出明細表。",
+        en: "Displays red cross icon and branch counter guidance for 5 seconds before dispensing the receipt.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "5 秒後 → 請取出交易明細", en: "Next → Take Receipt" }, target: "S09D_RETAIN_RECEIPT" },
+      ],
+    },
+
+    S09D_RETAIN_RECEIPT: {
+      id: "S09D_RETAIN_RECEIPT",
+      stepIndex: 12,
+      isExceptionBranch: true,
+      stageLabel: { zh: "退卡異常 3/3", en: "Eject Fault 3/3" },
+      title: { zh: "退卡失敗：請取出交易明細", en: "Card Retained: Take Receipt" },
+      voiceCode: "V-ERR-09D",
+      voiceText: {
+        zh: "請取出交易明細。",
+        en: "Please take your receipt.",
+      },
+      timeoutSec: 0,
+      noSessionTimeout: true,
+      silentAutoAdvanceSec: 10,
+      timeoutLabel: { zh: "等待 10 秒（不倒數）→ 待機頁", en: "Wait 10s (No Countdown) → Standby" },
+      timeoutBehavior: {
+        zh: "畫面不顯示倒數；等待 10 秒後自動返回待機頁（點擊插圖可立即返回）。",
+        en: "No visible countdown; returns automatically to Standby after 10s.",
+      },
+      systemNote: {
+        zh: "退卡失敗專屬取明細頁（不顯示 ① ② ③ 步驟導引），可點擊下方按鈕預覽含「卡片已回收」註記之明細表。",
+        en: "Dedicated receipt pickup screen for card-eject failure (no numbered ①②③ list). Click button below to inspect the slip.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "已取明細 → 待機頁", en: "Receipt Taken → Standby" }, target: "S01_IDLE" },
       ],
     },
 

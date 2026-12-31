@@ -4111,4 +4111,173 @@ input {
   height: 164px;
 }
 
+/* ---------------- Card Reader Error Spec (S01 Static / S01C / S09B-D) ---------------- */
+.s01-insert-bare.is-card-fault {
+  opacity: 1;
+  filter: none;
+  cursor: not-allowed;
+}
+
+.s01-insert-bare.is-card-fault:hover,
+.s01-insert-bare.is-card-fault:active {
+  transform: none;
+  filter: none;
+}
+
+.s01-insert-bare.is-card-fault .s01-insert-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.s01-insert-bare.is-card-fault .s01-insert-sub {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.s01-cardreader-err {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.s01-cardreader-err .cr-zh {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.s01-cardreader-err .cr-en {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  margin-left: 6px;
+}
+
+/* S01C Visually-Impaired Key-5 Voice Error Screen */
+.s01c-voice-screen {
+  width: 1024px;
+  height: 768px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #007a00;
+  color: #ffff00;
+  padding: 56px 56px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.s01c-voice-text {
+  text-align: center;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.72;
+  letter-spacing: 0.04em;
+  color: #fde047;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.s01c-voice-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.26);
+  padding: 6px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* S09B / S09C / S09D Card Eject Failure Screens */
+.s09-fail-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  text-align: center;
+  padding: 20px 40px 56px;
+}
+
+.s09-fail-title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.s09-fail-sub {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.s09-fail-msg {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.s09-fail-msg-en {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.s09-reclaim-pill {
+  font-size: 14px;
+  font-weight: 800;
+  color: #14360b;
+  background: #fde047;
+  padding: 5px 16px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.s09d-receipt-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 36px 20px 56px;
+}
+
+.s09d-receipt-copy h1 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.s09d-receipt-copy p {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.radial-spinner-svg {
+  animation: spin 1.2s steps(10, end) infinite;
+}
+
+
 

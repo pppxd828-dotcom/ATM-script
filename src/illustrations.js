@@ -362,7 +362,16 @@ window.ATM_ILLUSTRATIONS = {
   },
 
   /** 待機頁右下角插入卡片動態圖示（參考圖透視藍卡＋金屬卡槽＋黃色箭頭） */
-  insertCardSlot(width = 162) {
+  insertCardSlot(width = 162, cardFault = false) {
+    const cardGroupCls = cardFault ? "" : ` class="svg-insert-card"`;
+    const arrowGroupCls = cardFault ? "" : ` class="svg-bounce-up"`;
+    const forbiddenOverlay = cardFault
+      ? `<!-- Red forbidden symbol at top-left card/slot intersection -->
+         <g aria-hidden="true">
+           <circle cx="46" cy="40" r="19" fill="none" stroke="#EF5350" stroke-width="6.5"/>
+           <line x1="33" y1="53" x2="59" y2="27" stroke="#EF5350" stroke-width="6.5" stroke-linecap="round"/>
+         </g>`
+      : "";
     return `
       <svg width="${width}" height="${Math.round(width * 0.96)}" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
@@ -381,7 +390,7 @@ window.ATM_ILLUSTRATIONS = {
         <rect x="26" y="21" width="128" height="10" rx="5" fill="#475569"/>
         <rect x="30" y="24" width="120" height="4" rx="2" fill="#0F172A"/>
         <!-- Perspective blue IC card -->
-        <g class="svg-insert-card">
+        <g${cardGroupCls}>
           <path d="M40 27 H140 L156 122 Q157 134 145 134 H35 Q23 134 24 122 Z" fill="url(#refBlueCard)" stroke="#0284C7" stroke-width="1.2"/>
           <!-- Small top sheen -->
           <path d="M42 29 H138 L142 52 H38 Z" fill="#FFFFFF" opacity="0.16"/>
@@ -391,8 +400,9 @@ window.ATM_ILLUSTRATIONS = {
           <rect x="75" y="38" width="30" height="22" rx="4" fill="#F2C879" stroke="#C69546" stroke-width="1.4"/>
           <path d="M75 46 H105 M75 53 H105 M85 38 V60 M95 38 V60" stroke="#B58338" stroke-width="1.2"/>
         </g>
+        ${forbiddenOverlay}
         <!-- Golden yellow upward triangle cue -->
-        <g class="svg-bounce-up">
+        <g${arrowGroupCls}>
           <path d="M74 170 Q90 152 106 170 Q90 173 74 170 Z" fill="#FACC15"/>
         </g>
       </svg>
@@ -851,6 +861,32 @@ window.ATM_ILLUSTRATIONS = {
           <text x="15" y="45" font-size="22" font-weight="900" font-style="italic" fill="#ffffff">P</text>
           <text x="29" y="45" font-size="11.5" font-weight="800" fill="#fef08a" letter-spacing="0.4">OST</text>
         </g>
+      </svg>
+    `;
+  },
+
+  /** 退卡失敗「處理中（回收鈔券）」10 條放射狀轉圈動畫 */
+  radialSpinner(size = 112) {
+    const bars = Array.from({ length: 10 }, (_, i) => {
+      const angle = i * 36;
+      const opacity = (0.22 + (i / 9) * 0.78).toFixed(2);
+      return `<rect x="46" y="8" width="8" height="22" rx="4" fill="#FFFFFF" fill-opacity="${opacity}" transform="rotate(${angle} 50 50)"/>`;
+    }).join("");
+    return `
+      <svg class="radial-spinner-svg" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        ${bars}
+      </svg>
+    `;
+  },
+
+  /** 退卡失敗頁深綠光暈＋紅框叉叉圖示 */
+  cardReturnFailedIcon(size = 128) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <circle cx="64" cy="64" r="56" fill="#0B5E22" fill-opacity="0.55"/>
+        <circle cx="64" cy="64" r="36" fill="none" stroke="#EF5350" stroke-width="6.5"/>
+        <line x1="50" y1="50" x2="78" y2="78" stroke="#EF5350" stroke-width="6.5" stroke-linecap="round"/>
+        <line x1="78" y1="50" x2="50" y2="78" stroke="#EF5350" stroke-width="6.5" stroke-linecap="round"/>
       </svg>
     `;
   },
