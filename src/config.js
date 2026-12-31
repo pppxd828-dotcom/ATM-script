@@ -64,6 +64,147 @@ window.ATM_CONFIG = {
     },
   },
 
+  /** 硬體模組狀態快速預設情境（對應待機頁與首頁招呼語規格表） */
+  MODULE_PRESETS: [
+    {
+      id: "all_ok",
+      label: { zh: "全部模組正常（預設）", en: "All Modules OK (Default)" },
+      modules: { cardReader: "ok", withdrawModule: "ok", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "card_only",
+      label: { zh: "僅讀卡機異常（無卡交易）", en: "Card Reader Fault Only" },
+      modules: { cardReader: "fault", withdrawModule: "ok", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "cardless",
+    },
+    {
+      id: "card_plus_wd",
+      label: { zh: "讀卡機＋提款異常（尚可存款）", en: "Card Reader + Withdraw Fault" },
+      modules: { cardReader: "fault", withdrawModule: "fault", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "cardless",
+    },
+    {
+      id: "card_wd_dep",
+      label: { zh: "讀卡機＋存提皆異常（A2.10）", en: "Card + WD + Dep Fault (A2.10)" },
+      modules: { cardReader: "fault", withdrawModule: "fault", depositModule: "fault", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "partial_all",
+      label: { zh: "讀卡正常＋存提補摺明細皆異常", en: "Card OK + All Partial Faults" },
+      modules: { cardReader: "ok", withdrawModule: "fault", depositModule: "fault", passbookModule: "fault", receiptModule: "fault" },
+      cardContext: "passbook",
+    },
+    {
+      id: "wd_fault",
+      label: { zh: "提款異常（鈔匣餘鈔足額）", en: "Withdraw Fault (Notes Full)" },
+      modules: { cardReader: "ok", withdrawModule: "fault", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "no_1000",
+      label: { zh: "千鈔用罄（視同提款異常）", en: "NT$1,000 Empty (WD Fault)" },
+      modules: { cardReader: "ok", withdrawModule: "no_1000", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "no_100",
+      label: { zh: "百鈔用罄（千鈔仍可提領）", en: "NT$100 Empty (1,000 Only)" },
+      modules: { cardReader: "ok", withdrawModule: "no_100", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "dep_fault",
+      label: { zh: "存款模組異常", en: "Deposit Module Fault" },
+      modules: { cardReader: "ok", withdrawModule: "ok", depositModule: "fault", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "wd_dep_fault",
+      label: { zh: "存提模組皆異常", en: "Withdraw & Deposit Fault" },
+      modules: { cardReader: "ok", withdrawModule: "fault", depositModule: "fault", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "passbook",
+    },
+    {
+      id: "rcpt_fault",
+      label: { zh: "明細表故障／用罄（最高優先）", en: "Receipt Fault / Empty (Top Prio)" },
+      modules: { cardReader: "ok", withdrawModule: "ok", depositModule: "ok", passbookModule: "ok", receiptModule: "fault" },
+      cardContext: "passbook",
+    },
+    {
+      id: "cardless_ok",
+      label: { zh: "無卡交易入口（模組正常）", en: "Cardless Menu (Normal)" },
+      modules: { cardReader: "ok", withdrawModule: "ok", depositModule: "ok", passbookModule: "ok", receiptModule: "ok" },
+      cardContext: "cardless",
+    },
+  ],
+
+  /** 招呼語與語音優先順序：明細故障 > 存提故障 > 節慶 > 預設招呼語 */
+  MODULE_RULES: {
+    priorityOrder: "明細故障 > 存提故障 > 節慶 > 預設招呼語",
+    greetings: {
+      menu1: {
+        voiceCode: "選單1",
+        greetingZh: "親愛的客戶，您好！",
+        greetingSub: "Welcome!",
+        voiceText: {
+          zh: "親愛的客戶您好，快速提款請按71至77，查詢餘額請按0或選擇其他功能",
+          en: "Dear customer, for quick withdrawal press 71 to 77, for balance inquiry press 0 or select another service.",
+        },
+      },
+      menu2: {
+        voiceCode: "選單2",
+        greetingZh: "親愛的客戶，您好！目前暫停提款服務",
+        greetingSub: "Cash withdrawal is temporarily unavailable.",
+        voiceText: {
+          zh: "親愛的客戶您好，本ATM目前提款功能暫停使用，可選擇其他功能或改用鄰近ATM",
+          en: "Dear customer, cash withdrawal is temporarily unavailable at this ATM. Please choose another service or use a nearby ATM.",
+        },
+      },
+      menu3: {
+        voiceCode: "選單3",
+        greetingZh: "親愛的客戶，您好！目前暫停存款服務",
+        greetingSub: "Cash deposit is temporarily unavailable.",
+        voiceText: {
+          zh: "親愛的客戶您好，本ATM目前存款功能暫停使用，可選擇其他功能或改用鄰近ATM",
+          en: "Dear customer, cash deposit is temporarily unavailable at this ATM. Please choose another service or use a nearby ATM.",
+        },
+      },
+      menu4: {
+        voiceCode: "選單4",
+        greetingZh: "親愛的客戶，您好！目前暫停提款及存款服務",
+        greetingSub: "Withdrawal & deposit are temporarily unavailable.",
+        voiceText: {
+          zh: "親愛的客戶您好，本ATM目前提款及存款功能暫停使用，可選擇其他功能或改用鄰近ATM",
+          en: "Dear customer, both withdrawal and deposit are temporarily unavailable at this ATM. Please choose another service or use a nearby ATM.",
+        },
+      },
+      menu5: {
+        voiceCode: "選單5",
+        greetingZh: "親愛的客戶，您好！目前暫停明細表列印服務",
+        greetingSub: "Receipt printing is temporarily unavailable.",
+        voiceText: {
+          zh: "親愛的客戶您好，本ATM目前暫停明細表列印服務",
+          en: "Dear customer, receipt printing is temporarily unavailable at this ATM.",
+        },
+      },
+      menu34: {
+        voiceCode: "選單34",
+        greetingZh: "無卡交易",
+        greetingSub: "Cardless Transaction",
+        voiceText: {
+          zh: "無卡交易，提款請按1，存款請按2，或按0回首頁",
+          en: "Cardless Transaction. Press 1 for withdrawal, 2 for deposit, or 0 for home.",
+        },
+      },
+      festival: {
+        greetingZh: "親愛的客戶，您好！祝您佳節愉快！",
+        greetingSub: "Happy Holidays!",
+      },
+    },
+  },
+
   SCREEN_ORDER: [
     "S01_IDLE",
     "S02_READING_CARD",
@@ -102,8 +243,8 @@ window.ATM_CONFIG = {
         en: "Continuously rotates promotional banners; language reverts to Traditional Chinese after 30s idle.",
       },
       systemNote: {
-        zh: "硬體監聽插卡槽感應器；支援螢幕右下角直接切換繁中／英文，點選右側「請插入金融卡」圖示即可模擬插卡。",
-        en: "Hardware listens to card-reader sensor. Tap the glowing card slot on the right to simulate card insertion.",
+        zh: "硬體監聽插卡槽感應器；「暫停服務公告」區、底部「本機可提領面額／語言」區與「暫停服務頁 (A2.10)」皆會依右側訊息說明框內的硬體模組狀態即時聯動。",
+        en: "Standby service alert, bottom denomination/language bar, and Out-of-Service screen (A2.10) dynamically update based on the hardware module controls in the Spec Box.",
       },
       errorSpecs: [
         {
@@ -348,8 +489,8 @@ window.ATM_CONFIG = {
       title: { zh: "金融卡首頁", en: "Card Home Menu" },
       voiceCode: "選單1",
       voiceText: {
-        zh: "親愛的客戶您好，快速提款請按71至77，查詢餘額請按0、或選擇其他功能",
-        en: "Dear customer, for quick withdrawal press 71 to 77, for balance inquiry press 0, or select another service.",
+        zh: "親愛的客戶您好，快速提款請按71至77，查詢餘額請按0或選擇其他功能",
+        en: "Dear customer, for quick withdrawal press 71 to 77, for balance inquiry press 0 or select another service.",
       },
       timeoutSec: 45,
       timeoutLabel: { zh: "45 秒", en: "45 seconds" },
@@ -358,8 +499,8 @@ window.ATM_CONFIG = {
         en: "Shows 10-second continuation prompt after 45s idle; ejects card if unanswered.",
       },
       systemNote: {
-        zh: "鍵盤按 7+1／3／5／6／7（或直接點選左側白鈕）會直接快速提款發鈔（略過換鈔與繼續交易，無法連續交易）；按 0 查詢餘額，按 1 進入自訂提款（支援換鈔與連續交易）。",
-        en: "Keyboard 7+1/3/5/6/7 (or clicking left buttons) triggers instant quick withdrawal (direct dispense, skips Change Notes and cannot continue transactions). Press 0 for balance inquiry, 1 for Withdrawal.",
+        zh: "招呼語與語音依「明細故障 > 存提故障 > 節慶 > 預設招呼語」優先順序動態切換（選單1～5／選單34），可於右側「硬體模組狀態模擬」即時切換驗證。",
+        en: "Greeting and voice prompt dynamically follow priority: Receipt Fault > WD/Dep Fault > Festival > Default (選單1–5 / 選單34). Test combinations in the Spec Box module panel.",
       },
       errorSpecs: [
         {

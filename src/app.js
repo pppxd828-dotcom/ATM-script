@@ -40,6 +40,16 @@
     collectPhase: "idle", // 'idle' | 'wait' | 'countdown' | 'silent_wait'
     collectWaitSec: 10,
     collectCountdownSec: 30,
+    modules: {
+      cardReader: "ok", // 'ok' | 'fault'
+      withdrawModule: "ok", // 'ok' | 'no_100' | 'no_1000' | 'fault'
+      depositModule: "ok", // 'ok' | 'fault'
+      passbookModule: "ok", // 'ok' | 'fault'
+      receiptModule: "ok", // 'ok' | 'fault'
+    },
+    cardContext: "passbook", // 'passbook' | 'giro' | 'interbank' | 'cardless'
+    festivalMode: false,
+    activeModulePreset: "all_ok",
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
     speaking: false,
@@ -80,6 +90,269 @@
     return CFG.SCREENS[state.currentScreenId];
   }
 
+  function resolveStandbyModuleState() {
+    const m = state.modules;
+    const cardOk = m.cardReader === "ok";
+    const wdFault = m.withdrawModule === "fault" || m.withdrawModule === "no_1000";
+    const onlyThousand = m.withdrawModule === "no_100";
+    const depFault = m.depositModule === "fault";
+    const pbFault = m.passbookModule === "fault";
+    const rcptFault = m.receiptModule === "fault";
+    const anyPartialFault = wdFault || depFault || pbFault || rcptFault;
+
+    const faultItemsZh = [];
+    const faultItemsEn = [];
+    if (wdFault) {
+      faultItemsZh.push("提款");
+      faultItemsEn.push("withdrawal");
+    }
+    if (depFault) {
+      faultItemsZh.push("存款");
+      faultItemsEn.push("deposit");
+    }
+    if (pbFault) {
+      faultItemsZh.push("補摺");
+      faultItemsEn.push("passbook update");
+    }
+    if (rcptFault) {
+      faultItemsZh.push("明細表列印");
+      faultItemsEn.push("paper receipt");
+    }
+
+    const alertZh = faultItemsZh.length ? `暫停${faultItemsZh.join("、")}服務` : "";
+    const alertEn = faultItemsEn.length ? `Suspension of ${faultItemsEn.join(", ")} services.` : "";
+
+    // 讀卡異常 ＋ 存、提皆異常 -> 暫停服務頁 (A2.10)
+    if (!cardOk && wdFault && depFault) {
+      return {
+        cardOk,
+        wdFault,
+        onlyThousand,
+        depFault,
+        pbFault,
+        rcptFault,
+        anyPartialFault,
+        showOutOfServiceA210: true,
+        showServiceAlert: true,
+        alertZh,
+        alertEn,
+        bottomMode: "normal",
+        showDenomBlock: false,
+        availableBills: [],
+        showLangBtn: false,
+        insertCardDisabled: true,
+      };
+    }
+
+    // 模組全正常（或僅百鈔用罄、千鈔尚可提領）
+    if (cardOk && !anyPartialFault) {
+      return {
+        cardOk,
+        wdFault,
+        onlyThousand,
+        depFault,
+        pbFault,
+        rcptFault,
+        anyPartialFault,
+        showOutOfServiceA210: false,
+        showServiceAlert: false,
+        alertZh: "",
+        alertEn: "",
+        bottomMode: "normal",
+        showDenomBlock: true,
+        availableBills: onlyThousand ? [1000] : [1000, 100],
+        showLangBtn: true,
+        insertCardDisabled: false,
+      };
+    }
+
+    // 讀卡異常，其餘正常 -> 移除公告區，底部顯示讀卡故障提示並移除面額／icon／語言
+    if (!cardOk && !anyPartialFault) {
+      return {
+        cardOk,
+        wdFault,
+        onlyThousand,
+        depFault,
+        pbFault,
+        rcptFault,
+        anyPartialFault,
+        showOutOfServiceA210: false,
+        showServiceAlert: false,
+        alertZh: "",
+        alertEn: "",
+        bottomMode: "card_reader_error",
+        showDenomBlock: false,
+        availableBills: [],
+        showLangBtn: false,
+        insertCardDisabled: true,
+      };
+    }
+
+    // 讀卡異常 ＋ 部分異常（存提至少一個正常）
+    if (!cardOk && anyPartialFault) {
+      return {
+        cardOk,
+        wdFault,
+        onlyThousand,
+        depFault,
+        pbFault,
+        rcptFault,
+        anyPartialFault,
+        showOutOfServiceA210: false,
+        showServiceAlert: true,
+        alertZh,
+        alertEn,
+        bottomMode: "card_reader_error",
+        showDenomBlock: false,
+        availableBills: [],
+        showLangBtn: false,
+        insertCardDisabled: true,
+      };
+    }
+
+    // 讀卡正常 ＋ 部分異常
+    return {
+      cardOk,
+      wdFault,
+      onlyThousand,
+      depFault,
+      pbFault,
+      rcptFault,
+      anyPartialFault,
+      showOutOfServiceA210: false,
+      showServiceAlert: true,
+      alertZh,
+      alertEn,
+      bottomMode: "normal",
+      showDenomBlock: !wdFault,
+      availableBills: wdFault ? [] : onlyThousand ? [1000] : [1000, 100],
+      showLangBtn: true,
+      insertCardDisabled: false,
+    };
+  }
+
+  function resolveMenuGreetingAndVoice() {
+    const g = (CFG.MODULE_RULES && CFG.MODULE_RULES.greetings) || {};
+    const m = state.modules;
+    const rcptFault = m.receiptModule === "fault";
+    const wdFault = m.withdrawModule === "fault" || m.withdrawModule === "no_1000";
+    // 多語介面暫未開放他行卡存款
+    const effectiveDepFault =
+      m.depositModule === "fault" && !(state.cardContext === "interbank" && state.lang !== "zh");
+
+    // 優先順序：明細故障 > 存提故障 > 節慶 > 預設招呼語
+    if (rcptFault) {
+      return {
+        ...g.menu5,
+        tone: "warning",
+        reason: zhEn("明細故障（最高優先）", "Receipt Fault (Highest)"),
+        wdFault,
+        depFault: m.depositModule === "fault",
+        rcptFault,
+      };
+    }
+
+    if (wdFault && effectiveDepFault) {
+      return {
+        ...g.menu4,
+        tone: "warning",
+        reason: zhEn("存提故障", "WD & Dep Fault"),
+        wdFault,
+        depFault: m.depositModule === "fault",
+        rcptFault,
+      };
+    }
+
+    if (wdFault) {
+      return {
+        ...g.menu2,
+        tone: "warning",
+        reason: zhEn("無法提款", "Withdraw Fault"),
+        wdFault,
+        depFault: m.depositModule === "fault",
+        rcptFault,
+      };
+    }
+
+    if (effectiveDepFault) {
+      return {
+        ...g.menu3,
+        tone: "warning",
+        reason: zhEn("無法存款", "Deposit Fault"),
+        wdFault,
+        depFault: m.depositModule === "fault",
+        rcptFault,
+      };
+    }
+
+    if (state.festivalMode) {
+      const baseVoice = state.cardContext === "cardless" ? g.menu34 : g.menu1;
+      return {
+        voiceCode: baseVoice.voiceCode,
+        voiceText: baseVoice.voiceText,
+        greetingZh: g.festival.greetingZh,
+        greetingSub: g.festival.greetingSub,
+        tone: "festival",
+        reason: zhEn("節慶招呼語", "Festival Greeting"),
+        wdFault,
+        depFault: m.depositModule === "fault",
+        rcptFault,
+      };
+    }
+
+    if (state.cardContext === "cardless") {
+      return {
+        ...g.menu34,
+        tone: "normal",
+        reason: zhEn("無卡預設", "Cardless Default"),
+        wdFault,
+        depFault: m.depositModule === "fault",
+        rcptFault,
+      };
+    }
+
+    return {
+      ...g.menu1,
+      tone: "normal",
+      reason: zhEn("預設招呼語", "Default Greeting"),
+      wdFault,
+      depFault: m.depositModule === "fault",
+      rcptFault,
+    };
+  }
+
+  function getEffectiveVoice(scr) {
+    if (scr && scr.id === "S05_MAIN_MENU") {
+      const resolved = resolveMenuGreetingAndVoice();
+      return {
+        voiceCode: resolved.voiceCode,
+        voiceText: resolved.voiceText,
+      };
+    }
+    return {
+      voiceCode: scr ? scr.voiceCode : "",
+      voiceText: scr ? scr.voiceText : "",
+    };
+  }
+
+  function syncPresetIdFromModules() {
+    const presets = CFG.MODULE_PRESETS || [];
+    const matched = presets.find((p) => {
+      if (p.cardContext !== state.cardContext) return false;
+      return Object.keys(p.modules).every((k) => p.modules[k] === state.modules[k]);
+    });
+    state.activeModulePreset = matched ? matched.id : "custom";
+  }
+
+  function applyModulePreset(presetId) {
+    const preset = (CFG.MODULE_PRESETS || []).find((p) => p.id === presetId);
+    if (!preset) return;
+    state.modules = { ...preset.modules };
+    state.cardContext = preset.cardContext;
+    state.activeModulePreset = preset.id;
+    renderAll();
+  }
+
   function activeErrorSpec() {
     if (!state.activeErrorCode) return null;
     const scr = currentScreen();
@@ -113,7 +386,8 @@
 
   function speakCurrentVoice() {
     const scr = currentScreen();
-    const text = t(scr.voiceText);
+    const eff = getEffectiveVoice(scr);
+    const text = t(eff.voiceText);
     if (!("speechSynthesis" in window)) {
       state.speaking = true;
       renderSpecPanel();
@@ -184,6 +458,7 @@
       state.isQuickWithdraw = false;
       state.wantsChangeNotes = false;
       state.continueAfterCollect = false;
+      state.wantsReceipt = true;
       state.transactionType = opts.keepTxn ? state.transactionType : "withdrawal";
     }
     if (screenId === "S03_PIN_ENTRY") {
@@ -193,6 +468,7 @@
       state.isQuickWithdraw = false;
       state.wantsChangeNotes = false;
       state.continueAfterCollect = false;
+      state.wantsReceipt = true;
     }
     if (screenId === "S05B_WITHDRAW_AMOUNT") {
       state.amountInput = "";
@@ -381,9 +657,24 @@
   }
 
   function attemptWithdraw(amt, isQuick = false) {
+    const mod = state.modules.withdrawModule;
+    if (mod === "fault" || mod === "no_1000") {
+      setError("E-AMT-03", zhEn("本機台目前暫停提款服務，請選擇其他功能或改用鄰近ATM。", "Cash withdrawal is temporarily unavailable."), "error");
+      return;
+    }
+    const onlyThousand = mod === "no_100";
+    const minStep = onlyThousand ? 1000 : 100;
     const n = Number(amt);
-    if (!n || n < 100 || n % 100 !== 0) {
-      setError("E-AMT-01");
+    if (!n || n < minStep || n % minStep !== 0) {
+      if (onlyThousand) {
+        setError(
+          "E-AMT-01",
+          zhEn("目前僅提供仟元鈔（百鈔已用罄），請輸入 1,000 的整數倍金額。", "NT$100 notes unavailable. Please enter a multiple of 1,000."),
+          "warning"
+        );
+      } else {
+        setError("E-AMT-01");
+      }
       return;
     }
     if (n > CFG.DEMO_DATA.singleLimit) {
@@ -399,8 +690,8 @@
     state.isQuickWithdraw = !!isQuick;
     state.continueAfterCollect = false;
 
-    if (isQuick) {
-      // 快速提款（71~77）直接快速提款發鈔，且不能連續交易
+    if (isQuick || onlyThousand) {
+      // 快速提款（71~77）或僅提供仟元鈔時直接扣款發鈔（略過是否換鈔）
       state.wantsChangeNotes = false;
       state.balance -= n;
       goToScreen("S06_PROCESSING");
@@ -556,6 +847,50 @@
         `
         : "";
 
+      const mod = resolveStandbyModuleState();
+      if (mod.showOutOfServiceA210) {
+        return `
+          <div class="s01-oos-screen">
+            <div class="s01-top-row">
+              <div class="s01-announce-bar">
+                <span class="s01-announce-icon">${ILL.bellIcon(21)}</span>
+                <span class="s01-announce-text">${t(d.standbyAnnouncement)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="s01-oos-code-pill">A2.10</span>
+                <span class="s01-machine-id">${d.atmId}</span>
+              </div>
+            </div>
+            <div class="s01-oos-body">
+              <div class="s01-oos-card">
+                <div class="s01-oos-icon">!</div>
+                <h1>${zhEn("本機台暫停服務", "Temporarily Out of Service")}</h1>
+                <p class="s01-oos-en">${state.lang === "zh" ? "Temporarily Out of Service" : "本機台暫停服務"}</p>
+                <div class="s01-service-alert">
+                  <span class="s01-service-alert-icon">!</span>
+                  <div class="s01-service-alert-text">
+                    <strong>${state.lang === "zh" ? `讀卡機異常，${mod.alertZh}` : `Card reader error. ${mod.alertEn}`}</strong>
+                    <span>${state.lang === "zh" ? `Card reader error. ${mod.alertEn}` : `讀卡機異常，${mod.alertZh}`}</span>
+                  </div>
+                </div>
+                <div class="s01-oos-hotline">
+                  ${zhEn("造成您的不便，敬請見諒。客服專線：", "We apologize for the inconvenience. Hotline:")}<strong>${d.hotline}</strong>
+                </div>
+              </div>
+            </div>
+            <div class="s01-bottom-bar" style="justify-content:flex-end;">
+              <div class="s01-util-actions">
+                <button type="button" class="s01-util-pill" data-action="open-contact-modal">
+                  <span>${zhEn("聯絡我們 Contact Us", "Contact Us 聯絡我們")}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const cardDisabled = outOfService || mod.insertCardDisabled;
+
       return `
         <div class="s01-screen">
           <div class="s01-top-row">
@@ -608,35 +943,49 @@
                 </div>
               </div>
 
-              <div class="s01-service-alert">
-                <span class="s01-service-alert-icon">!</span>
-                <div class="s01-service-alert-text">
-                  <strong>${t(d.standbyServiceAlert)}</strong>
-                  <span>${state.lang === "zh" ? d.standbyServiceAlert.en : d.standbyServiceAlert.zh}</span>
-                </div>
-              </div>
+              ${
+                mod.showServiceAlert
+                  ? `<div class="s01-service-alert">
+                      <span class="s01-service-alert-icon">!</span>
+                      <div class="s01-service-alert-text">
+                        <strong>${state.lang === "zh" ? mod.alertZh : mod.alertEn}</strong>
+                        <span>${state.lang === "zh" ? mod.alertEn : mod.alertZh}</span>
+                      </div>
+                    </div>`
+                  : ""
+              }
             </div>
 
-            <button type="button" class="s01-insert-bare ${outOfService ? "is-disabled" : ""}" data-action="insert-card" ${outOfService ? "disabled" : ""} aria-label="${zhEn("請插入卡片", "Insert Card")}">
-              <span class="s01-insert-title">${outOfService ? zhEn("暫停服務", "Unavailable") : zhEn("請插入卡片", "Insert Card")}</span>
-              <span class="s01-insert-sub">${outOfService ? zhEn("維護中", "Out of Service") : zhEn("Insert Card", "Tap to simulate")}</span>
+            <button type="button" class="s01-insert-bare ${cardDisabled ? "is-disabled" : ""}" data-action="insert-card" ${cardDisabled ? "disabled" : ""} aria-label="${zhEn("請插入卡片", "Insert Card")}">
+              <span class="s01-insert-title">${outOfService ? zhEn("暫停服務", "Unavailable") : mod.insertCardDisabled ? zhEn("讀卡機故障", "Card Error") : zhEn("請插入卡片", "Insert Card")}</span>
+              <span class="s01-insert-sub">${outOfService ? zhEn("維護中", "Out of Service") : mod.insertCardDisabled ? zhEn("Card Reader Error", "讀卡機故障") : zhEn("Insert Card", "Tap to simulate")}</span>
               ${ILL.insertCardSlot(162)}
             </button>
           </div>
 
           <div class="s01-bottom-bar">
-            <div class="s01-denom-group">
-              <span>${zhEn("本機可提領面額", "Available Notes")}</span>
-              <span class="s01-denom-bills">
-                ${(d.availableDenominations || [1000, 100]).map((amt) => ILL.billBadge(amt)).join("")}
-              </span>
-            </div>
+            ${
+              mod.bottomMode === "card_reader_error"
+                ? `<div class="s01-cardreader-err">讀卡機暫時故障，僅提供無卡交易 Card reader error. Cardless transactions only.</div>`
+                : mod.showDenomBlock
+                ? `<div class="s01-denom-group">
+                    <span>${zhEn("本機可提領面額", "Available Notes")}</span>
+                    <span class="s01-denom-bills">
+                      ${mod.availableBills.map((amt) => ILL.billBadge(amt)).join("")}
+                    </span>
+                  </div>`
+                : `<div></div>`
+            }
             <div class="s01-util-actions">
-              ${langPopover}
-              <button type="button" class="s01-util-pill ${state.langPopoverOpen ? "is-open" : ""}" data-action="toggle-lang-popover">
-                <span>${zhEn("語言 Language", "Language 語言")}</span>
-                ${ILL.langFlags()}
-              </button>
+              ${mod.showLangBtn ? langPopover : ""}
+              ${
+                mod.showLangBtn
+                  ? `<button type="button" class="s01-util-pill ${state.langPopoverOpen ? "is-open" : ""}" data-action="toggle-lang-popover">
+                      <span>${zhEn("語言 Language", "Language 語言")}</span>
+                      ${ILL.langFlags()}
+                    </button>`
+                  : ""
+              }
               <button type="button" class="s01-util-pill" data-action="open-contact-modal">
                 <span>${zhEn("聯絡我們 Contact Us", "Contact Us 聯絡我們")}</span>
               </button>
@@ -805,6 +1154,11 @@
 
     if (id === "S05_MAIN_MENU") {
       const d = CFG.DEMO_DATA;
+      const mv = resolveMenuGreetingAndVoice();
+      const wdFault = mv.wdFault;
+      const depFault = mv.depFault;
+      const onlyThousand = state.modules.withdrawModule === "no_100";
+
       const quickList = d.quickWithdrawOptions || [
         { key: "71", subKey: "1", amount: 1000 },
         { key: "73", subKey: "3", amount: 3000 },
@@ -815,7 +1169,7 @@
       const quickButtons = quickList
         .map(
           (item) => `
-          <button type="button" class="s05-quick-btn ${state.quickKeyPrefix === "7" ? "is-combo-hl" : ""} ${err && err.code === "E-AMT-03" && item.amount > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${item.amount}" data-key="${item.key}">
+          <button type="button" class="s05-quick-btn ${wdFault ? "is-mod-disabled" : ""} ${!wdFault && state.quickKeyPrefix === "7" ? "is-combo-hl" : ""} ${!wdFault && err && err.code === "E-AMT-03" && item.amount > state.balance ? "is-error-hl" : ""}" data-action="quick-withdraw" data-amount="${item.amount}" data-key="${item.key}" ${wdFault ? "disabled" : ""}>
             <span class="s05-key-circle">${item.key}</span>
             <span class="s05-quick-amt">${fmtMoney(item.amount)}</span>
           </button>`
@@ -823,8 +1177,24 @@
         .join("");
 
       const tiles = [
-        { num: "1", key: "withdraw", icon: "withdraw", zh: "提款", en: "Cash Withdrawal", pill: zhEn("供換鈔", "Change Notes") },
-        { num: "2", key: "deposit", icon: "deposit", zh: "存款", en: "Cash Deposit" },
+        {
+          num: "1",
+          key: "withdraw",
+          icon: "withdraw",
+          zh: "提款",
+          en: "Cash Withdrawal",
+          pill: wdFault ? zhEn("暫停", "Off") : onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
+          isFault: wdFault,
+        },
+        {
+          num: "2",
+          key: "deposit",
+          icon: "deposit",
+          zh: "存款",
+          en: "Cash Deposit",
+          pill: depFault ? zhEn("暫停", "Off") : "",
+          isFault: depFault,
+        },
         { num: "3", key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer" },
         { num: "4", key: "payment", icon: "payment", zh: "繳費稅", en: "Payment" },
         { num: "5", key: "settings", icon: "settings", zh: "設定", en: "Settings" },
@@ -832,6 +1202,16 @@
       ];
 
       const alertHtml = renderActiveErrorBanner();
+      const welcomeCls =
+        mv.tone === "warning" ? "is-warning" : mv.tone === "festival" ? "is-festival" : "";
+      const welcomePrimary =
+        state.lang === "zh" ? mv.greetingZh : mv.greetingSub || mv.greetingZh;
+      const welcomeSecondary =
+        mv.tone === "warning"
+          ? ""
+          : state.lang === "zh"
+          ? mv.greetingSub
+          : mv.greetingZh;
 
       return `
         <div class="ref-screen">
@@ -843,7 +1223,7 @@
             <span class="s01-machine-id">${d.atmId}</span>
           </div>
 
-          ${state.quickKeyPrefix === "7" ? `<div class="s05-combo-pill">⌨ ${zhEn("已按 7 → 請再按 1 / 3 / 5 / 6 / 7 快速提款", "Pressed 7 → Press 1/3/5/6/7")}</div>` : ""}
+          ${!wdFault && state.quickKeyPrefix === "7" ? `<div class="s05-combo-pill">⌨ ${zhEn("已按 7 → 請再按 1 / 3 / 5 / 6 / 7 快速提款", "Pressed 7 → Press 1/3/5/6/7")}</div>` : ""}
           ${alertHtml ? `<div class="s01-alert-overlay">${alertHtml}</div>` : ""}
 
           <div class="s05-body">
@@ -852,19 +1232,19 @@
               ${quickButtons}
             </div>
             <div class="s05-right-col">
-              <div class="s05-welcome-row">
-                <strong>${zhEn("親愛的客戶，您好！", "Welcome!")}</strong>
-                <span>${zhEn("Welcome!", "親愛的客戶，您好！")}</span>
+              <div class="s05-welcome-row ${welcomeCls}">
+                <strong>${welcomePrimary}</strong>
+                ${welcomeSecondary ? `<span>${welcomeSecondary}</span>` : ""}
               </div>
               <div class="s05-tile-grid">
                 ${tiles
                   .map(
                     (item) => `
-                    <button type="button" class="s05-tile" data-action="menu-service" data-service="${item.key}">
+                    <button type="button" class="s05-tile ${item.isFault ? "is-mod-disabled" : ""}" data-action="menu-service" data-service="${item.key}" ${item.isFault ? "disabled" : ""}>
                       <div class="s05-tile-head">
                         <span class="s05-tile-num">${item.num}</span>
                         <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
-                        ${item.pill ? `<span class="s05-tile-pill">${item.pill}</span>` : ""}
+                        ${item.pill ? `<span class="${item.isFault ? "s05-mod-badge" : "s05-tile-pill"}">${item.pill}</span>` : ""}
                       </div>
                       <div class="s05-tile-sub">${state.lang === "zh" ? item.en : item.zh}</div>
                       <div class="s05-tile-icon">${ILL.serviceIcon(item.icon)}</div>
@@ -888,9 +1268,16 @@
 
     if (id === "S05B_WITHDRAW_AMOUNT") {
       const d = CFG.DEMO_DATA;
+      const onlyThousand = state.modules.withdrawModule === "no_100";
       const isFieldError = err && ["E-AMT-01", "E-AMT-02", "E-AMT-03"].includes(err.code);
       const boxCls = isFieldError ? "is-field-error" : "";
       const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "";
+      const limitZh = onlyThousand
+        ? "每次限額6萬元，僅可提領1000元（百鈔已用罄）"
+        : "每次限額6萬元，可提領1000元、100元";
+      const limitEn = onlyThousand
+        ? "Max. amount per transaction NT$60,000 with NT$1,000 notes only."
+        : "Max. amount per transaction NT$60,000 with 1000 or 100 notes.";
       return `
         <div class="ref-screen">
           <div class="ref-top-id-row"><span>${d.atmId}</span></div>
@@ -902,8 +1289,8 @@
             <div class="s05b-limit-bar">
               <span class="s01-service-alert-icon">!</span>
               <div>
-                <strong>${zhEn("每次限額6萬元，可提領1000元、100元", "Max. amount per transaction NT$60,000 with 1000 or 100 notes.")}</strong>
-                <span>${state.lang === "zh" ? "Max. amount per transaction NT$60,000 with 1000 or 100 notes." : "每次限額6萬元，可提領1000元、100元"}</span>
+                <strong>${zhEn(limitZh, limitEn)}</strong>
+                <span>${state.lang === "zh" ? limitEn : limitZh}</span>
               </div>
             </div>
             <div class="s05b-content-grid">
@@ -1039,6 +1426,7 @@
     if (id === "S08_RESULT") {
       const d = CFG.DEMO_DATA;
       const balDisplay = state.hideBalance ? "**********" : `NT$${fmtMoney(state.balance)}`;
+      const rcptDisabled = (err && err.code === "E-PRN-01") || state.modules.receiptModule === "fault";
       return `
         <div class="ref-screen">
           <div class="ref-top-id-row"><span>${d.atmId}</span></div>
@@ -1061,6 +1449,11 @@
             </div>
 
             ${renderActiveErrorBanner()}
+            ${
+              state.modules.receiptModule === "fault" && !(err && err.code === "E-PRN-01")
+                ? `<div class="s08-mod-warn" role="alert">⚠ ${zhEn("本ATM目前暫停明細表列印服務，請選擇「9 不列印明細表」。", "Receipt printing is currently unavailable. Please choose '9 No Receipt'.")}</div>`
+                : ""
+            }
 
             <div class="s08-kpi-bar">
               <div class="s08-kpi-cell">
@@ -1113,7 +1506,7 @@
           </div>
 
           <div class="ref-dual-btns">
-            <button type="button" class="ref-big-btn is-white" data-action="finish-receipt" data-receipt="yes" ${err && err.code === "E-PRN-01" ? "disabled" : ""}>
+            <button type="button" class="ref-big-btn is-white" data-action="finish-receipt" data-receipt="yes" ${rcptDisabled ? "disabled" : ""}>
               <span class="k-num">8</span>
               <span class="k-title">${zhEn("列印明細表", "Receipt")}</span>
               <span class="k-sub">${state.lang === "zh" ? "Receipt" : "列印明細表"}</span>
@@ -1544,6 +1937,94 @@
           </div>`
         : `<div class="spec-note">${zhEn("此頁無使用者輸入錯誤狀態（屬於結果／收尾畫面）。", "No input error states on this screen.")}</div>`;
 
+    const effVoice = getEffectiveVoice(scr);
+    const activeGreetingReason =
+      scr.id === "S05_MAIN_MENU" ? resolveMenuGreetingAndVoice().reason : "";
+
+    const presets = CFG.MODULE_PRESETS || [];
+    const presetOptions = presets
+      .map(
+        (p) =>
+          `<option value="${p.id}" ${state.activeModulePreset === p.id ? "selected" : ""}>${t(p.label)}</option>`
+      )
+      .join("") + (state.activeModulePreset === "custom" ? `<option value="custom" selected>${zhEn("自訂模組組合", "Custom Combination")}</option>` : "");
+
+    const m = state.modules;
+    const moduleSimHtml = `
+      <div class="spec-section">
+        <div class="spec-label">
+          <span>${zhEn("硬體模組狀態模擬", "Hardware Module Simulator")}</span>
+          <span style="color:#0b6b23;">${zhEn("即時聯動待機／首頁", "Live")}</span>
+        </div>
+        <div class="module-sim-box">
+          <select class="module-preset-select" id="module-preset-select" aria-label="Module preset">
+            ${presetOptions}
+          </select>
+          <div class="module-sim-grid">
+            <div class="module-sim-field">
+              <label for="mod-card-reader">${zhEn("讀卡模組", "Card Reader")}</label>
+              <select class="module-sim-select" id="mod-card-reader" data-mod="cardReader">
+                <option value="ok" ${m.cardReader === "ok" ? "selected" : ""}>${zhEn("正常", "OK")}</option>
+                <option value="fault" ${m.cardReader === "fault" ? "selected" : ""}>${zhEn("異常", "Fault")}</option>
+              </select>
+            </div>
+            <div class="module-sim-field">
+              <label for="mod-withdraw">${zhEn("提款／鈔匣", "Withdraw / Cash")}</label>
+              <select class="module-sim-select" id="mod-withdraw" data-mod="withdrawModule">
+                <option value="ok" ${m.withdrawModule === "ok" ? "selected" : ""}>${zhEn("正常 (1000/100)", "OK (1000/100)")}</option>
+                <option value="no_100" ${m.withdrawModule === "no_100" ? "selected" : ""}>${zhEn("百鈔用罄 (僅1000)", "100 Empty (1000)")}</option>
+                <option value="no_1000" ${m.withdrawModule === "no_1000" ? "selected" : ""}>${zhEn("千鈔用罄 (異常)", "1000 Empty (Fault)")}</option>
+                <option value="fault" ${m.withdrawModule === "fault" ? "selected" : ""}>${zhEn("提款異常 (餘鈔足)", "WD Fault")}</option>
+              </select>
+            </div>
+            <div class="module-sim-field">
+              <label for="mod-deposit">${zhEn("存款模組", "Deposit")}</label>
+              <select class="module-sim-select" id="mod-deposit" data-mod="depositModule">
+                <option value="ok" ${m.depositModule === "ok" ? "selected" : ""}>${zhEn("正常", "OK")}</option>
+                <option value="fault" ${m.depositModule === "fault" ? "selected" : ""}>${zhEn("異常", "Fault")}</option>
+              </select>
+            </div>
+            <div class="module-sim-field">
+              <label for="mod-passbook">${zhEn("補摺模組", "Passbook")}</label>
+              <select class="module-sim-select" id="mod-passbook" data-mod="passbookModule">
+                <option value="ok" ${m.passbookModule === "ok" ? "selected" : ""}>${zhEn("正常", "OK")}</option>
+                <option value="fault" ${m.passbookModule === "fault" ? "selected" : ""}>${zhEn("異常", "Fault")}</option>
+              </select>
+            </div>
+            <div class="module-sim-field">
+              <label for="mod-receipt">${zhEn("明細表模組", "Receipt Printer")}</label>
+              <select class="module-sim-select" id="mod-receipt" data-mod="receiptModule">
+                <option value="ok" ${m.receiptModule === "ok" ? "selected" : ""}>${zhEn("正常", "OK")}</option>
+                <option value="fault" ${m.receiptModule === "fault" ? "selected" : ""}>${zhEn("故障／用罄", "Fault / Empty")}</option>
+              </select>
+            </div>
+            <div class="module-sim-field">
+              <label for="mod-card-context">${zhEn("卡別／入口", "Card / Entry")}</label>
+              <select class="module-sim-select" id="mod-card-context">
+                <option value="passbook" ${state.cardContext === "passbook" ? "selected" : ""}>${zhEn("存簿卡", "Passbook")}</option>
+                <option value="giro" ${state.cardContext === "giro" ? "selected" : ""}>${zhEn("劃撥卡", "Giro")}</option>
+                <option value="interbank" ${state.cardContext === "interbank" ? "selected" : ""}>${zhEn("他行卡", "Interbank")}</option>
+                <option value="cardless" ${state.cardContext === "cardless" ? "selected" : ""}>${zhEn("無卡交易", "Cardless")}</option>
+              </select>
+            </div>
+          </div>
+          <div class="module-festival-row">
+            <label class="module-festival-toggle">
+              <input type="checkbox" id="mod-festival-toggle" ${state.festivalMode ? "checked" : ""} />
+              <span>${zhEn("節慶招呼語", "Festival Greeting")}</span>
+            </label>
+            <button type="button" class="mini-btn" data-action="reset-modules">${zhEn("全部正常", "Reset OK")}</button>
+          </div>
+          <div class="module-priority-note">
+            ${zhEn("優先順序：", "Priority: ")}<strong>${(CFG.MODULE_RULES && CFG.MODULE_RULES.priorityOrder) || "明細故障 > 存提故障 > 節慶 > 預設招呼語"}</strong>
+            ${activeGreetingReason ? `<br/>${zhEn("目前命中：", "Active Rule: ")}<strong>${activeGreetingReason}</strong>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const isModuleFocusScreen = scr.id === "S01_IDLE" || scr.id === "S05_MAIN_MENU";
+
     panel.innerHTML = `
       <div class="spec-panel-header">
         <h2>${zhEn("訊息說明框", "Message & Spec Box")}</h2>
@@ -1569,14 +2050,16 @@
           </div>
           <div class="voice-card">
             <div class="voice-card-top">
-              <span class="voice-badge">${scr.voiceCode}</span>
+              <span class="voice-badge">${effVoice.voiceCode}</span>
               <button type="button" class="voice-play-btn" data-action="speak-voice">
                 ${state.speaking ? "◼ " + zhEn("播報中…", "Speaking…") : "🔊 " + zhEn("試聽語音", "Play Audio")}
               </button>
             </div>
-            <p class="voice-text">「${t(scr.voiceText)}」</p>
+            <p class="voice-text">「${t(effVoice.voiceText)}」</p>
           </div>
         </div>
+
+        ${isModuleFocusScreen ? moduleSimHtml : ""}
 
         <div class="spec-section">
           <div class="spec-label">
@@ -1677,6 +2160,8 @@
           ${errorHtml}
         </div>
 
+        ${!isModuleFocusScreen ? moduleSimHtml : ""}
+
         <div class="spec-section">
           <div class="spec-label"><span>${zhEn("下一步流向", "Next Transitions")}</span></div>
           <div class="spec-flow-chips">
@@ -1712,6 +2197,35 @@
         </div>
       </div>
     `;
+
+    const presetSel = document.getElementById("module-preset-select");
+    if (presetSel) {
+      presetSel.addEventListener("change", (e) => {
+        if (e.target.value !== "custom") applyModulePreset(e.target.value);
+      });
+    }
+    panel.querySelectorAll("[data-mod]").forEach((sel) => {
+      sel.addEventListener("change", (e) => {
+        state.modules[sel.dataset.mod] = e.target.value;
+        syncPresetIdFromModules();
+        renderAll();
+      });
+    });
+    const ctxSel = document.getElementById("mod-card-context");
+    if (ctxSel) {
+      ctxSel.addEventListener("change", (e) => {
+        state.cardContext = e.target.value;
+        syncPresetIdFromModules();
+        renderAll();
+      });
+    }
+    const festToggle = document.getElementById("mod-festival-toggle");
+    if (festToggle) {
+      festToggle.addEventListener("change", (e) => {
+        state.festivalMode = e.target.checked;
+        renderAll();
+      });
+    }
   }
 
   /* ---------------- Bottom Flowchart Strip ---------------- */
@@ -1766,10 +2280,11 @@
       } else if (scr.noSessionTimeout) {
         timerTxt = `⏱ ${zhEn("無逾時", "No Timeout")}`;
       }
+      const effVoice = getEffectiveVoice(scr);
       ribbon.innerHTML = `
         <div class="ribbon-left">
-          <span class="ribbon-code">${scr.voiceCode}</span>
-          <span class="ribbon-text">${zhEn("語音：", "Voice: ")}${t(scr.voiceText)}</span>
+          <span class="ribbon-code">${effVoice.voiceCode}</span>
+          <span class="ribbon-text">${zhEn("語音：", "Voice: ")}${t(effVoice.voiceText)}</span>
         </div>
         <span class="ribbon-timer ${timerUrgent ? "is-urgent" : ""}" id="ribbon-timer">${timerTxt}</span>
       `;
@@ -1930,11 +2445,16 @@
         state.balance = CFG.DEMO_DATA.initialBalance;
         renderAll();
         break;
+      case "reset-modules":
+        state.festivalMode = false;
+        applyModulePreset("all_ok");
+        break;
       case "autofill-pin":
         state.pinInput = CFG.DEMO_DATA.validPin;
         clearError();
         break;
       case "insert-card":
+        if (resolveStandbyModuleState().insertCardDisabled) return;
         goToScreen("S02_READING_CARD");
         break;
       case "cardless-demo":
@@ -2014,8 +2534,12 @@
         break;
       case "menu-service": {
         const svc = btn.dataset.service;
+        const mv = resolveMenuGreetingAndVoice();
         if (svc === "withdraw") {
+          if (mv.wdFault) return;
           goToScreen("S05B_WITHDRAW_AMOUNT");
+        } else if (svc === "deposit" && mv.depFault) {
+          return;
         } else if (svc === "balance") {
           state.transactionType = "balance";
           goToScreen("S05C_BALANCE_RESULT");
@@ -2044,7 +2568,11 @@
         renderAll();
         break;
       case "finish-receipt":
-        if (btn.dataset.receipt === "yes" && state.activeErrorCode === "E-PRN-01") return;
+        if (
+          btn.dataset.receipt === "yes" &&
+          (state.activeErrorCode === "E-PRN-01" || state.modules.receiptModule === "fault")
+        )
+          return;
         state.wantsReceipt = btn.dataset.receipt === "yes";
         if (state.isQuickWithdraw) {
           // 快速提款不能連續交易，直接進入請取出卡片
@@ -2119,6 +2647,7 @@
         handlePinConfirm();
       }
     } else if (curr === "S05_MAIN_MENU") {
+      const mv = resolveMenuGreetingAndVoice();
       if (state.quickKeyPrefix === "7") {
         const quickMap = { "1": 1000, "3": 3000, "5": 5000, "6": 10000, "7": 20000 };
         if (quickKeyTimer) {
@@ -2126,7 +2655,7 @@
           quickKeyTimer = null;
         }
         state.quickKeyPrefix = null;
-        if (quickMap[e.key]) {
+        if (quickMap[e.key] && !mv.wdFault) {
           attemptWithdraw(quickMap[e.key], true);
           return;
         }
@@ -2134,6 +2663,7 @@
         if (e.key === "Escape") return;
       }
       if (e.key === "7") {
+        if (mv.wdFault) return;
         if (quickKeyTimer) clearTimeout(quickKeyTimer);
         state.quickKeyPrefix = "7";
         renderAll();
@@ -2146,7 +2676,10 @@
         state.transactionType = "balance";
         goToScreen("S05C_BALANCE_RESULT");
       } else if (e.key === "1") {
+        if (mv.wdFault) return;
         goToScreen("S05B_WITHDRAW_AMOUNT");
+      } else if (e.key === "2" && mv.depFault) {
+        return;
       } else if (/^[2-6]$/.test(e.key)) {
         setError("E-SVC-01");
       }
@@ -2171,7 +2704,7 @@
         state.hideBalance = !state.hideBalance;
         renderAll();
       } else if (e.key === "8") {
-        if (state.activeErrorCode === "E-PRN-01") return;
+        if (state.activeErrorCode === "E-PRN-01" || state.modules.receiptModule === "fault") return;
         state.wantsReceipt = true;
         if (state.isQuickWithdraw) {
           state.continueAfterCollect = false;
