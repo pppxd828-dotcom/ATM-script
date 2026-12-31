@@ -12,7 +12,16 @@ window.ATM_CONFIG = {
       inputBorder: "#F25C66",
       textColorZh: "#FFA726",
       textColorEn: "#FFB74D",
-      rule: "所有輸入框檢核錯誤統一呈現：輸入框轉為淡紅底紅框（.is-field-error）並震動，錯誤訊息以無外框橘色中英文字直接顯示於欄位正下方（.input-error-slot / .input-error-msg）。",
+      rule: "所有輸入框檢核錯誤統一呈現：輸入框轉為淡紅底紅框（.is-field-error）並清空框內文字且不顯示提示文字，錯誤訊息統一顯示於最後一個輸入框下方（中文最多 3 列／每列 38 全形字，英文緊接中文下方，最多 3 列）。",
+    },
+    inputFieldRules: {
+      focusDefault: "進入頁面預設 Focus 停於欄位 1；Focus 欄位內不顯示提示中文，尚未輸入的非 Focus 欄位顯示灰階提示中文，已輸入文字為黑色且一律齊左對齊。",
+      numberFormat: "金額依《資料編排規則》顯示千分位（如 999,999,999，最大 9 位）；輸入框內帳號不加空格；餘額查詢抽屜之存簿帳號採 7+7 並與餘額齊右對齊。",
+      emptyConfirm: "輸入框未輸入即按確認鍵（特殊欄位如手機門號轉帳銀行代碼除外）視為無效動作：無提示、無語音、重置逾時秒數。",
+      fieldSwitching: "僅可透過 [回上一頁]／[上一步] 與 [○ 確認並下一步]／[○ 確認] 相鄰逐格切換，禁止點擊輸入框跳格；上一步清空目前欄與前一欄（回到欄位 1 重播語音）；按 [更正/Backspace] 逐字刪除，清空後再按則退回上一欄並清空。",
+      balanceDrawer: "輸入框頁開啟帳戶餘額抽屜時立即清除錯誤訊息、恢復目前欄位 Focus、保留已輸入資料且不重播語音。",
+      bankLookup: "查詢代號頁點選 [0 回上一頁] → 退回欄位 1 並播報標題語音；選取金融機構 → 代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
+      passwordSetup: "設定密碼、使用者代號類輸入頁禁止退回上一個設定步驟。",
     },
   },
 
@@ -21,14 +30,28 @@ window.ATM_CONFIG = {
     maxPinAttempts: 3,
     bankCode: "700",
     accountNo: "1234-5678-901234567",
+    passbookAccountNo: "12345678901234",
     maskedAccountNo: "1234*** **34567",
     bankName: {
       zh: "中華郵政",
       en: "Chunghwa Post",
     },
+    banks: [
+      { code: "700", name: "中華郵政" },
+      { code: "004", name: "臺灣銀行" },
+      { code: "005", name: "土地銀行" },
+      { code: "008", name: "華南銀行" },
+      { code: "012", name: "台北富邦" },
+      { code: "013", name: "國泰世華" },
+      { code: "808", name: "玉山銀行" },
+      { code: "812", name: "台新銀行" },
+      { code: "822", name: "中國信託" },
+    ],
     initialBalance: 128400,
-    fee: 0, // 本行提款免手續費
+    fee: 0, // 本行提款／轉帳免手續費；跨行轉帳 $15
+    interbankTransferFee: 15,
     singleLimit: 60000,
+    transferSingleLimit: 30000,
     dailyLimit: 150000,
     quickAmounts: [1000, 3000, 5000, 10000, 20000],
     quickWithdrawOptions: [
@@ -226,6 +249,8 @@ window.ATM_CONFIG = {
     "S05B_WITHDRAW_AMOUNT",
     "S05D_CHANGE_NOTES",
     "S05C_BALANCE_RESULT",
+    "S05E_TRANSFER_INPUT",
+    "S05F_BANK_CODE_LOOKUP",
     "S06_PROCESSING",
     "S07_COUNTING_CASH",
     "S08_RESULT",
@@ -618,6 +643,7 @@ window.ATM_CONFIG = {
       transitions: [
         { label: { zh: "快速提款 (71–77) → 發鈔", en: "Quick Cash (71–77)" }, target: "S06_PROCESSING" },
         { label: { zh: "1 提款（供換鈔）", en: "1 Withdrawal" }, target: "S05B_WITHDRAW_AMOUNT" },
+        { label: { zh: "3 轉帳（三欄輸入範例）", en: "3 Transfer (3-Field)" }, target: "S05E_TRANSFER_INPUT" },
         { label: { zh: "0 帳戶餘額", en: "0 Balance" }, target: "S05C_BALANCE_RESULT" },
       ],
     },
@@ -741,6 +767,101 @@ window.ATM_CONFIG = {
       transitions: [
         { label: { zh: "列印明細表退卡", en: "Print Receipt & Exit" }, target: "S09_TAKE_CARD" },
         { label: { zh: "回首頁", en: "Back to Menu" }, target: "S05_MAIN_MENU" },
+      ],
+    },
+
+    S05E_TRANSFER_INPUT: {
+      id: "S05E_TRANSFER_INPUT",
+      stepIndex: 7,
+      stageLabel: { zh: "轉帳（三欄輸入）", en: "Transfer (3 Fields)" },
+      title: { zh: "跨行／本行轉帳輸入", en: "Transfer Input" },
+      voiceCode: "V-005E",
+      voiceText: {
+        zh: "請輸入轉入銀行代碼、轉入帳號與轉帳金額，也可點選查詢代號選取金融機構。",
+        en: "Please enter recipient bank code, account number, and transfer amount.",
+      },
+      timeoutSec: 45,
+      timeoutLabel: { zh: "45 秒", en: "45 seconds" },
+      timeoutBehavior: {
+        zh: "逾時跳出續辦提醒視窗（10 秒）；未輸入即按確認鍵視為無效動作（無提示、無語音、重置秒數）。",
+        en: "Prompts on timeout after 45s. Empty confirm is a no-op that resets the timer.",
+      },
+      systemNote: {
+        zh: "示範三欄輸入框完整規範：禁止觸控欄位跳格、Focus 欄無提示中文、未輸入欄灰階提示、已輸入文字黑色齊左、錯誤訊息統一顯示於第 3 欄下方（中文最多 3 列、英文緊接下方）、上一步清空當欄與前欄（回第 1 欄重播語音）、開啟帳戶餘額抽屜清錯誤且保留資料不重播語音。",
+        en: "Demonstrates 3-field UX spec: button-only adjacent stepping, no placeholder in focused/error fields, left-aligned black values, errors pinned below Field 3, back clears current & previous field, Balance Drawer preserves data without replaying voice.",
+      },
+      errorSpecs: [
+        {
+          code: "E-TRF-01",
+          trigger: { zh: "銀行代碼非有效 3 碼", en: "Invalid 3-digit bank code" },
+          uiChange: {
+            zh: "欄位 1 轉淡紅底紅框並清空文字（無提示字），錯誤訊息顯示於最後一欄（欄位 3）下方。",
+            en: "Field 1 turns pink-red and clears; error text appears below Field 3.",
+          },
+          text: {
+            zh: "銀行代碼不存在，請輸入正確之 3 碼金融機構代號或點選「查詢代號」。",
+            en: "Invalid bank code. Enter a valid 3-digit code or tap 'Lookup'.",
+          },
+          severity: "error",
+        },
+        {
+          code: "E-TRF-02",
+          trigger: { zh: "轉入帳號位數不符（需 8–16 碼）", en: "Account length not 8–16 digits" },
+          uiChange: {
+            zh: "欄位 2 轉淡紅底紅框並清空文字（無提示字），錯誤訊息顯示於欄位 3 下方。",
+            en: "Field 2 turns pink-red and clears; error text appears below Field 3.",
+          },
+          text: {
+            zh: "轉入帳號格式錯誤，請輸入 8 至 16 碼純數字帳號（不需輸入空格或分隔符）。",
+            en: "Invalid account format. Please enter 8 to 16 digits without spaces.",
+          },
+          severity: "error",
+        },
+        {
+          code: "E-TRF-03",
+          trigger: { zh: "金額為 0／超逾單筆上限 $30,000／餘額不足", en: "Invalid amount or insufficient balance" },
+          uiChange: {
+            zh: "欄位 3 轉淡紅底紅框並清空文字（無提示字），錯誤訊息顯示於欄位 3 下方。",
+            en: "Field 3 turns pink-red and clears; error text appears below Field 3.",
+          },
+          text: {
+            zh: "轉帳金額須介於 NT$1 至 NT$30,000，且不得超過帳戶可用餘額（含跨行手續費）。",
+            en: "Amount must be NT$1–30,000 and within available balance (incl. fee).",
+          },
+          severity: "error",
+        },
+      ],
+      transitions: [
+        { label: { zh: "查詢銀行代號", en: "Lookup Bank Code" }, target: "S05F_BANK_CODE_LOOKUP" },
+        { label: { zh: "確認轉帳 → 處理中", en: "Confirm → Processing" }, target: "S06_PROCESSING" },
+        { label: { zh: "回首頁", en: "Home" }, target: "S05_MAIN_MENU" },
+      ],
+    },
+
+    S05F_BANK_CODE_LOOKUP: {
+      id: "S05F_BANK_CODE_LOOKUP",
+      stepIndex: 7,
+      isExceptionBranch: true,
+      stageLabel: { zh: "查詢代號", en: "Bank Lookup" },
+      title: { zh: "查詢金融機構代號", en: "Bank Code Lookup" },
+      voiceCode: "V-005F",
+      voiceText: {
+        zh: "請選擇轉入金融機構代號，或按0回上一頁。",
+        en: "Please select a bank code, or press 0 to go back.",
+      },
+      timeoutSec: 45,
+      timeoutLabel: { zh: "45 秒", en: "45 seconds" },
+      timeoutBehavior: {
+        zh: "逾時提示後返回；點選 [0 回上一頁] 退回欄位 1 並播報標題語音；選取銀行則代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
+        en: "0 Back returns to Field 1 & replays title voice; picking a bank fills Field 1, focuses Field 2, and suppresses voice replay.",
+      },
+      systemNote: {
+        zh: "示範「查詢代號頁」返回規範：選取任一銀行（如 700 中華郵政）會自動帶入欄位 1 並將 Focus 移到第 2 欄，且不重播標題語音。",
+        en: "Demonstrates Bank Code Lookup return behavior.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "0 回上一頁（回第 1 欄＋播語音）", en: "0 Back (Field 1 + Voice)" }, target: "S05E_TRANSFER_INPUT" },
       ],
     },
 

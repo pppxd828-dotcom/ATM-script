@@ -4287,6 +4287,335 @@ input {
   animation: spin 1.2s steps(10, end) infinite;
 }
 
+/* ---------------- Input Field UX Spec (1/2/3 Fields, Drawer, Lookup) ---------------- */
+.pin-display-bar {
+  justify-content: flex-start !important;
+  padding: 0 22px !important;
+}
+
+.s05b-amount-col .amount-box .value {
+  color: #000000;
+  text-align: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.s05b-amount-col .amount-box.is-focused {
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.input-error-zh,
+.input-error-en {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  text-align: left;
+}
+
+.input-error-zh {
+  font-size: 16.5px;
+  line-height: 1.35;
+}
+
+.input-error-en {
+  font-size: 13px;
+  line-height: 1.32;
+  margin-top: 2px;
+}
+
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.field-caret {
+  display: inline-block;
+  width: 2.5px;
+  height: 28px;
+  background: #0f172a;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: caretBlink 1s steps(1, end) infinite;
+  flex-shrink: 0;
+}
+
+.field-placeholder {
+  color: #9ca3af;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.atm-field-box {
+  height: 50px;
+  width: 100%;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 2.5px solid #cbd5e1;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 25px;
+  font-weight: 800;
+  color: #000000;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none; /* 嚴格禁止點擊輸入框跳格 */
+  user-select: none;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.atm-field-box.is-focused {
+  background: #d8f3c9;
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.atm-field-box.is-field-error {
+  background: #fde4e6;
+  border-color: #f25c66;
+  color: #b91c1c;
+  animation: shakeX 0.36s ease;
+}
+
+.atm-field-box .field-bank-suffix {
+  font-size: 18px;
+  font-weight: 700;
+  color: #334155;
+  margin-left: 10px;
+}
+
+/* S05E 3-Field Transfer Layout */
+.s05e-content-grid {
+  display: grid;
+  grid-template-columns: 1.24fr 0.76fr;
+  gap: 22px;
+  align-items: start;
+  flex: 1;
+}
+
+.s05e-form-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.s05e-form {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  row-gap: 14px;
+  column-gap: 14px;
+  align-items: center;
+}
+
+.s05e-label strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.s05e-label span {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.s05e-code-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.s05e-lookup-btn {
+  flex-shrink: 0;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid #fde047;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fef08a;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.s05e-lookup-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.s05e-error-slot {
+  margin-top: 10px;
+  min-height: 52px;
+  padding-left: 146px;
+}
+
+.s05e-error-slot .input-error-slot {
+  align-items: flex-start;
+  text-align: left;
+  padding: 0;
+  min-height: 0;
+}
+
+.s05e-actions-row {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: -10px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 6;
+}
+
+.s05e-actions-row .ref-big-btn {
+  height: 74px;
+  width: 280px;
+}
+
+/* S05F Bank Code Lookup */
+.s05f-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.s05f-bank-btn {
+  height: 82px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0b5d34;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.s05f-bank-btn:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  background: #fefce8;
+}
+
+.s05f-bank-code {
+  font-size: 28px;
+  font-weight: 900;
+  color: #15803d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.s05f-bank-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Balance Drawer (右靠對齊 per 資料編排規則) */
+.balance-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.46);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeSlideDown 0.18s ease;
+}
+
+.balance-drawer {
+  width: 100%;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 22px 22px 0 0;
+  border-top: 4px solid #16a34a;
+  padding: 24px 48px 28px;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.32);
+}
+
+.balance-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid #cbd5e1;
+}
+
+.balance-drawer-head h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0b5d34;
+}
+
+.balance-drawer-row {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.balance-drawer-row .lbl {
+  font-size: 19px;
+  font-weight: 700;
+  color: #475569;
+  text-align: left;
+}
+
+.balance-drawer-val {
+  font-size: 30px;
+  font-weight: 900;
+  color: #0f172a;
+  text-align: right; /* 資料編排規則：餘額查詢帳號與餘額齊右 */
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.balance-drawer-val.is-money {
+  color: #0b6b23;
+}
+
+.balance-drawer-foot {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.voice-event-note {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #fef9c3;
+  color: #713f12;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  border: 1px solid #fde047;
+}
+
+
 
 
 
@@ -4339,7 +4668,16 @@ window.ATM_CONFIG = {
       inputBorder: "#F25C66",
       textColorZh: "#FFA726",
       textColorEn: "#FFB74D",
-      rule: "所有輸入框檢核錯誤統一呈現：輸入框轉為淡紅底紅框（.is-field-error）並震動，錯誤訊息以無外框橘色中英文字直接顯示於欄位正下方（.input-error-slot / .input-error-msg）。",
+      rule: "所有輸入框檢核錯誤統一呈現：輸入框轉為淡紅底紅框（.is-field-error）並清空框內文字且不顯示提示文字，錯誤訊息統一顯示於最後一個輸入框下方（中文最多 3 列／每列 38 全形字，英文緊接中文下方，最多 3 列）。",
+    },
+    inputFieldRules: {
+      focusDefault: "進入頁面預設 Focus 停於欄位 1；Focus 欄位內不顯示提示中文，尚未輸入的非 Focus 欄位顯示灰階提示中文，已輸入文字為黑色且一律齊左對齊。",
+      numberFormat: "金額依《資料編排規則》顯示千分位（如 999,999,999，最大 9 位）；輸入框內帳號不加空格；餘額查詢抽屜之存簿帳號採 7+7 並與餘額齊右對齊。",
+      emptyConfirm: "輸入框未輸入即按確認鍵（特殊欄位如手機門號轉帳銀行代碼除外）視為無效動作：無提示、無語音、重置逾時秒數。",
+      fieldSwitching: "僅可透過 [回上一頁]／[上一步] 與 [○ 確認並下一步]／[○ 確認] 相鄰逐格切換，禁止點擊輸入框跳格；上一步清空目前欄與前一欄（回到欄位 1 重播語音）；按 [更正/Backspace] 逐字刪除，清空後再按則退回上一欄並清空。",
+      balanceDrawer: "輸入框頁開啟帳戶餘額抽屜時立即清除錯誤訊息、恢復目前欄位 Focus、保留已輸入資料且不重播語音。",
+      bankLookup: "查詢代號頁點選 [0 回上一頁] → 退回欄位 1 並播報標題語音；選取金融機構 → 代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
+      passwordSetup: "設定密碼、使用者代號類輸入頁禁止退回上一個設定步驟。",
     },
   },
 
@@ -4348,14 +4686,28 @@ window.ATM_CONFIG = {
     maxPinAttempts: 3,
     bankCode: "700",
     accountNo: "1234-5678-901234567",
+    passbookAccountNo: "12345678901234",
     maskedAccountNo: "1234*** **34567",
     bankName: {
       zh: "中華郵政",
       en: "Chunghwa Post",
     },
+    banks: [
+      { code: "700", name: "中華郵政" },
+      { code: "004", name: "臺灣銀行" },
+      { code: "005", name: "土地銀行" },
+      { code: "008", name: "華南銀行" },
+      { code: "012", name: "台北富邦" },
+      { code: "013", name: "國泰世華" },
+      { code: "808", name: "玉山銀行" },
+      { code: "812", name: "台新銀行" },
+      { code: "822", name: "中國信託" },
+    ],
     initialBalance: 128400,
-    fee: 0, // 本行提款免手續費
+    fee: 0, // 本行提款／轉帳免手續費；跨行轉帳 $15
+    interbankTransferFee: 15,
     singleLimit: 60000,
+    transferSingleLimit: 30000,
     dailyLimit: 150000,
     quickAmounts: [1000, 3000, 5000, 10000, 20000],
     quickWithdrawOptions: [
@@ -4553,6 +4905,8 @@ window.ATM_CONFIG = {
     "S05B_WITHDRAW_AMOUNT",
     "S05D_CHANGE_NOTES",
     "S05C_BALANCE_RESULT",
+    "S05E_TRANSFER_INPUT",
+    "S05F_BANK_CODE_LOOKUP",
     "S06_PROCESSING",
     "S07_COUNTING_CASH",
     "S08_RESULT",
@@ -4945,6 +5299,7 @@ window.ATM_CONFIG = {
       transitions: [
         { label: { zh: "快速提款 (71–77) → 發鈔", en: "Quick Cash (71–77)" }, target: "S06_PROCESSING" },
         { label: { zh: "1 提款（供換鈔）", en: "1 Withdrawal" }, target: "S05B_WITHDRAW_AMOUNT" },
+        { label: { zh: "3 轉帳（三欄輸入範例）", en: "3 Transfer (3-Field)" }, target: "S05E_TRANSFER_INPUT" },
         { label: { zh: "0 帳戶餘額", en: "0 Balance" }, target: "S05C_BALANCE_RESULT" },
       ],
     },
@@ -5068,6 +5423,101 @@ window.ATM_CONFIG = {
       transitions: [
         { label: { zh: "列印明細表退卡", en: "Print Receipt & Exit" }, target: "S09_TAKE_CARD" },
         { label: { zh: "回首頁", en: "Back to Menu" }, target: "S05_MAIN_MENU" },
+      ],
+    },
+
+    S05E_TRANSFER_INPUT: {
+      id: "S05E_TRANSFER_INPUT",
+      stepIndex: 7,
+      stageLabel: { zh: "轉帳（三欄輸入）", en: "Transfer (3 Fields)" },
+      title: { zh: "跨行／本行轉帳輸入", en: "Transfer Input" },
+      voiceCode: "V-005E",
+      voiceText: {
+        zh: "請輸入轉入銀行代碼、轉入帳號與轉帳金額，也可點選查詢代號選取金融機構。",
+        en: "Please enter recipient bank code, account number, and transfer amount.",
+      },
+      timeoutSec: 45,
+      timeoutLabel: { zh: "45 秒", en: "45 seconds" },
+      timeoutBehavior: {
+        zh: "逾時跳出續辦提醒視窗（10 秒）；未輸入即按確認鍵視為無效動作（無提示、無語音、重置秒數）。",
+        en: "Prompts on timeout after 45s. Empty confirm is a no-op that resets the timer.",
+      },
+      systemNote: {
+        zh: "示範三欄輸入框完整規範：禁止觸控欄位跳格、Focus 欄無提示中文、未輸入欄灰階提示、已輸入文字黑色齊左、錯誤訊息統一顯示於第 3 欄下方（中文最多 3 列、英文緊接下方）、上一步清空當欄與前欄（回第 1 欄重播語音）、開啟帳戶餘額抽屜清錯誤且保留資料不重播語音。",
+        en: "Demonstrates 3-field UX spec: button-only adjacent stepping, no placeholder in focused/error fields, left-aligned black values, errors pinned below Field 3, back clears current & previous field, Balance Drawer preserves data without replaying voice.",
+      },
+      errorSpecs: [
+        {
+          code: "E-TRF-01",
+          trigger: { zh: "銀行代碼非有效 3 碼", en: "Invalid 3-digit bank code" },
+          uiChange: {
+            zh: "欄位 1 轉淡紅底紅框並清空文字（無提示字），錯誤訊息顯示於最後一欄（欄位 3）下方。",
+            en: "Field 1 turns pink-red and clears; error text appears below Field 3.",
+          },
+          text: {
+            zh: "銀行代碼不存在，請輸入正確之 3 碼金融機構代號或點選「查詢代號」。",
+            en: "Invalid bank code. Enter a valid 3-digit code or tap 'Lookup'.",
+          },
+          severity: "error",
+        },
+        {
+          code: "E-TRF-02",
+          trigger: { zh: "轉入帳號位數不符（需 8–16 碼）", en: "Account length not 8–16 digits" },
+          uiChange: {
+            zh: "欄位 2 轉淡紅底紅框並清空文字（無提示字），錯誤訊息顯示於欄位 3 下方。",
+            en: "Field 2 turns pink-red and clears; error text appears below Field 3.",
+          },
+          text: {
+            zh: "轉入帳號格式錯誤，請輸入 8 至 16 碼純數字帳號（不需輸入空格或分隔符）。",
+            en: "Invalid account format. Please enter 8 to 16 digits without spaces.",
+          },
+          severity: "error",
+        },
+        {
+          code: "E-TRF-03",
+          trigger: { zh: "金額為 0／超逾單筆上限 $30,000／餘額不足", en: "Invalid amount or insufficient balance" },
+          uiChange: {
+            zh: "欄位 3 轉淡紅底紅框並清空文字（無提示字），錯誤訊息顯示於欄位 3 下方。",
+            en: "Field 3 turns pink-red and clears; error text appears below Field 3.",
+          },
+          text: {
+            zh: "轉帳金額須介於 NT$1 至 NT$30,000，且不得超過帳戶可用餘額（含跨行手續費）。",
+            en: "Amount must be NT$1–30,000 and within available balance (incl. fee).",
+          },
+          severity: "error",
+        },
+      ],
+      transitions: [
+        { label: { zh: "查詢銀行代號", en: "Lookup Bank Code" }, target: "S05F_BANK_CODE_LOOKUP" },
+        { label: { zh: "確認轉帳 → 處理中", en: "Confirm → Processing" }, target: "S06_PROCESSING" },
+        { label: { zh: "回首頁", en: "Home" }, target: "S05_MAIN_MENU" },
+      ],
+    },
+
+    S05F_BANK_CODE_LOOKUP: {
+      id: "S05F_BANK_CODE_LOOKUP",
+      stepIndex: 7,
+      isExceptionBranch: true,
+      stageLabel: { zh: "查詢代號", en: "Bank Lookup" },
+      title: { zh: "查詢金融機構代號", en: "Bank Code Lookup" },
+      voiceCode: "V-005F",
+      voiceText: {
+        zh: "請選擇轉入金融機構代號，或按0回上一頁。",
+        en: "Please select a bank code, or press 0 to go back.",
+      },
+      timeoutSec: 45,
+      timeoutLabel: { zh: "45 秒", en: "45 seconds" },
+      timeoutBehavior: {
+        zh: "逾時提示後返回；點選 [0 回上一頁] 退回欄位 1 並播報標題語音；選取銀行則代入欄位 1、Focus 移至欄位 2 且不播報標題語音。",
+        en: "0 Back returns to Field 1 & replays title voice; picking a bank fills Field 1, focuses Field 2, and suppresses voice replay.",
+      },
+      systemNote: {
+        zh: "示範「查詢代號頁」返回規範：選取任一銀行（如 700 中華郵政）會自動帶入欄位 1 並將 Focus 移到第 2 欄，且不重播標題語音。",
+        en: "Demonstrates Bank Code Lookup return behavior.",
+      },
+      errorSpecs: [],
+      transitions: [
+        { label: { zh: "0 回上一頁（回第 1 欄＋播語音）", en: "0 Back (Field 1 + Voice)" }, target: "S05E_TRANSFER_INPUT" },
       ],
     },
 
@@ -6429,6 +6879,16 @@ window.ATM_ILLUSTRATIONS = {
     activeModulePreset: "all_ok",
     lastTxnTime: formatNow(),
     lastTxnSeq: "A082941",
+    balanceDrawerOpen: false,
+    voiceEventNote: "",
+    transfer: {
+      focusIdx: 0, // 0: bankCode, 1: account, 2: amount
+      bankCode: "",
+      bankName: "",
+      account: "",
+      amount: "",
+      fee: 0,
+    },
     speaking: false,
   };
 
@@ -6461,6 +6921,27 @@ window.ATM_ILLUSTRATIONS = {
     const d = new Date();
     const pad = (x) => String(x).padStart(2, "0");
     return `${d.getFullYear() - 1911}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+  }
+
+  /** 資料編排規則：存簿帳號於餘額查詢抽屜顯示為 7+7 */
+  function formatPassbookAccount77(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (digits.length === 14) {
+      return `${digits.slice(0, 7)} ${digits.slice(7)}`;
+    }
+    return raw || "";
+  }
+
+  /** 未輸入即按確認鍵：視為無效動作（無提示、無語音、重置逾時秒數） */
+  function resetTimeoutSilently(note) {
+    const scr = currentScreen();
+    if (scr && scr.timeoutSec > 0 && !scr.noSessionTimeout) {
+      state.remainingSec = scr.timeoutSec;
+      state.totalSec = scr.timeoutSec;
+    }
+    if (note) state.voiceEventNote = note;
+    updateLiveTimerUI();
+    renderSpecPanel();
   }
 
   function currentScreen() {
@@ -6840,6 +7321,8 @@ window.ATM_ILLUSTRATIONS = {
     state.receiptPreviewOpen = false;
     state.langPopoverOpen = false;
     state.contactModalOpen = false;
+    state.balanceDrawerOpen = false;
+    state.voiceEventNote = "";
     state.quickKeyPrefix = null;
     state.timerPaused = false;
     state.collectPhase = "idle";
@@ -6856,6 +7339,7 @@ window.ATM_ILLUSTRATIONS = {
     }
     if (screenId === "S03_PIN_ENTRY") {
       state.pinInput = "";
+      state.voiceEventNote = zhEn("初次進入輸入頁：欄位清空、Focus 停於欄位 1、播報標題語音", "Initial entry: cleared, Focus on Field 1, title voice played");
     }
     if (screenId === "S05_MAIN_MENU") {
       state.isQuickWithdraw = false;
@@ -6865,6 +7349,19 @@ window.ATM_ILLUSTRATIONS = {
     }
     if (screenId === "S05B_WITHDRAW_AMOUNT") {
       state.amountInput = "";
+      state.voiceEventNote = zhEn("初次進入輸入頁：欄位清空、Focus 停於欄位 1、播報標題語音", "Initial entry: cleared, Focus on Field 1, title voice played");
+    }
+    if (screenId === "S05E_TRANSFER_INPUT") {
+      if (opts.fromLookupSelect) {
+        state.transfer.focusIdx = 1;
+        state.voiceEventNote = zhEn("查詢代號已代入欄位 1：Focus 移至欄位 2、不播報標題語音", "Bank code filled into Field 1: Focus on Field 2, no voice replay");
+      } else if (opts.fromLookupCancel) {
+        state.transfer = { focusIdx: 0, bankCode: "", bankName: "", account: "", amount: "", fee: 0 };
+        state.voiceEventNote = zhEn("查詢代號點選「0 回上一頁」：退回欄位 1、播報標題語音", "Lookup canceled (0 Back): Focus on Field 1, replay title voice");
+      } else if (!opts.preserveTransfer) {
+        state.transfer = { focusIdx: 0, bankCode: "", bankName: "", account: "", amount: "", fee: 0 };
+        state.voiceEventNote = zhEn("初次進入輸入頁：欄位皆清空、Focus 停於欄位 1、播報標題語音", "Initial entry: all cleared, Focus on Field 1, title voice played");
+      }
     }
     if (screenId === "S08_RESULT") {
       state.hideBalance = true; // 預設遮蔽可用餘額 **********
@@ -6972,7 +7469,11 @@ window.ATM_ILLUSTRATIONS = {
         state.remainingSec = Math.max(0, Number((state.remainingSec - 0.1).toFixed(1)));
         updateLiveTimerUI();
         if (state.remainingSec <= 0) {
-          goToScreen(scr.autoTarget);
+          const nextTarget =
+            scr.id === "S06_PROCESSING" && state.transactionType === "transfer"
+              ? "S08_RESULT"
+              : scr.autoTarget;
+          goToScreen(nextTarget);
         }
       } else if (!scr.noSessionTimeout) {
         state.remainingSec = Math.max(0, state.remainingSec - 1);
@@ -7045,7 +7546,12 @@ window.ATM_ILLUSTRATIONS = {
       setError("E-PIN-03");
       return;
     }
+    if (state.pinInput.length === 0) {
+      resetTimeoutSilently(zhEn("未輸入即按確認：無效動作（無提示、無語音、重置秒數）", "Empty confirm: no-op, timer reset"));
+      return;
+    }
     if (state.pinInput.length < 6) {
+      state.pinInput = "";
       setError("E-PIN-01");
       return;
     }
@@ -7070,10 +7576,15 @@ window.ATM_ILLUSTRATIONS = {
       setError("E-AMT-03", zhEn("本機台目前暫停提款服務，請選擇其他功能或改用鄰近ATM。", "Cash withdrawal is temporarily unavailable."), "error");
       return;
     }
+    if (!isQuick && String(amt ?? "").trim() === "") {
+      resetTimeoutSilently(zhEn("未輸入即按確認：無效動作（無提示、無語音、重置秒數）", "Empty confirm: no-op, timer reset"));
+      return;
+    }
     const onlyThousand = mod === "no_100";
     const minStep = onlyThousand ? 1000 : 100;
     const n = Number(amt);
     if (!n || n < minStep || n % minStep !== 0) {
+      if (!isQuick) state.amountInput = "";
       if (onlyThousand) {
         setError(
           "E-AMT-01",
@@ -7086,10 +7597,12 @@ window.ATM_ILLUSTRATIONS = {
       return;
     }
     if (n > CFG.DEMO_DATA.singleLimit) {
+      if (!isQuick) state.amountInput = "";
       setError("E-AMT-02");
       return;
     }
     if (n > state.balance) {
+      if (!isQuick) state.amountInput = "";
       setError("E-AMT-03");
       return;
     }
@@ -7617,10 +8130,11 @@ window.ATM_ILLUSTRATIONS = {
       const isFieldError = err && (err.code === "E-PIN-01" || err.code === "E-PIN-02");
       const dotsHtml =
         state.pinInput.length > 0
-          ? Array.from({ length: state.pinInput.length }, () => `<span class="pin-dot"></span>`).join("")
+          ? Array.from({ length: state.pinInput.length }, () => `<span class="pin-dot"></span>`).join("") +
+            (!isFieldError ? `<span class="field-caret"></span>` : "")
           : isFieldError
           ? ""
-          : `<span class="pin-dot-placeholder">${zhEn("● 請輸入密碼", "● Enter PIN")}</span>`;
+          : `<span class="field-caret"></span>`;
       const pinBoxClass = isFieldError
         ? "is-field-error"
         : state.enableFaceCheck
@@ -7819,7 +8333,7 @@ window.ATM_ILLUSTRATIONS = {
       const d = CFG.DEMO_DATA;
       const onlyThousand = state.modules.withdrawModule === "no_100";
       const isFieldError = err && ["E-AMT-01", "E-AMT-02", "E-AMT-03"].includes(err.code);
-      const boxCls = isFieldError ? "is-field-error" : "";
+      const boxCls = isFieldError ? "is-field-error" : "is-focused";
       const displayVal = state.amountInput ? fmtMoney(Number(state.amountInput)) : "";
       const limitZh = onlyThousand
         ? "每次限額6萬元，僅可提領1000元（百鈔已用罄）"
@@ -7861,8 +8375,8 @@ window.ATM_ILLUSTRATIONS = {
                   <span>${state.lang === "zh" ? "Amount" : "交易金額"}</span>
                 </div>
                 <div class="s05b-amount-col">
-                  <div class="amount-box ${boxCls}">
-                    <span class="value">${displayVal || `<span style="opacity:0.35;font-size:22px;">${zhEn("請輸入金額", "0")}</span>`}</span>
+                  <div class="amount-box ${boxCls}" style="pointer-events:none;">
+                    <span class="value">${isFieldError ? "" : `${displayVal}<span class="field-caret"></span>`}</span>
                   </div>
                   <div class="input-error-slot">
                     ${renderInlineFieldError(["E-AMT-01", "E-AMT-02", "E-AMT-03"])}
@@ -7888,7 +8402,7 @@ window.ATM_ILLUSTRATIONS = {
           </div>
 
           <div class="s05b-footer">
-            <button type="button" class="ref-slanted-tab" style="height:62px;min-width:210px;" data-action="menu-service" data-service="balance">
+            <button type="button" class="ref-slanted-tab" style="height:62px;min-width:210px;" data-action="open-balance-drawer">
               <strong style="font-size:20px;">${zhEn("帳戶餘額", "Balance Inquiry")}</strong>
               <span style="padding-left:0;font-size:12px;">${state.lang === "zh" ? "Balance Inquiry" : "帳戶餘額"}</span>
             </button>
@@ -7950,11 +8464,11 @@ window.ATM_ILLUSTRATIONS = {
           <div class="result-summary-grid" style="grid-template-columns:repeat(2,1fr);">
             <div class="summary-kpi">
               <div class="label">${zhEn("帳戶可用餘額", "Available Balance")}</div>
-              <div class="val is-gold" style="font-size:38px;">${balStr}</div>
+              <div class="val is-gold" style="font-size:38px;text-align:right;">${balStr}</div>
             </div>
             <div class="summary-kpi">
               <div class="label">${zhEn("查詢帳號", "Account Number")}</div>
-              <div class="val" style="font-size:28px;">${CFG.DEMO_DATA.maskedAccountNo}</div>
+              <div class="val" style="font-size:28px;text-align:right;">${formatPassbookAccount77(CFG.DEMO_DATA.passbookAccountNo)}</div>
             </div>
           </div>
           <div class="result-meta-table">
@@ -7972,8 +8486,160 @@ window.ATM_ILLUSTRATIONS = {
       `;
     }
 
+    if (id === "S05E_TRANSFER_INPUT") {
+      const d = CFG.DEMO_DATA;
+      const tr = state.transfer;
+      const focusIdx = tr.focusIdx;
+      const errCode = err ? err.code : null;
+      const f0Err = errCode === "E-TRF-01";
+      const f1Err = errCode === "E-TRF-02";
+      const f2Err = errCode === "E-TRF-03";
+
+      const f0Cls = f0Err ? "is-field-error" : focusIdx === 0 ? "is-focused" : "";
+      const f1Cls = f1Err ? "is-field-error" : focusIdx === 1 ? "is-focused" : "";
+      const f2Cls = f2Err ? "is-field-error" : focusIdx === 2 ? "is-focused" : "";
+
+      const f0Content = f0Err
+        ? ""
+        : tr.bankCode
+        ? `<span>${tr.bankCode}</span>${tr.bankName ? `<span class="field-bank-suffix">${tr.bankName}</span>` : ""}${focusIdx === 0 ? `<span class="field-caret"></span>` : ""}`
+        : focusIdx === 0
+        ? `<span class="field-caret"></span>`
+        : `<span class="field-placeholder">${zhEn("請輸入銀行代碼", "Bank Code")}</span>`;
+
+      const f1Content = f1Err
+        ? ""
+        : tr.account
+        ? `<span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${tr.account}</span>${focusIdx === 1 ? `<span class="field-caret"></span>` : ""}`
+        : focusIdx === 1
+        ? `<span class="field-caret"></span>`
+        : `<span class="field-placeholder">${zhEn("請輸入轉入帳號", "Account Number")}</span>`;
+
+      const f2Content = f2Err
+        ? ""
+        : tr.amount
+        ? `<span>${fmtMoney(Number(tr.amount))}</span>${focusIdx === 2 ? `<span class="field-caret"></span>` : ""}`
+        : focusIdx === 2
+        ? `<span class="field-caret"></span>`
+        : `<span class="field-placeholder">${zhEn("請輸入轉帳金額", "Amount")}</span>`;
+
+      const prevLabelZh = focusIdx === 0 ? "回上一頁" : "上一步";
+      const prevLabelEn = focusIdx === 0 ? "Back" : "Previous";
+      const nextLabelZh = focusIdx === 2 ? "確認" : "確認並下一步";
+      const nextLabelEn = focusIdx === 2 ? "Confirm" : "Confirm & Next";
+
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${d.atmId}</span></div>
+          <div class="ref-frame is-with-btns" style="padding:22px 34px 18px;">
+            <div class="s05b-title" style="margin-bottom:16px;">
+              <h1>${zhEn("跨行／本行轉帳", "Transfer Services")}</h1>
+              <p>${state.lang === "zh" ? "Transfer Services · 3-Field Input Spec Demo" : "跨行／本行轉帳 · 三欄輸入規範示範"}</p>
+            </div>
+
+            <div class="s05e-content-grid">
+              <div class="s05e-form-wrap">
+                <div class="s05e-form">
+                  <div class="s05e-label">
+                    <strong>${zhEn("銀行代碼", "Bank Code")}</strong>
+                    <span>${state.lang === "zh" ? "Field 1 · 3 digits" : "欄位 1 · 3 碼"}</span>
+                  </div>
+                  <div class="s05e-code-row">
+                    <div class="atm-field-box ${f0Cls}" aria-label="Bank Code field" data-field-idx="0">${f0Content}</div>
+                    <button type="button" class="s05e-lookup-btn" data-action="open-bank-lookup">🔍 ${zhEn("查詢代號", "Lookup")}</button>
+                  </div>
+
+                  <div class="s05e-label">
+                    <strong>${zhEn("轉入帳號", "Account")}</strong>
+                    <span>${state.lang === "zh" ? "Field 2 · 8–16 digits" : "欄位 2 · 8–16 碼"}</span>
+                  </div>
+                  <div class="atm-field-box ${f1Cls}" aria-label="Recipient Account field" data-field-idx="1">${f1Content}</div>
+
+                  <div class="s05e-label">
+                    <strong>${zhEn("轉帳金額", "Amount")}</strong>
+                    <span>${state.lang === "zh" ? "Field 3 · Max 9 digits" : "欄位 3 · 千分位"}</span>
+                  </div>
+                  <div class="atm-field-box ${f2Cls}" aria-label="Transfer Amount field" data-field-idx="2">${f2Content}</div>
+                </div>
+
+                <!-- 規範：檢核錯誤訊息統一顯示於最後一個輸入框下方（中文最多 3 列、英文緊接下方） -->
+                <div class="s05e-error-slot">
+                  <div class="input-error-slot">
+                    ${renderInlineFieldError(["E-TRF-01", "E-TRF-02", "E-TRF-03"])}
+                  </div>
+                </div>
+              </div>
+
+              <div class="s05b-mini-keypad">
+                ${["1","2","3","4","5","6","7","8","9"].map((num) => `<button type="button" class="kp-key" data-action="kp-digit" data-digit="${num}">${num}</button>`).join("")}
+                <button type="button" class="kp-key kp-clear" data-action="kp-clear">${zhEn("清除", "Clear")}</button>
+                <button type="button" class="kp-key" data-action="kp-digit" data-digit="0">0</button>
+                <button type="button" class="kp-key kp-back" data-action="kp-back">⌫ ${zhEn("更正", "Del")}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="s05e-actions-row">
+            <button type="button" class="ref-big-btn is-white" data-action="trf-prev">
+              <span class="k-title" style="font-size:26px;">${zhEn(prevLabelZh, prevLabelEn)}</span>
+              <span class="k-sub">${state.lang === "zh" ? prevLabelEn : prevLabelZh}</span>
+            </button>
+            <button type="button" class="ref-big-btn is-gold" data-action="trf-next">
+              <span class="k-num" style="font-size:24px;color:#15803d;">○</span>
+              <span class="k-title" style="font-size:26px;">${zhEn(nextLabelZh, nextLabelEn)}</span>
+              <span class="k-sub">${state.lang === "zh" ? nextLabelEn : nextLabelZh}</span>
+            </button>
+          </div>
+
+          <div class="s05b-footer">
+            <button type="button" class="ref-slanted-tab" style="height:62px;min-width:210px;" data-action="open-balance-drawer">
+              <strong style="font-size:20px;">${zhEn("帳戶餘額", "Balance Inquiry")}</strong>
+              <span style="padding-left:0;font-size:12px;">${state.lang === "zh" ? "Balance Inquiry" : "帳戶餘額"}</span>
+            </button>
+            <button type="button" class="s05b-home-pill" data-action="back-menu">${zhEn("回首頁 Home", "Home 回首頁")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S05F_BANK_CODE_LOOKUP") {
+      const banks = CFG.DEMO_DATA.banks || [];
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${CFG.DEMO_DATA.atmId}</span></div>
+          <div class="ref-frame is-with-btns" style="padding:26px 36px;">
+            <div class="s05b-title">
+              <h1>${zhEn("查詢金融機構代號", "Select Bank Code")}</h1>
+              <p>${state.lang === "zh" ? "Select a bank to auto-fill Field 1 and move focus to Field 2 (no voice replay)." : "點選銀行後代入欄位 1 並移至欄位 2（不重播標題語音）"}</p>
+            </div>
+            <div class="s05f-bank-grid">
+              ${banks
+                .map(
+                  (b) => `
+                  <button type="button" class="s05f-bank-btn" data-action="pick-bank-code" data-code="${b.code}" data-name="${b.name}">
+                    <span class="s05f-bank-code">${b.code}</span>
+                    <span class="s05f-bank-name">${b.name}</span>
+                  </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="s05b-footer">
+            <button type="button" class="ref-slanted-tab" style="height:62px;min-width:230px;" data-action="lookup-cancel">
+              <strong style="font-size:20px;">0 ${zhEn("回上一頁", "Back")}</strong>
+              <span style="padding-left:0;font-size:12px;">${state.lang === "zh" ? "Back (Focus Field 1 + Voice)" : "退回欄位 1 並播報語音"}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     if (id === "S08_RESULT") {
       const d = CFG.DEMO_DATA;
+      const isTransfer = state.transactionType === "transfer";
+      const txnTypeZh = isTransfer ? "轉帳" : "提款";
+      const txnTypeEn = isTransfer ? "Transfer" : "Withdraw";
+      const txnFee = isTransfer ? state.transfer.fee : d.fee;
       const balDisplay = state.hideBalance ? "**********" : `NT$${fmtMoney(state.balance)}`;
       const rcptDisabled = (err && err.code === "E-PRN-01") || state.modules.receiptModule === "fault";
       return `
@@ -8008,7 +8674,7 @@ window.ATM_ILLUSTRATIONS = {
               <div class="s08-kpi-cell">
                 <div class="l-zh">${zhEn("交易類別", "Tx. Type")}</div>
                 <div class="l-en">${state.lang === "zh" ? "Tx. Type" : "交易類別"}</div>
-                <div class="v">${zhEn("提款", "Withdraw")}</div>
+                <div class="v">${zhEn(txnTypeZh, txnTypeEn)}</div>
               </div>
               <div class="s08-kpi-cell">
                 <div class="l-zh">${zhEn("交易金額", "Amount")}</div>
@@ -8018,7 +8684,7 @@ window.ATM_ILLUSTRATIONS = {
               <div class="s08-kpi-cell">
                 <div class="l-zh">${zhEn("手續費", "Fee")}</div>
                 <div class="l-en">${state.lang === "zh" ? "Fee" : "手續費"}</div>
-                <div class="v">${fmtMoney(d.fee)}</div>
+                <div class="v">${fmtMoney(txnFee)}</div>
               </div>
               <div class="s08-kpi-cell">
                 <div class="l-zh">${zhEn("交易日", "Tx. Date")}</div>
@@ -8309,9 +8975,45 @@ window.ATM_ILLUSTRATIONS = {
       `;
     }
 
+    if (state.balanceDrawerOpen) {
+      const d = CFG.DEMO_DATA;
+      return `
+        <div class="balance-drawer-backdrop" id="atm-modal-root" data-action="close-balance-drawer">
+          <div class="balance-drawer" role="dialog" aria-label="${zhEn("帳戶餘額查詢抽屜", "Balance Drawer")}">
+            <div class="balance-drawer-head">
+              <h2>${zhEn("帳戶餘額查詢", "Account Balance Drawer")}</h2>
+              <button type="button" class="atm-btn atm-btn-gold" style="height:44px;padding:0 24px;font-size:18px;" data-action="close-balance-drawer">${zhEn("關閉抽屜", "Close")}</button>
+            </div>
+            <div class="balance-drawer-row">
+              <span class="lbl">${zhEn("金融機構", "Bank Code")}</span>
+              <span class="balance-drawer-val">${d.bankCode} ${t(d.bankName)}</span>
+            </div>
+            <div class="balance-drawer-row">
+              <span class="lbl">${zhEn("存簿帳號 (7+7)", "Account (7+7)")}</span>
+              <span class="balance-drawer-val">${formatPassbookAccount77(d.passbookAccountNo)}</span>
+            </div>
+            <div class="balance-drawer-row" style="border-bottom:none;">
+              <span class="lbl">${zhEn("可用餘額", "Available Balance")}</span>
+              <span class="balance-drawer-val is-money">NT$${fmtMoney(state.balance)}</span>
+            </div>
+            <div class="balance-drawer-foot">
+              <span>${zhEn("註：開啟抽屜時已自動清除欄位錯誤並維持原欄位 Focus（保留已輸入資料、不重播語音）。", "Note: Cleared active field error, kept typed values & Focus without replaying voice.")}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     if (state.receiptPreviewOpen) {
-      const txnLabel = state.transactionType === "balance" ? zhEn("餘額查詢", "Balance Inquiry") : zhEn("現金提款", "Cash Withdrawal");
+      const isTransfer = state.transactionType === "transfer";
+      const txnLabel =
+        state.transactionType === "balance"
+          ? zhEn("餘額查詢", "Balance Inquiry")
+          : isTransfer
+          ? zhEn("跨行／本行轉帳", "Transfer")
+          : zhEn("現金提款", "Cash Withdrawal");
       const amtLine = state.transactionType === "balance" ? "-" : `NT$${fmtMoney(state.withdrawAmount)}`;
+      const slipFee = isTransfer ? state.transfer.fee : CFG.DEMO_DATA.fee;
       const isRetained = state.currentScreenId === "S09D_RETAIN_RECEIPT";
       return `
         <div class="atm-modal-backdrop" id="atm-modal-root" data-action="close-receipt-preview">
@@ -8323,7 +9025,7 @@ window.ATM_ILLUSTRATIONS = {
             <div class="receipt-slip-row"><span>${zhEn("交易類別", "TYPE")}</span><span>${txnLabel}</span></div>
             <div class="receipt-slip-row"><span>${zhEn("交易帳號", "ACCOUNT")}</span><span>${CFG.DEMO_DATA.maskedAccountNo}</span></div>
             <div class="receipt-slip-row"><span>${zhEn("交易金額", "AMOUNT")}</span><strong>${amtLine}</strong></div>
-            <div class="receipt-slip-row"><span>${zhEn("手續費", "FEE")}</span><span>NT$${fmtMoney(CFG.DEMO_DATA.fee)}</span></div>
+            <div class="receipt-slip-row"><span>${zhEn("手續費", "FEE")}</span><span>NT$${fmtMoney(slipFee)}</span></div>
             <div class="receipt-slip-row"><span>${zhEn("可用餘額", "BALANCE")}</span><strong>${state.hideBalance ? "*****" : "NT$" + fmtMoney(state.balance)}</strong></div>
             ${
               isRetained
@@ -8710,6 +9412,7 @@ window.ATM_ILLUSTRATIONS = {
               </button>
             </div>
             <p class="voice-text">「${t(effVoice.voiceText)}」</p>
+            ${state.voiceEventNote ? `<div class="voice-event-note" id="voice-event-note">🔔 ${state.voiceEventNote}</div>` : ""}
           </div>
         </div>
 
@@ -8966,6 +9669,8 @@ window.ATM_ILLUSTRATIONS = {
         "S03_PIN_ENTRY",
         "S05_MAIN_MENU",
         "S05B_WITHDRAW_AMOUNT",
+        "S05E_TRANSFER_INPUT",
+        "S05F_BANK_CODE_LOOKUP",
         "S05D_CHANGE_NOTES",
         "S07_COUNTING_CASH",
         "S08_RESULT",
@@ -9159,32 +9864,68 @@ window.ATM_ILLUSTRATIONS = {
       }
       case "skip-auto":
         if (currentScreen().isAutoAdvance) {
-          goToScreen(currentScreen().autoTarget);
+          const target =
+            state.currentScreenId === "S06_PROCESSING" && state.transactionType === "transfer"
+              ? "S08_RESULT"
+              : currentScreen().autoTarget;
+          goToScreen(target);
         }
         break;
       case "kp-digit": {
         const d = btn.dataset.digit;
         if (state.currentScreenId === "S03_PIN_ENTRY") {
           if (state.pinInput.length < 12) {
+            const hadErr = !!state.activeErrorCode;
             state.pinInput += d;
+            if (hadErr) {
+              state.voiceEventNote = zhEn(
+                "重新輸入恢復 Focus（欄位 1 不重播語音）",
+                "Typing restores Focus (no voice replay)"
+              );
+            }
             clearError();
           }
         } else if (state.currentScreenId === "S05B_WITHDRAW_AMOUNT") {
-          if (state.amountInput.length < 6) {
+          if (state.amountInput.length < 9) {
+            const hadErr = !!state.activeErrorCode;
             const next = (state.amountInput + d).replace(/^0+/, "");
             state.amountInput = next;
+            if (hadErr) {
+              state.voiceEventNote = zhEn(
+                "重新輸入恢復 Focus（欄位 1 不重播語音）",
+                "Typing restores Focus (no voice replay)"
+              );
+            }
             clearError();
           }
+        } else if (state.currentScreenId === "S05E_TRANSFER_INPUT") {
+          handleTransferDigit(d);
         }
         break;
       }
       case "kp-back":
         if (state.currentScreenId === "S03_PIN_ENTRY") {
+          const hadErr = !!state.activeErrorCode;
           state.pinInput = state.pinInput.slice(0, -1);
+          if (hadErr) {
+            state.voiceEventNote = zhEn(
+              "重新輸入恢復 Focus（欄位 1 不重播語音）",
+              "Typing restores Focus (no voice replay)"
+            );
+          }
           clearError();
         } else if (state.currentScreenId === "S05B_WITHDRAW_AMOUNT") {
+          const hadErr = !!state.activeErrorCode;
           state.amountInput = state.amountInput.slice(0, -1);
+          if (hadErr) {
+            state.voiceEventNote = zhEn(
+              "重新輸入恢復 Focus（欄位 1 不重播語音）",
+              "Typing restores Focus (no voice replay)"
+            );
+          }
           clearError();
+        } else if (state.currentScreenId === "S05E_TRANSFER_INPUT") {
+          handleTransferBackspace();
         }
         break;
       case "kp-clear":
@@ -9194,6 +9935,8 @@ window.ATM_ILLUSTRATIONS = {
         } else if (state.currentScreenId === "S05B_WITHDRAW_AMOUNT") {
           state.amountInput = "";
           clearError();
+        } else if (state.currentScreenId === "S05E_TRANSFER_INPUT") {
+          handleTransferClear();
         }
         break;
       case "kp-confirm":
@@ -9201,6 +9944,8 @@ window.ATM_ILLUSTRATIONS = {
           handlePinConfirm();
         } else if (state.currentScreenId === "S05B_WITHDRAW_AMOUNT") {
           attemptWithdraw(state.amountInput);
+        } else if (state.currentScreenId === "S05E_TRANSFER_INPUT") {
+          handleTransferNext();
         }
         break;
       case "face-pass":
@@ -9233,6 +9978,8 @@ window.ATM_ILLUSTRATIONS = {
           goToScreen("S05B_WITHDRAW_AMOUNT");
         } else if (svc === "deposit" && mv.depFault) {
           return;
+        } else if (svc === "transfer") {
+          goToScreen("S05E_TRANSFER_INPUT");
         } else if (svc === "balance") {
           state.transactionType = "balance";
           goToScreen("S05C_BALANCE_RESULT");
@@ -9241,6 +9988,43 @@ window.ATM_ILLUSTRATIONS = {
         }
         break;
       }
+      case "open-balance-drawer":
+        state.activeErrorCode = null;
+        state.activeErrorTextOverride = null;
+        state.activeErrorSeverityOverride = null;
+        state.balanceDrawerOpen = true;
+        state.voiceEventNote = zhEn(
+          "開啟帳戶餘額抽屜：已清除錯誤並恢復目前欄位 Focus（保留已輸入資料、不重播語音）",
+          "Balance Drawer opened: cleared error, kept values & Focus (no voice replay)"
+        );
+        renderAll();
+        break;
+      case "close-balance-drawer":
+        if (btn.classList.contains("balance-drawer-backdrop") && e.target !== btn) return;
+        state.balanceDrawerOpen = false;
+        state.voiceEventNote = zhEn(
+          "關閉帳戶餘額抽屜：停留原欄位並保留資料（不重播語音）",
+          "Balance Drawer closed: stayed on same field with values intact (no voice replay)"
+        );
+        renderAll();
+        break;
+      case "trf-prev":
+        handleTransferPrev();
+        break;
+      case "trf-next":
+        handleTransferNext();
+        break;
+      case "open-bank-lookup":
+        goToScreen("S05F_BANK_CODE_LOOKUP");
+        break;
+      case "lookup-cancel":
+        goToScreen("S05E_TRANSFER_INPUT", { fromLookupCancel: true });
+        break;
+      case "pick-bank-code":
+        state.transfer.bankCode = btn.dataset.code || "";
+        state.transfer.bankName = btn.dataset.name || "";
+        goToScreen("S05E_TRANSFER_INPUT", { fromLookupSelect: true });
+        break;
       case "amt-chip":
         state.amountInput = String(btn.dataset.amount);
         clearError();
@@ -9304,7 +10088,10 @@ window.ATM_ILLUSTRATIONS = {
         if (curr === "S09_TAKE_CARD") {
           if (state.transactionType === "withdrawal") {
             goToScreen("S10_TAKE_CASH");
-          } else if (state.transactionType === "balance" && state.wantsReceipt) {
+          } else if (
+            (state.transactionType === "balance" || state.transactionType === "transfer") &&
+            state.wantsReceipt
+          ) {
             goToScreen("S11_TAKE_RECEIPT");
           } else {
             goToScreen("S12_THANK_YOU");
@@ -9337,9 +10124,215 @@ window.ATM_ILLUSTRATIONS = {
     }
   }
 
+  /* ---------------- 3-Field Transfer Input Handlers ---------------- */
+  function handleTransferDigit(d) {
+    const tr = state.transfer;
+    const hadErr = !!state.activeErrorCode;
+    if (hadErr) {
+      state.voiceEventNote = zhEn(
+        "重新輸入恢復 Focus（不重播語音）",
+        "Typing restores Focus (no voice replay)"
+      );
+    }
+    if (tr.focusIdx === 0) {
+      if (tr.bankCode.length < 3) {
+        tr.bankCode += d;
+        tr.bankName = "";
+      }
+    } else if (tr.focusIdx === 1) {
+      if (tr.account.length < 16) {
+        tr.account += d;
+      }
+    } else if (tr.focusIdx === 2) {
+      if (tr.amount.length < 9) {
+        tr.amount = (tr.amount + d).replace(/^0+/, "");
+      }
+    }
+    clearError();
+  }
+
+  function handleTransferBackspace() {
+    const tr = state.transfer;
+    if (state.activeErrorCode) {
+      state.voiceEventNote = zhEn(
+        "重新輸入恢復 Focus（不重播語音）",
+        "Typing restores Focus (no voice replay)"
+      );
+      clearError();
+      return;
+    }
+    if (tr.focusIdx === 0) {
+      if (tr.bankCode.length > 0) {
+        tr.bankCode = tr.bankCode.slice(0, -1);
+        tr.bankName = "";
+      }
+      renderAll();
+      return;
+    }
+    if (tr.focusIdx === 1) {
+      if (tr.account.length > 0) {
+        tr.account = tr.account.slice(0, -1);
+      } else {
+        tr.account = "";
+        tr.bankCode = "";
+        tr.bankName = "";
+        tr.focusIdx = 0;
+        state.voiceEventNote = zhEn(
+          "更正鍵退回欄位 1：清空欄位 2 及欄位 1、播報標題語音",
+          "Correction stepped back to Field 1: cleared Fields 2 & 1, replayed title voice"
+        );
+      }
+      renderAll();
+      return;
+    }
+    if (tr.focusIdx === 2) {
+      if (tr.amount.length > 0) {
+        tr.amount = tr.amount.slice(0, -1);
+      } else {
+        tr.amount = "";
+        tr.account = "";
+        tr.focusIdx = 1;
+        state.voiceEventNote = zhEn(
+          "更正鍵退回欄位 2：清空欄位 3 及欄位 2（不重播標題語音）",
+          "Correction stepped back to Field 2: cleared Fields 3 & 2 (no voice replay)"
+        );
+      }
+      renderAll();
+    }
+  }
+
+  function handleTransferClear() {
+    const tr = state.transfer;
+    if (tr.focusIdx === 0) {
+      tr.bankCode = "";
+      tr.bankName = "";
+    } else if (tr.focusIdx === 1) {
+      tr.account = "";
+    } else if (tr.focusIdx === 2) {
+      tr.amount = "";
+    }
+    clearError();
+  }
+
+  function handleTransferPrev() {
+    const tr = state.transfer;
+    if (tr.focusIdx === 0) {
+      goToScreen("S05_MAIN_MENU");
+      return;
+    }
+    if (tr.focusIdx === 1) {
+      tr.account = "";
+      tr.bankCode = "";
+      tr.bankName = "";
+      tr.focusIdx = 0;
+      state.voiceEventNote = zhEn(
+        "返回欄位 1：清空欄位 2 及欄位 1、播報標題語音",
+        "Back to Field 1: cleared Fields 2 & 1, replayed title voice"
+      );
+      clearError();
+      return;
+    }
+    if (tr.focusIdx === 2) {
+      tr.amount = "";
+      tr.account = "";
+      tr.focusIdx = 1;
+      state.voiceEventNote = zhEn(
+        "返回欄位 2：清空欄位 3 及欄位 2（不重播標題語音）",
+        "Back to Field 2: cleared Fields 3 & 2 (no voice replay)"
+      );
+      clearError();
+    }
+  }
+
+  function handleTransferNext() {
+    const tr = state.transfer;
+    const banks = CFG.DEMO_DATA.banks || [];
+    if (tr.focusIdx === 0) {
+      if (!tr.bankCode) {
+        resetTimeoutSilently(
+          zhEn(
+            "未輸入即按確認：無效動作（無提示、無語音、重置逾時秒數）",
+            "Empty confirm: no-op (no prompt/voice, timer reset)"
+          )
+        );
+        return;
+      }
+      const matched = banks.find((b) => b.code === tr.bankCode);
+      if (!matched) {
+        tr.bankCode = "";
+        tr.bankName = "";
+        setError("E-TRF-01");
+        return;
+      }
+      tr.bankName = matched.name;
+      tr.focusIdx = 1;
+      state.voiceEventNote = "";
+      clearError();
+      return;
+    }
+    if (tr.focusIdx === 1) {
+      if (!tr.account) {
+        resetTimeoutSilently(
+          zhEn(
+            "未輸入即按確認：無效動作（無提示、無語音、重置逾時秒數）",
+            "Empty confirm: no-op (no prompt/voice, timer reset)"
+          )
+        );
+        return;
+      }
+      if (tr.account.length < 8 || tr.account.length > 16) {
+        tr.account = "";
+        setError("E-TRF-02");
+        return;
+      }
+      tr.focusIdx = 2;
+      state.voiceEventNote = "";
+      clearError();
+      return;
+    }
+    if (tr.focusIdx === 2) {
+      if (!tr.amount) {
+        resetTimeoutSilently(
+          zhEn(
+            "未輸入即按確認：無效動作（無提示、無語音、重置逾時秒數）",
+            "Empty confirm: no-op (no prompt/voice, timer reset)"
+          )
+        );
+        return;
+      }
+      const amt = Number(tr.amount);
+      const fee = tr.bankCode === "700" ? 0 : CFG.DEMO_DATA.interbankTransferFee || 15;
+      const limit = CFG.DEMO_DATA.transferSingleLimit || 30000;
+      if (!Number.isFinite(amt) || amt < 1 || amt > limit || amt + fee > state.balance) {
+        tr.amount = "";
+        setError("E-TRF-03");
+        return;
+      }
+      tr.fee = fee;
+      state.balance -= amt + fee;
+      state.transactionType = "transfer";
+      state.withdrawAmount = amt;
+      state.isQuickWithdraw = false;
+      goToScreen("S06_PROCESSING");
+    }
+  }
+
   /* ---------------- Physical Keyboard Support ---------------- */
   function handleKeydown(e) {
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+
+    if (state.balanceDrawerOpen) {
+      if (e.key === "Escape") {
+        state.balanceDrawerOpen = false;
+        state.voiceEventNote = zhEn(
+          "關閉帳戶餘額抽屜：停留原欄位並保留資料（不重播語音）",
+          "Balance Drawer closed: stayed on same field with values intact (no voice replay)"
+        );
+        renderAll();
+      }
+      return;
+    }
+
     const curr = state.currentScreenId;
 
     if (curr === "S01_IDLE") {
@@ -9394,10 +10387,24 @@ window.ATM_ILLUSTRATIONS = {
 
     if (curr === "S03_PIN_ENTRY" && state.activeErrorCode !== "E-PIN-03") {
       if (/^[0-9]$/.test(e.key) && state.pinInput.length < 12) {
+        const hadErr = !!state.activeErrorCode;
         state.pinInput += e.key;
+        if (hadErr) {
+          state.voiceEventNote = zhEn(
+            "重新輸入恢復 Focus（欄位 1 不重播語音）",
+            "Typing restores Focus (no voice replay)"
+          );
+        }
         clearError();
       } else if (e.key === "Backspace") {
+        const hadErr = !!state.activeErrorCode;
         state.pinInput = state.pinInput.slice(0, -1);
+        if (hadErr) {
+          state.voiceEventNote = zhEn(
+            "重新輸入恢復 Focus（欄位 1 不重播語音）",
+            "Typing restores Focus (no voice replay)"
+          );
+        }
         clearError();
       } else if (e.key === "Enter") {
         handlePinConfirm();
@@ -9434,20 +10441,49 @@ window.ATM_ILLUSTRATIONS = {
       } else if (e.key === "1") {
         if (mv.wdFault) return;
         goToScreen("S05B_WITHDRAW_AMOUNT");
+      } else if (e.key === "3") {
+        goToScreen("S05E_TRANSFER_INPUT");
       } else if (e.key === "2" && (mv.depFault || state.machineType === "withdraw_only")) {
         return;
-      } else if (/^[2-6]$/.test(e.key)) {
+      } else if (/^[2456]$/.test(e.key)) {
         setError("E-SVC-01");
       }
     } else if (curr === "S05B_WITHDRAW_AMOUNT") {
-      if (/^[0-9]$/.test(e.key) && state.amountInput.length < 6) {
+      if (/^[0-9]$/.test(e.key) && state.amountInput.length < 9) {
+        const hadErr = !!state.activeErrorCode;
         state.amountInput = (state.amountInput + e.key).replace(/^0+/, "");
+        if (hadErr) {
+          state.voiceEventNote = zhEn(
+            "重新輸入恢復 Focus（欄位 1 不重播語音）",
+            "Typing restores Focus (no voice replay)"
+          );
+        }
         clearError();
       } else if (e.key === "Backspace") {
+        const hadErr = !!state.activeErrorCode;
         state.amountInput = state.amountInput.slice(0, -1);
+        if (hadErr) {
+          state.voiceEventNote = zhEn(
+            "重新輸入恢復 Focus（欄位 1 不重播語音）",
+            "Typing restores Focus (no voice replay)"
+          );
+        }
         clearError();
       } else if (e.key === "Enter") {
         attemptWithdraw(state.amountInput);
+      }
+    } else if (curr === "S05E_TRANSFER_INPUT") {
+      if (/^[0-9]$/.test(e.key)) {
+        handleTransferDigit(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleTransferBackspace();
+      } else if (e.key === "Enter") {
+        handleTransferNext();
+      }
+    } else if (curr === "S05F_BANK_CODE_LOOKUP") {
+      if (e.key === "0" || e.key === "Escape") {
+        goToScreen("S05E_TRANSFER_INPUT", { fromLookupCancel: true });
       }
     } else if (curr === "S05D_CHANGE_NOTES") {
       if (e.key === "8" || e.key === "9") {
