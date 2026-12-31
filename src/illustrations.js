@@ -837,4 +837,21 @@ window.ATM_ILLUSTRATIONS = {
     };
     return icons[type] || icons.more;
   },
+
+  /** 無卡提款使用說明卡左上角傾斜 POST 鴿子圖示 */
+  postAppBadge(size = 56) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="filter:drop-shadow(0 4px 8px rgba(0,0,0,0.22));">
+        <g transform="rotate(-11 32 32)">
+          <rect x="6" y="8" width="52" height="48" rx="11" fill="#16a34a"/>
+          <path d="M6 19 C6 12, 12 8, 18 8 H46 C52 8, 58 12, 58 19 V24 H6 Z" fill="#4ade80" fill-opacity="0.38"/>
+          <path d="M18 19 H46" stroke="#dcfce7" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round"/>
+          <!-- Dove silhouette -->
+          <path d="M36 22 C41 18, 46 19, 48 23 C45 25, 42 26, 39 27 C42 29, 43 32, 41 34 C37 31, 33 29, 28 31 C25 27, 25 22, 30 19 C32 21, 34 22, 36 22 Z" fill="#ffffff"/>
+          <text x="15" y="45" font-size="22" font-weight="900" font-style="italic" fill="#ffffff">P</text>
+          <text x="29" y="45" font-size="11.5" font-weight="800" fill="#fef08a" letter-spacing="0.4">OST</text>
+        </g>
+      </svg>
+    `;
+  },
 };

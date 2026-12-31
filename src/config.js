@@ -198,6 +198,15 @@ window.ATM_CONFIG = {
           en: "Cardless Transaction. Press 1 for withdrawal, 2 for deposit, or 0 for home.",
         },
       },
+      menu34WithdrawOnly: {
+        voiceCode: "選單34",
+        greetingZh: "無卡交易",
+        greetingSub: "Cardless Transaction",
+        voiceText: {
+          zh: "無卡交易，提款請按1，或按0回首頁",
+          en: "Cardless Transaction. Press 1 for withdrawal, or 0 for home.",
+        },
+      },
       festival: {
         greetingZh: "親愛的客戶，您好！祝您佳節愉快！",
         greetingSub: "Happy Holidays!",
@@ -207,6 +216,7 @@ window.ATM_CONFIG = {
 
   SCREEN_ORDER: [
     "S01_IDLE",
+    "S01B_CARDLESS_MENU",
     "S02_READING_CARD",
     "S03_PIN_ENTRY",
     "S03B_FACE_CHECK",
@@ -276,6 +286,47 @@ window.ATM_CONFIG = {
       ],
       transitions: [
         { label: { zh: "插入金融卡", en: "Insert Card" }, target: "S02_READING_CARD" },
+        { label: { zh: "1 無卡交易", en: "1 Cardless" }, target: "S01B_CARDLESS_MENU" },
+      ],
+    },
+
+    S01B_CARDLESS_MENU: {
+      id: "S01B_CARDLESS_MENU",
+      stepIndex: 1,
+      stageLabel: { zh: "無卡交易", en: "Cardless" },
+      title: { zh: "無卡交易首頁", en: "Cardless Menu" },
+      voiceCode: "選單34",
+      voiceText: {
+        zh: "無卡交易，提款請按1，存款請按2，或按0回首頁",
+        en: "Cardless Transaction. Press 1 for withdrawal, 2 for deposit, or 0 to return home.",
+      },
+      timeoutSec: 45,
+      timeoutLabel: { zh: "45 秒", en: "45 seconds" },
+      timeoutBehavior: {
+        zh: "45 秒無操作自動返回待機頁（S01_IDLE）。",
+        en: "Returns automatically to Standby (S01_IDLE) after 45s idle.",
+      },
+      systemNote: {
+        zh: "存提機顯示「1 提款（供換鈔）＋ 2 存款」（不含 3 彈性使用）；單提機僅顯示「1 提款」一顆按鍵。招呼語與語音依模組狀態即時聯動。",
+        en: "Deposit/Withdraw ATM shows 1 Withdraw + 2 Deposit (no 3 Flexible Use); Withdraw-only ATM shows only 1 Withdraw button. Greeting & voice follow live module state.",
+      },
+      errorSpecs: [
+        {
+          code: "E-SVC-01",
+          trigger: { zh: "點選無卡提款／無卡存款", en: "Cardless withdraw/deposit selected" },
+          uiChange: {
+            zh: "顯示柔和藍色提示訊息條，不中斷當前無卡選單。",
+            en: "Shows non-blocking informational banner without leaving the menu.",
+          },
+          text: {
+            zh: "無卡交易子流程將於下一階段擴充，目前優先展示介面配置與機型差異（存提機／單提機）。",
+            en: "Cardless sub-flows are planned for Phase 2. Current screen demonstrates machine-type layout differences.",
+          },
+          severity: "info",
+        },
+      ],
+      transitions: [
+        { label: { zh: "0 回待機頁", en: "0 Back to Standby" }, target: "S01_IDLE" },
       ],
     },
 

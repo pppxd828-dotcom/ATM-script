@@ -48,6 +48,7 @@
       receiptModule: "ok", // 'ok' | 'fault'
     },
     cardContext: "passbook", // 'passbook' | 'giro' | 'interbank' | 'cardless'
+    machineType: "deposit_withdraw", // 'deposit_withdraw' | 'withdraw_only'
     festivalMode: false,
     activeModulePreset: "all_ok",
     lastTxnTime: formatNow(),
@@ -92,10 +93,11 @@
 
   function resolveStandbyModuleState() {
     const m = state.modules;
+    const isWithdrawOnly = state.machineType === "withdraw_only";
     const cardOk = m.cardReader === "ok";
     const wdFault = m.withdrawModule === "fault" || m.withdrawModule === "no_1000";
     const onlyThousand = m.withdrawModule === "no_100";
-    const depFault = m.depositModule === "fault";
+    const depFault = !isWithdrawOnly && m.depositModule === "fault";
     const pbFault = m.passbookModule === "fault";
     const rcptFault = m.receiptModule === "fault";
     const anyPartialFault = wdFault || depFault || pbFault || rcptFault;
@@ -122,8 +124,8 @@
     const alertZh = faultItemsZh.length ? `暫停${faultItemsZh.join("、")}服務` : "";
     const alertEn = faultItemsEn.length ? `Suspension of ${faultItemsEn.join(", ")} services.` : "";
 
-    // 讀卡異常 ＋ 存、提皆異常 -> 暫停服務頁 (A2.10)
-    if (!cardOk && wdFault && depFault) {
+    // 讀卡異常 ＋ 無可用存／提服務（存提機：存提皆異常；單提機：提款異常） -> 暫停服務頁 (A2.10)
+    if (!cardOk && wdFault && (isWithdrawOnly || depFault)) {
       return {
         cardOk,
         wdFault,
@@ -231,14 +233,17 @@
     };
   }
 
-  function resolveMenuGreetingAndVoice() {
+  function resolveMenuGreetingAndVoice(opts = {}) {
     const g = (CFG.MODULE_RULES && CFG.MODULE_RULES.greetings) || {};
     const m = state.modules;
+    const isWithdrawOnly = state.machineType === "withdraw_only";
+    const isCardless = !!opts.forceCardless || state.cardContext === "cardless";
     const rcptFault = m.receiptModule === "fault";
     const wdFault = m.withdrawModule === "fault" || m.withdrawModule === "no_1000";
-    // 多語介面暫未開放他行卡存款
+    // 單提機無存款模組；多語介面暫未開放他行卡存款
+    const depFaultRaw = !isWithdrawOnly && m.depositModule === "fault";
     const effectiveDepFault =
-      m.depositModule === "fault" && !(state.cardContext === "interbank" && state.lang !== "zh");
+      depFaultRaw && !(state.cardContext === "interbank" && state.lang !== "zh");
 
     // 優先順序：明細故障 > 存提故障 > 節慶 > 預設招呼語
     if (rcptFault) {
@@ -247,7 +252,7 @@
         tone: "warning",
         reason: zhEn("明細故障（最高優先）", "Receipt Fault (Highest)"),
         wdFault,
-        depFault: m.depositModule === "fault",
+        depFault: depFaultRaw,
         rcptFault,
       };
     }
@@ -258,7 +263,7 @@
         tone: "warning",
         reason: zhEn("存提故障", "WD & Dep Fault"),
         wdFault,
-        depFault: m.depositModule === "fault",
+        depFault: depFaultRaw,
         rcptFault,
       };
     }
@@ -269,7 +274,7 @@
         tone: "warning",
         reason: zhEn("無法提款", "Withdraw Fault"),
         wdFault,
-        depFault: m.depositModule === "fault",
+        depFault: depFaultRaw,
         rcptFault,
       };
     }
@@ -280,13 +285,17 @@
         tone: "warning",
         reason: zhEn("無法存款", "Deposit Fault"),
         wdFault,
-        depFault: m.depositModule === "fault",
+        depFault: depFaultRaw,
         rcptFault,
       };
     }
 
     if (state.festivalMode) {
-      const baseVoice = state.cardContext === "cardless" ? g.menu34 : g.menu1;
+      const baseVoice = isCardless
+        ? isWithdrawOnly && g.menu34WithdrawOnly
+          ? g.menu34WithdrawOnly
+          : g.menu34
+        : g.menu1;
       return {
         voiceCode: baseVoice.voiceCode,
         voiceText: baseVoice.voiceText,
@@ -295,18 +304,19 @@
         tone: "festival",
         reason: zhEn("節慶招呼語", "Festival Greeting"),
         wdFault,
-        depFault: m.depositModule === "fault",
+        depFault: depFaultRaw,
         rcptFault,
       };
     }
 
-    if (state.cardContext === "cardless") {
+    if (isCardless) {
+      const cardlessRule = isWithdrawOnly && g.menu34WithdrawOnly ? g.menu34WithdrawOnly : g.menu34;
       return {
-        ...g.menu34,
+        ...cardlessRule,
         tone: "normal",
-        reason: zhEn("無卡預設", "Cardless Default"),
+        reason: isWithdrawOnly ? zhEn("無卡預設（單提機）", "Cardless (WD Only)") : zhEn("無卡預設", "Cardless Default"),
         wdFault,
-        depFault: m.depositModule === "fault",
+        depFault: depFaultRaw,
         rcptFault,
       };
     }
@@ -316,7 +326,7 @@
       tone: "normal",
       reason: zhEn("預設招呼語", "Default Greeting"),
       wdFault,
-      depFault: m.depositModule === "fault",
+      depFault: depFaultRaw,
       rcptFault,
     };
   }
@@ -324,6 +334,13 @@
   function getEffectiveVoice(scr) {
     if (scr && scr.id === "S05_MAIN_MENU") {
       const resolved = resolveMenuGreetingAndVoice();
+      return {
+        voiceCode: resolved.voiceCode,
+        voiceText: resolved.voiceText,
+      };
+    }
+    if (scr && scr.id === "S01B_CARDLESS_MENU") {
+      const resolved = resolveMenuGreetingAndVoice({ forceCardless: true });
       return {
         voiceCode: resolved.voiceCode,
         voiceText: resolved.voiceText,
@@ -934,13 +951,17 @@
                     <span>${zhEn("Cardless Transaction", "QR / Mobile Auth")}</span>
                   </div>
                 </button>
-                <div class="s01-interbank-info">
-                  <div class="s01-interbank-text">
-                    <strong>${zhEn("本ATM提供<br>跨行存款服務", "Inter-bank<br>Deposit Here")}</strong>
-                    <span>${zhEn("Inter-bank Deposit Available.<br>Please Insert Your Card.", "Insert card to begin.")}</span>
-                  </div>
-                  ${ILL.interbankDepositIcon()}
-                </div>
+                ${
+                  state.machineType === "deposit_withdraw"
+                    ? `<div class="s01-interbank-info">
+                        <div class="s01-interbank-text">
+                          <strong>${zhEn("本ATM提供<br>跨行存款服務", "Inter-bank<br>Deposit Here")}</strong>
+                          <span>${zhEn("Inter-bank Deposit Available.<br>Please Insert Your Card.", "Insert card to begin.")}</span>
+                        </div>
+                        ${ILL.interbankDepositIcon()}
+                      </div>`
+                    : ""
+                }
               </div>
 
               ${
@@ -989,6 +1010,117 @@
               <button type="button" class="s01-util-pill" data-action="open-contact-modal">
                 <span>${zhEn("聯絡我們 Contact Us", "Contact Us 聯絡我們")}</span>
               </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (id === "S01B_CARDLESS_MENU") {
+      const d = CFG.DEMO_DATA;
+      const isWithdrawOnly = state.machineType === "withdraw_only";
+      const mv = resolveMenuGreetingAndVoice({ forceCardless: true });
+      const wdFault = mv.wdFault;
+      const depFault = mv.depFault;
+      const onlyThousand = state.modules.withdrawModule === "no_100";
+
+      const tiles = [
+        {
+          num: "1",
+          key: "withdraw",
+          icon: "withdraw",
+          zh: "提款",
+          en: "Cash Withdrawal",
+          pill: wdFault ? zhEn("暫停", "Off") : onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
+          isFault: wdFault,
+        },
+        ...(!isWithdrawOnly
+          ? [
+              {
+                num: "2",
+                key: "deposit",
+                icon: "deposit",
+                zh: "存款",
+                en: "Cash Deposit",
+                pill: depFault ? zhEn("暫停", "Off") : "",
+                isFault: depFault,
+              },
+            ]
+          : []),
+      ];
+
+      const welcomeCls =
+        mv.tone === "warning" ? "is-warning" : mv.tone === "festival" ? "is-festival" : "";
+      const welcomePrimary =
+        state.lang === "zh" ? mv.greetingZh : mv.greetingSub || mv.greetingZh;
+      const welcomeSecondary =
+        mv.tone === "warning"
+          ? ""
+          : state.lang === "zh"
+          ? mv.greetingSub
+          : mv.greetingZh;
+      const alertHtml = renderActiveErrorBanner();
+
+      return `
+        <div class="ref-screen">
+          <div class="ref-top-id-row"><span>${d.atmId}</span></div>
+          ${alertHtml ? `<div class="s01-alert-overlay">${alertHtml}</div>` : ""}
+
+          <div class="s01b-body">
+            <div class="s01b-guide-card">
+              <div class="s01b-guide-badge">${ILL.postAppBadge(56)}</div>
+              <div class="s01b-guide-header">
+                <strong>${zhEn("無卡提款<br>使用說明", "Cardless<br>Guide")}</strong>
+              </div>
+              <div class="s01b-guide-body">
+                <div class="s01b-step">
+                  <div class="s01b-step-pill">Step 1</div>
+                  <div class="s01b-step-text">${zhEn("下載「行動郵局」APP<br>並申辦網路服務", "Download Post App<br>& activate online")}</div>
+                </div>
+                <div class="s01b-step">
+                  <div class="s01b-step-pill">Step 2</div>
+                  <div class="s01b-step-text">${zhEn("於「行動郵局」APP<br>開通「無卡提款」服務", "Enable Cardless<br>Cash in the App")}</div>
+                </div>
+                <div class="s01b-step">
+                  <div class="s01b-step-pill">Step 3</div>
+                  <div class="s01b-step-text">${zhEn("預約無卡提款<br>憑QR Code/序號及<br>無卡提款密碼進行提款", "Reserve & withdraw<br>with QR / PIN")}</div>
+                </div>
+                <div class="s01b-qr-box">
+                  <span>${zhEn("掃描看申辦說明", "Scan for Guide")}</span>
+                  ${ILL.qrCode(114)}
+                </div>
+              </div>
+            </div>
+
+            <div class="s01b-right-col">
+              <div class="s01b-top-section">
+                <div class="s01b-header-row">
+                  <div class="s05-welcome-row ${welcomeCls}">
+                    <strong>${welcomePrimary}</strong>
+                    ${welcomeSecondary ? `<span>${welcomeSecondary}</span>` : ""}
+                  </div>
+                  <button type="button" class="s01b-home-btn" data-action="go-idle">0 ${zhEn("回首頁 Home", "Home 回首頁")}</button>
+                </div>
+
+                <div class="s01b-tile-grid">
+                  ${tiles
+                    .map(
+                      (item) => `
+                      <button type="button" class="s05-tile ${item.isFault ? "is-mod-disabled" : ""}" data-action="cardless-service" data-service="${item.key}" ${item.isFault ? "disabled" : ""}>
+                        <div class="s05-tile-head">
+                          <span class="s05-tile-num">${item.num}</span>
+                          <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
+                          ${item.pill ? `<span class="${item.isFault ? "s05-mod-badge" : "s05-tile-pill"}">${item.pill}</span>` : ""}
+                        </div>
+                        <div class="s05-tile-sub">${state.lang === "zh" ? item.en : item.zh}</div>
+                        <div class="s05-tile-icon">${ILL.serviceIcon(item.icon)}</div>
+                      </button>`
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              ${ILL.homePromoBanner(state.showHeaderRibbon ? "720*160" : "", "home")}
             </div>
           </div>
         </div>
@@ -1185,16 +1317,21 @@
           en: "Cash Withdrawal",
           pill: wdFault ? zhEn("暫停", "Off") : onlyThousand ? "" : zhEn("供換鈔", "Change Notes"),
           isFault: wdFault,
+          isWide: state.machineType === "withdraw_only",
         },
-        {
-          num: "2",
-          key: "deposit",
-          icon: "deposit",
-          zh: "存款",
-          en: "Cash Deposit",
-          pill: depFault ? zhEn("暫停", "Off") : "",
-          isFault: depFault,
-        },
+        ...(state.machineType === "deposit_withdraw"
+          ? [
+              {
+                num: "2",
+                key: "deposit",
+                icon: "deposit",
+                zh: "存款",
+                en: "Cash Deposit",
+                pill: depFault ? zhEn("暫停", "Off") : "",
+                isFault: depFault,
+              },
+            ]
+          : []),
         { num: "3", key: "transfer", icon: "transfer", zh: "轉帳", en: "Transfer" },
         { num: "4", key: "payment", icon: "payment", zh: "繳費稅", en: "Payment" },
         { num: "5", key: "settings", icon: "settings", zh: "設定", en: "Settings" },
@@ -1240,7 +1377,7 @@
                 ${tiles
                   .map(
                     (item) => `
-                    <button type="button" class="s05-tile ${item.isFault ? "is-mod-disabled" : ""}" data-action="menu-service" data-service="${item.key}" ${item.isFault ? "disabled" : ""}>
+                    <button type="button" class="s05-tile ${item.isWide ? "is-wide" : ""} ${item.isFault ? "is-mod-disabled" : ""}" data-action="menu-service" data-service="${item.key}" ${item.isFault ? "disabled" : ""}>
                       <div class="s05-tile-head">
                         <span class="s05-tile-num">${item.num}</span>
                         <span class="s05-tile-title">${zhEn(item.zh, item.en.split(" ")[0])}</span>
@@ -1863,6 +2000,9 @@
         <button type="button" class="ctrl-btn" data-action="go-idle">↺ ${zhEn("回待機", "Standby")}</button>
       </div>
       <div class="demo-bar-group">
+        <button type="button" class="ctrl-btn ${state.machineType === "withdraw_only" ? "is-active" : ""}" data-action="toggle-machine-type">
+          🏧 ${state.machineType === "withdraw_only" ? zhEn("機型：單提機", "Withdraw-Only") : zhEn("機型：存提機", "Dep + WD")}
+        </button>
         <button type="button" class="ctrl-btn ${state.enableFaceCheck ? "is-active" : ""}" data-action="toggle-face">
           ${state.enableFaceCheck ? "☑" : "☐"} ${zhEn("人臉辨識分支", "Face Check")}
         </button>
@@ -1939,7 +2079,12 @@
 
     const effVoice = getEffectiveVoice(scr);
     const activeGreetingReason =
-      scr.id === "S05_MAIN_MENU" ? resolveMenuGreetingAndVoice().reason : "";
+      scr.id === "S05_MAIN_MENU"
+        ? resolveMenuGreetingAndVoice().reason
+        : scr.id === "S01B_CARDLESS_MENU"
+        ? resolveMenuGreetingAndVoice({ forceCardless: true }).reason
+        : "";
+    const isWithdrawOnly = state.machineType === "withdraw_only";
 
     const presets = CFG.MODULE_PRESETS || [];
     const presetOptions = presets
@@ -1953,11 +2098,18 @@
     const moduleSimHtml = `
       <div class="spec-section">
         <div class="spec-label">
-          <span>${zhEn("硬體模組狀態模擬", "Hardware Module Simulator")}</span>
-          <span style="color:#0b6b23;">${zhEn("即時聯動待機／首頁", "Live")}</span>
+          <span>${zhEn("機型與硬體模組狀態模擬", "Machine Type & Modules")}</span>
+          <span style="color:#0b6b23;">${zhEn("即時聯動", "Live")}</span>
         </div>
         <div class="module-sim-box">
-          <select class="module-preset-select" id="module-preset-select" aria-label="Module preset">
+          <div class="module-sim-field">
+            <label for="mod-machine-type">${zhEn("機型模式", "ATM Machine Type")}</label>
+            <select class="module-preset-select" id="mod-machine-type" aria-label="ATM machine type">
+              <option value="deposit_withdraw" ${!isWithdrawOnly ? "selected" : ""}>${zhEn("存提機（支援存、提款）", "Deposit + Withdraw ATM")}</option>
+              <option value="withdraw_only" ${isWithdrawOnly ? "selected" : ""}>${zhEn("單提機（純提款）", "Withdraw-Only ATM")}</option>
+            </select>
+          </div>
+          <select class="module-preset-select" id="module-preset-select" aria-label="Module preset" style="background:#f8fafc;border-color:#cbd5e1;color:#0f172a;">
             ${presetOptions}
           </select>
           <div class="module-sim-grid">
@@ -1979,9 +2131,13 @@
             </div>
             <div class="module-sim-field">
               <label for="mod-deposit">${zhEn("存款模組", "Deposit")}</label>
-              <select class="module-sim-select" id="mod-deposit" data-mod="depositModule">
-                <option value="ok" ${m.depositModule === "ok" ? "selected" : ""}>${zhEn("正常", "OK")}</option>
-                <option value="fault" ${m.depositModule === "fault" ? "selected" : ""}>${zhEn("異常", "Fault")}</option>
+              <select class="module-sim-select" id="mod-deposit" data-mod="depositModule" ${isWithdrawOnly ? "disabled" : ""}>
+                ${
+                  isWithdrawOnly
+                    ? `<option value="ok" selected>${zhEn("單提機無此模組", "N/A (WD-Only)")}</option>`
+                    : `<option value="ok" ${m.depositModule === "ok" ? "selected" : ""}>${zhEn("正常", "OK")}</option>
+                       <option value="fault" ${m.depositModule === "fault" ? "selected" : ""}>${zhEn("異常", "Fault")}</option>`
+                }
               </select>
             </div>
             <div class="module-sim-field">
@@ -2023,7 +2179,8 @@
       </div>
     `;
 
-    const isModuleFocusScreen = scr.id === "S01_IDLE" || scr.id === "S05_MAIN_MENU";
+    const isModuleFocusScreen =
+      scr.id === "S01_IDLE" || scr.id === "S01B_CARDLESS_MENU" || scr.id === "S05_MAIN_MENU";
 
     panel.innerHTML = `
       <div class="spec-panel-header">
@@ -2198,6 +2355,13 @@
       </div>
     `;
 
+    const machineTypeSel = document.getElementById("mod-machine-type");
+    if (machineTypeSel) {
+      machineTypeSel.addEventListener("change", (e) => {
+        state.machineType = e.target.value;
+        renderAll();
+      });
+    }
     const presetSel = document.getElementById("module-preset-select");
     if (presetSel) {
       presetSel.addEventListener("change", (e) => {
@@ -2237,7 +2401,7 @@
       .map((id, i) => {
         const s = CFG.SCREENS[id];
         const isCurrent = id === state.currentScreenId;
-        const isOptional = id === "S03B_FACE_CHECK";
+        const isOptional = id === "S03B_FACE_CHECK" || id === "S01B_CARDLESS_MENU";
         const arrow = i < order.length - 1 ? `<span class="flow-arrow">›</span>` : "";
         return `<button type="button" class="flow-node ${isCurrent ? "is-current" : ""} ${isOptional ? "is-optional" : ""}" data-action="jump-screen" data-target="${id}">${t(s.title)}</button>${arrow}`;
       })
@@ -2294,6 +2458,7 @@
     if (screenRoot) {
       const fullBleedScreens = [
         "S01_IDLE",
+        "S01B_CARDLESS_MENU",
         "S03_PIN_ENTRY",
         "S05_MAIN_MENU",
         "S05B_WITHDRAW_AMOUNT",
@@ -2387,6 +2552,11 @@
         state.contactModalOpen = false;
         renderAll();
         break;
+      case "toggle-machine-type":
+        state.machineType =
+          state.machineType === "deposit_withdraw" ? "withdraw_only" : "deposit_withdraw";
+        renderAll();
+        break;
       case "toggle-face":
         state.enableFaceCheck = !state.enableFaceCheck;
         if (!state.enableFaceCheck && state.currentScreenId === "S03B_FACE_CHECK") {
@@ -2458,12 +2628,28 @@
         goToScreen("S02_READING_CARD");
         break;
       case "cardless-demo":
+        goToScreen("S01B_CARDLESS_MENU");
+        break;
+      case "cardless-service": {
+        const svc = btn.dataset.service;
+        const mv = resolveMenuGreetingAndVoice({ forceCardless: true });
+        if (svc === "withdraw" && mv.wdFault) return;
+        if (svc === "deposit" && (mv.depFault || state.machineType === "withdraw_only")) return;
         setError(
-          "E-CARD-01",
-          zhEn("目前優先展示「插入金融卡」完整正常流程，無卡提款將於下一階段擴充。", "Cardless flow is planned for Phase 2. Click 'Insert Card' for the full flow."),
+          "E-SVC-01",
+          svc === "withdraw"
+            ? zhEn(
+                "無卡提款子流程將於下一階段擴充；目前可切換「存提機／單提機」與模組狀態檢視按鈕與語音變化。",
+                "Cardless withdrawal sub-flow is planned for Phase 2."
+              )
+            : zhEn(
+                "無卡存款子流程將於下一階段擴充；單提機將不顯示此按鈕。",
+                "Cardless deposit sub-flow is planned for Phase 2 (hidden on Withdraw-Only ATM)."
+              ),
           "info"
         );
         break;
+      }
       case "skip-auto":
         if (currentScreen().isAutoAdvance) {
           goToScreen(currentScreen().autoTarget);
@@ -2636,6 +2822,47 @@
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
     const curr = state.currentScreenId;
 
+    if (curr === "S01_IDLE") {
+      if (e.key === "1") {
+        goToScreen("S01B_CARDLESS_MENU");
+      } else if (e.key === "ArrowRight") {
+        stepRelative(1);
+      } else if (e.key === "ArrowLeft") {
+        stepRelative(-1);
+      }
+      return;
+    }
+
+    if (curr === "S01B_CARDLESS_MENU") {
+      const mv = resolveMenuGreetingAndVoice({ forceCardless: true });
+      if (e.key === "0") {
+        goToScreen("S01_IDLE");
+      } else if (e.key === "1" && !mv.wdFault) {
+        setError(
+          "E-SVC-01",
+          zhEn(
+            "無卡提款子流程將於下一階段擴充；目前可切換「存提機／單提機」與模組狀態檢視按鈕與語音變化。",
+            "Cardless withdrawal sub-flow is planned for Phase 2."
+          ),
+          "info"
+        );
+      } else if (e.key === "2" && state.machineType === "deposit_withdraw" && !mv.depFault) {
+        setError(
+          "E-SVC-01",
+          zhEn(
+            "無卡存款子流程將於下一階段擴充；單提機將不顯示此按鈕。",
+            "Cardless deposit sub-flow is planned for Phase 2 (hidden on Withdraw-Only ATM)."
+          ),
+          "info"
+        );
+      } else if (e.key === "ArrowRight") {
+        stepRelative(1);
+      } else if (e.key === "ArrowLeft") {
+        stepRelative(-1);
+      }
+      return;
+    }
+
     if (curr === "S03_PIN_ENTRY" && state.activeErrorCode !== "E-PIN-03") {
       if (/^[0-9]$/.test(e.key) && state.pinInput.length < 12) {
         state.pinInput += e.key;
@@ -2678,7 +2905,7 @@
       } else if (e.key === "1") {
         if (mv.wdFault) return;
         goToScreen("S05B_WITHDRAW_AMOUNT");
-      } else if (e.key === "2" && mv.depFault) {
+      } else if (e.key === "2" && (mv.depFault || state.machineType === "withdraw_only")) {
         return;
       } else if (/^[2-6]$/.test(e.key)) {
         setError("E-SVC-01");
